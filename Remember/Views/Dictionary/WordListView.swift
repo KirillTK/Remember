@@ -36,62 +36,64 @@ struct WordListView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                categoryFilters
-                Group {
-                    if words.isEmpty {
-                        ScrollView {
-                            EmptyStateView(icon: "character.book.closed", title: "Your words will be here",
-                                           message: "Scan a text with the camera button or add a word with “+”. You learn them on the Today tab.") {
-                                Button("Open Today") { openToday() }
-                                    .font(.body.weight(.bold))
-                                    .frame(minHeight: 44)
-                                    .accessibilityIdentifier("openTodayButton")
-                            }
-                            .frame(maxWidth: .infinity)
-                            .containerRelativeFrame(.vertical, alignment: .center)
+            Group {
+                if words.isEmpty {
+                    ScrollView {
+                        categoryFilters
+                        EmptyStateView(icon: "character.book.closed", title: "Your words will be here",
+                                       message: "Scan a text with the camera button or add a word with “+”. You learn them on the Today tab.") {
+                            Button("Open Today") { openToday() }
+                                .font(.body.weight(.bold))
+                                .frame(minHeight: 44)
+                                .accessibilityIdentifier("openTodayButton")
                         }
-                        .floatingActionsBottomMargin()
-                    } else {
-                        List {
-                            if filteredWords.isEmpty {
-                                EmptyStateView(icon: "magnifyingglass", title: "No matching words",
-                                               message: "Check the selected folder, category and search query.") {
-                                    Button("Show all words") {
-                                        selectedFolderID = nil
-                                        selectedCategory = nil
-                                        searchText = ""
-                                    }
-                                    .font(.body.weight(.bold))
-                                    .frame(minHeight: 44)
-                                }
-                                .listRowBackground(Color.clear)
-                                .listRowSeparator(.hidden)
-                            }
-                            let index = memberships
-                            ForEach(filteredWords) { word in
-                                WordRow(word: word, folderIDs: word.uuid.map { index.folderIDs(of: $0) } ?? [])
-                                    .listRowBackground(Color.clear)
-                                    .listRowInsets(EdgeInsets(top: AppSpacing.xs, leading: AppSpacing.l, bottom: AppSpacing.xs, trailing: AppSpacing.l))
-                                    .listRowSeparatorTint(Color.appBorder)
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                        Button(role: .destructive) {
-                                            deleteWord(word)
-                                        } label: {
-                                            Label("Delete", systemImage: "trash")
-                                        }
-                                        .tint(.red)
-                                    }
-                            }
-                        }
-                        .listStyle(.plain)
-                        .scrollContentBackground(.hidden)
-                        .floatingActionsBottomMargin()
-                        .searchable(text: $searchText, prompt: "Find a word")
+                        .frame(maxWidth: .infinity)
+                        .containerRelativeFrame(.vertical, alignment: .center)
                     }
+                    .floatingActionsBottomMargin()
+                } else {
+                    List {
+                        categoryFilters
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                        if filteredWords.isEmpty {
+                            EmptyStateView(icon: "magnifyingglass", title: "No matching words",
+                                           message: "Check the selected folder, category and search query.") {
+                                Button("Show all words") {
+                                    selectedFolderID = nil
+                                    selectedCategory = nil
+                                    searchText = ""
+                                }
+                                .font(.body.weight(.bold))
+                                .frame(minHeight: 44)
+                            }
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                        }
+                        let index = memberships
+                        ForEach(filteredWords) { word in
+                            WordRow(word: word, folderIDs: word.uuid.map { index.folderIDs(of: $0) } ?? [])
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets(top: AppSpacing.xs, leading: AppSpacing.l, bottom: AppSpacing.xs, trailing: AppSpacing.l))
+                                .listRowSeparatorTint(Color.appBorder)
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button(role: .destructive) {
+                                        deleteWord(word)
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .floatingActionsBottomMargin()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .searchable(text: $searchText, prompt: "Find a word")
             .catalogDestinations()
             .background(Color.appBackground)
             .foregroundStyle(Color.appInk)
@@ -234,51 +236,46 @@ private struct WordRow: View {
     @State private var folderError: String?
     @State private var categoryError: String?
 
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 44
+
+    private var userFolderIDs: Set<UUID> { folderIDs.intersection(folderLibrary.userOptions.map(\.id)) }
+
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    topicMenu
                     wordText
                     translation
                     HStack(spacing: AppSpacing.xs) {
                         ring
                         PronounceButton(text: word.term, language: workspaces.pair.term)
                     }
-                    HStack(spacing: AppSpacing.xs) {
-                        categoryMenu
-                        folderMenu
-                    }
                 }
             } else {
-                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                    HStack(alignment: .center, spacing: AppSpacing.s) {
+                HStack(spacing: AppSpacing.s) {
+                    topicMenu
+                    VStack(alignment: .leading, spacing: 2) {
                         wordText
-                        Spacer(minLength: 0)
-                        ring
-                        PronounceButton(text: word.term, language: workspaces.pair.term)
-                    }
-                    HStack(spacing: AppSpacing.xs) {
                         translation
-                        Spacer(minLength: 0)
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: AppSpacing.xs) { categoryMenu; folderMenu }
-                            VStack(alignment: .trailing, spacing: 0) { categoryMenu; folderMenu }
-                        }
                     }
+                    Spacer(minLength: 0)
+                    ring
+                    PronounceButton(text: word.term, language: workspaces.pair.term)
                 }
             }
         }
         .padding(.vertical, 2)
+        .contextMenu { rowMenuContent }
         .errorAlert(title: "Couldn’t change the folder", error: $folderError)
         .errorAlert(title: "Couldn’t change the category", error: $categoryError)
     }
 
     private var wordText: some View {
         Text(word.term)
-            .font(.title3.weight(.bold))
+            .font(.body.weight(.bold))
             .foregroundStyle(Color.appInk)
-            .frame(minWidth: 160, alignment: .leading)
-            .layoutPriority(1)
+            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -286,7 +283,7 @@ private struct WordRow: View {
         Text(word.translation)
             .font(.subheadline)
             .foregroundStyle(Color.subtleText)
-            .layoutPriority(1)
+            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -294,53 +291,43 @@ private struct WordRow: View {
         KnowledgeTierBadge(word: word, level: KnowledgeProgressService.tier(for: word))
     }
 
-    private var categoryMenu: some View {
-        CategoryMenu(selection: Binding(
+    private var categoryBinding: Binding<WordCategory> {
+        Binding(
             get: { word.category },
             set: { newCategory in
                 do { try vocabulary.setCategory(newCategory, for: word) }
                 catch { categoryError = error.localizedDescription }
             }
-        )) {
-            HStack(spacing: AppSpacing.xxs) {
-                Image(systemName: "tag")
-                    .font(.caption2)
-                    .fixedSize()
-                Text(word.category.title)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Image(systemName: "chevron.down")
-                    .font(.caption2.weight(.semibold))
-                    .fixedSize()
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(Color.subtleText)
-            .padding(.horizontal, AppSpacing.xs)
-            .frame(minHeight: 28)
-            .background(Color.appSecondarySurface, in: Capsule())
-            .frame(maxWidth: 120, minHeight: 44)
-            .contentShape(Rectangle())
+        )
+    }
+
+    private var topicMenu: some View {
+        Menu { rowMenuContent } label: {
+            Image(systemName: word.category.symbol)
+                .font(.body)
+                .fontWeight(.medium)
+                .foregroundStyle(Color.subtleText)
+                .frame(width: iconSize, height: iconSize)
+                .contentShape(Rectangle())
         }
-        .accessibilityLabel("Word category \(word.term): \(word.category.title)")
-        .accessibilityHint("Choose another category")
+        .accessibilityIdentifier("wordTopicMenu-\(word.term)")
+        .accessibilityLabel(userFolderIDs.isEmpty
+                            ? String(localized: "\(word.term): topic \(word.category.title)")
+                            : String(localized: "\(word.term): topic \(word.category.title), in folders"))
+        .accessibilityHint("Change topic or folders")
     }
 
     @ViewBuilder
-    private var folderMenu: some View {
+    private var rowMenuContent: some View {
+        Picker("Category", selection: categoryBinding) {
+            ForEach(WordCategory.allCases) { category in
+                Text(category.title).tag(category)
+            }
+        }
         // Only user folders: set folders are filled by the catalog and never edited by hand.
         let userFolders = folderLibrary.userOptions
-        let userFolderIDs = folderIDs.intersection(userFolders.map(\.id))
         if !userFolders.isEmpty {
-            Menu {
-                if !userFolderIDs.isEmpty {
-                    Button(role: .destructive) {
-                        do {
-                            try vocabulary.removeFromAllFolders(word)
-                        } catch { folderError = error.localizedDescription }
-                    } label: {
-                        Label("Remove from all folders", systemImage: "folder.badge.minus")
-                    }
-                }
+            Section {
                 ForEach(userFolders) { folder in
                     let included = userFolderIDs.contains(folder.id)
                     Button {
@@ -351,15 +338,16 @@ private struct WordRow: View {
                         Label(folder.name, systemImage: included ? "checkmark" : "folder")
                     }
                 }
-            } label: {
-                Image(systemName: userFolderIDs.isEmpty ? "folder.badge.plus" : "folder")
-                    .font(.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .frame(minWidth: 44, minHeight: 44)
+                if !userFolderIDs.isEmpty {
+                    Button(role: .destructive) {
+                        do {
+                            try vocabulary.removeFromAllFolders(word)
+                        } catch { folderError = error.localizedDescription }
+                    } label: {
+                        Label("Remove from all folders", systemImage: "folder.badge.minus")
+                    }
+                }
             }
-            .fixedSize(horizontal: true, vertical: false)
-            .accessibilityLabel("Folders of the word \(word.term)")
         }
     }
 }

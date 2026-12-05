@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Remember
 
 final class WordCategoryTests: XCTestCase {
@@ -39,5 +40,13 @@ final class WordCategoryTests: XCTestCase {
                        ["Basics", "Time & numbers", "Food & drinks", "Home", "Travel", "Nature", "People",
                         "Shopping & clothes", "Free time", "Work & study", "Health", "Other"])
         XCTAssertEqual(WordCategory.allCases.map { LocalizationTestSupport.ru($0.title) }, WordCategory.allCases.map(\.rawValue))
+    }
+
+    func testSymbolsAreUniqueValidSFSymbols() {
+        let symbols = WordCategory.allCases.map(\.symbol)
+        XCTAssertEqual(Set(symbols).count, symbols.count)
+        for symbol in symbols {
+            XCTAssertNotNil(UIImage(systemName: symbol), "Unknown SF Symbol \(symbol)")
+        }
     }
 }

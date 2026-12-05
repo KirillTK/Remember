@@ -241,6 +241,40 @@
       },
       "comment" : "VoiceOver label of the new-word card: header, term, translation, part of speech"
     },
+    "%@: topic %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: topic %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: тема %2$@"
+          }
+        }
+      },
+      "comment" : "Accessibility label of a dictionary row topic button: the word, its topic"
+    },
+    "%@: topic %@, in folders" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: topic %2$@, in folders"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: тема %2$@, в папках"
+          }
+        }
+      },
+      "comment" : "Accessibility label of a dictionary row topic button: the word, its topic; the word is in a folder"
+    },
     "%lld" : {
       "localizations" : {
         "en" : {
@@ -2016,6 +2050,22 @@
         }
       }
     },
+    "Change topic or folders" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change topic or folders"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить тему или папки"
+          }
+        }
+      }
+    },
     "Check" : {
       "localizations" : {
         "en" : {
@@ -2092,22 +2142,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать игру"
-          }
-        }
-      }
-    },
-    "Choose another category" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose another category"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать другую категорию"
           }
         }
       }
@@ -3664,23 +3698,6 @@
         }
       },
       "comment" : "Accessibility label of the folder picker: current folder name"
-    },
-    "Folders of the word %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folders of the word %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Папки слова %@"
-          }
-        }
-      },
-      "comment" : "Accessibility label of the folder menu: the word"
     },
     "Food & drinks" : {
       "localizations" : {
@@ -8493,23 +8510,6 @@
           }
         }
       }
-    },
-    "Word category %@: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Word category %1$@: %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Категория слова %1$@: %2$@"
-          }
-        }
-      },
-      "comment" : "Accessibility label of the category menu: the word, then the topic name"
     },
     "Words" : {
       "localizations" : {
