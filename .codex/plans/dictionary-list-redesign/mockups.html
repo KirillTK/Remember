@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dictionary List Mockups</title>
+<style>
+:root{--bg:#FAF8F2;--card:#fff;--ink:#1C1B17;--sub:#6B675C;--bd:#E7E2D5;--sec:#F0ECE1;--acc:#FFD43B;--ok:#25704C;--learn:#B8860B;--track:#CDC5B0}
+:root[data-theme=dark]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--bd:#2E2C26;--sec:#2A2823;--ok:#8BD3A8;--learn:#FFD43B;--track:#46423A}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,system-ui,sans-serif;padding:16px}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:16px}button.t{padding:8px 14px;border-radius:99px;border:0;background:var(--sec);color:var(--ink)}
+.grid{display:flex;gap:24px;flex-wrap:wrap}.col{width:320px}.col h2{font-size:17px;margin:0 0 4px}.col p{color:var(--sub);margin:0 0 10px;font-size:13px}
+.ph{height:600px;border:1px solid var(--bd);border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.nav{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.scroll{overflow-y:auto;flex:1;padding:0 16px 16px}
+.search{background:var(--sec);border-radius:12px;padding:9px 12px;color:var(--sub);margin:6px 0 10px}
+.chips{display:flex;gap:6px;overflow:hidden;margin-bottom:8px}.chip{background:var(--sec);border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}.chip.on{background:var(--acc);color:#1C1B17;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd);cursor:pointer}.row .w{flex:1}.term{font-weight:700;font-size:17px}.tr{color:var(--sub);font-size:14px;margin-top:2px}
+.ring{width:16px;height:16px;border-radius:50%;border:3px solid var(--ok)}.ring.l{border-color:var(--learn) var(--track) var(--track) var(--learn)}
+.spk{width:34px;height:34px;border-radius:50%;background:var(--sec);display:grid;place-items:center;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;perspective:600px;transition:transform .35s}
+.card.f{transform:rotateX(180deg)}.card.f>*{transform:rotateX(180deg)}
+.hid .tr{filter:blur(6px)}.hid .row.r .tr{filter:none}
+.eye{font-size:13px;background:var(--sec);border-radius:99px;padding:5px 10px}
+.note{font-size:12px;color:var(--sub);margin-top:8px}
+</style></head><body>
+<div class="top"><b>Dictionary list — 3 directions</b><button class="t" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme=='dark'?'light':'dark'">Light / dark</button></div>
+<div class="grid">
+ <div class="col"><h2>A · Calm list</h2><p>Word + translation, ring, speaker. Topic and folder move into a long-press menu and swipe. Search and filters scroll away with the list.</p><div class="ph"><div class="nav"><span></span>🇵🇱 Polish ▾<span>◎</span></div><div class="scroll" id="a"></div></div></div>
+ <div class="col"><h2>B · Flip cards</h2><p>Only the Polish word shows. Tap to flip the card and see the translation (like your reference). Self-check while browsing.</p><div class="ph"><div class="nav"><span></span>🇵🇱 Polish ▾<span>◎</span></div><div class="scroll" id="b"></div></div></div>
+ <div class="col"><h2>C · Calm list + hide translations (recommended)</h2><p>Same as A, plus an eye toggle. Translations off → blurred; tap a row to reveal it. Browse and quiz yourself in one screen.</p><div class="ph"><div class="nav"><span></span>🇵🇱 Polish ▾<span>◎</span></div><div class="scroll hid" id="c"></div></div></div>
+</div>
+<p class="note">All three: search and filter chips are part of the scroll and leave with it; the nav bar shrinks to the language title. Pull down at the top to bring search back. Swipe left on a row: Delete. Long-press: topic, folders, delete.</p>
+<script>
+const W=[["kupować / kupić","покупать, купить",0],["pokój","комната",1],["ulica","улица",0],["tata","папа",0],["tak","да",0],["jeść / zjeść","есть, съесть",0],["proszę","пожалуйста",1],["pies","собака",0],["lekarz","врач",0],["praca","работа",0]];
+const head=x=>`<div class="search">🔍 Find a word</div><div class="chips"><span class="chip">🗂 All folders ▾</span><span class="chip on">All topics 186</span><span class="chip">Basics 24</span><span class="chip">Home 9</span></div>${x||""}`;
+const row=([t,r,l])=>`<div class="row" onclick="this.classList.toggle('r')"><div class="ring ${l?'l':''}"></div><div class="w"><div class="term">${t}</div><div class="tr">${r}</div></div><div class="spk">🔊</div></div>`;
+a.innerHTML=head()+W.map(row).join("");
+c.innerHTML=head(`<div style="display:flex;justify-content:flex-end;margin-bottom:4px"><span class="eye" onclick="c.classList.toggle('hid')">👁 Translations</span></div>`)+W.map(row).join("");
+b.innerHTML=head()+W.map(([t,r,l])=>`<div class="card" onclick="const f=this.classList.toggle('f');this.querySelector('.term').textContent=f?'${r}':'${t}'"><div class="ring ${l?'l':''}"></div><div class="term" style="flex:1">${t}</div><div class="spk">🔊</div></div>`).join("");
+</script></body></html>

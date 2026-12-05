@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calm List v4</title>
+<style>
+:root{--bg:#FAF8F2;--card:#fff;--ink:#1C1B17;--sub:#6B675C;--bd:#E7E2D5;--sec:#F0ECE1;--acc:#FFD43B;--soft:#FFF3BF;--ok:#25704C;--learn:#B8860B;--track:#CDC5B0}
+:root[data-theme=dark]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--bd:#2E2C26;--sec:#2A2823;--soft:#3A3318;--ok:#8BD3A8;--learn:#FFD43B;--track:#46423A}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,system-ui,sans-serif;padding:16px}
+button.t{padding:8px 14px;border-radius:99px;border:0;background:var(--sec);color:var(--ink);margin-bottom:12px}
+.col{width:360px}.col h2{font-size:17px;margin:0 0 4px}.col p{color:var(--sub);font-size:13px;margin:0 0 10px}
+.ph{height:640px;border:1px solid var(--bd);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.nav{padding:14px 16px 6px;text-align:center;font-weight:600}.scroll{overflow-y:auto;flex:1;padding:0 16px}
+.search{background:var(--sec);border-radius:12px;padding:9px 12px;color:var(--sub);margin:6px 0 10px}
+.chips{display:flex;gap:6px;overflow:hidden;margin-bottom:6px}.chip{background:var(--sec);border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}.chip.on{background:var(--acc);color:#1C1B17;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd)}.w{flex:1}.term{font-weight:700;font-size:17px}.tr{color:var(--sub);font-size:14px;margin-top:2px}
+.badge{width:32px;height:44px;display:grid;place-items:center;position:relative;cursor:pointer;flex:none}.badge svg.c{width:24px;height:24px;stroke:var(--sub);stroke-width:1.5}
+.badge i{position:absolute;right:-5px;bottom:6px;background:var(--bg);border-radius:4px;display:grid;padding:1px}.badge i svg{width:13px;height:13px;stroke:var(--ink);stroke-width:2;fill:var(--bg)}
+.ring{width:15px;height:15px;border-radius:50%;border:3.5px solid var(--ok)}.ring.l{border-color:var(--learn) var(--track) var(--track) var(--learn)}
+.spk{width:40px;height:40px;border-radius:50%;background:var(--sec);display:grid;place-items:center}svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.menu{position:absolute;left:30px;top:250px;width:230px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 30px #0003;font-size:15px;display:none}
+.menu div{padding:11px 14px;border-bottom:1px solid var(--bd)}.menu div:last-child{border:0}.menu .h{font-size:12px;color:var(--sub);padding:8px 14px 4px}
+</style></head><body>
+<button class="t" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme=='dark'?'light':'dark'">Light / dark</button>
+<div class="col"><h2>A v4 · Calm list + line topic icon</h2><p>Same row as v1: word, translation, ring, speaker. On the left, a thin grey line icon for the topic with no fill behind it (in the app these are SF Symbols: cart, house, airplane, person.2, bubble.left, fork.knife, leaf, stethoscope, briefcase). A small folder in the corner of the icon means the word is in one of your folders. Tap the badge (or long-press the row) for a menu: change the topic, add to or remove from folders. Tap a badge in the mockup to try it.</p>
+<div class="ph"><div class="nav">🇵🇱 Polish ▾</div><div class="scroll" id="n"></div>
+<div class="menu" id="m" onclick="this.style.display='none'"><div class="h">Topic</div><div>✓ Home</div><div>Change topic ›</div><div class="h">Folders</div><div>✓ My words</div><div>Trip to Kraków</div></div></div></div>
+<script>
+const spk='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const P={cart:'<circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M2 3h3l2.5 12h11l2-8H6.2"/>',house:'<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',plane:'<path d="M10.5 3.5c0-1 3-1 3 0V9l8 5v2l-8-2.5V18l2.5 2v1.5L12 20.5l-4 1V20l2.5-2v-4.5L2.5 16v-2l8-5z"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.8 0 4.5 2.2 4.5 5"/>',bubble:'<path d="M4 5h16v11H9l-5 4z"/>',fork:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8"/>',leaf:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19l8-8"/>',steth:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
+const ic=k=>`<svg class="c" viewBox="0 0 24 24">${P[k]}</svg>`;
+const fd='<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const W=[["kupować / kupić","покупать, купить","cart",0,0],["pokój","комната","house",1,1],["ulica","улица","plane",0,0],["tata","папа","people",0,1],["tak","да","bubble",0,0],["jeść / zjeść","есть, съесть","fork",0,0],["proszę","пожалуйста","bubble",1,0],["pies","собака","leaf",0,0],["lekarz","врач","steth",0,0],["praca","работа","brief",0,1]];
+n.innerHTML='<div class="search">🔍 Find a word</div><div class="chips"><span class="chip">🗂 All folders ▾</span><span class="chip on">All topics 186</span><span class="chip">Basics 24</span></div>'+
+W.map(([t,r,e,l,f])=>`<div class="row"><div class="badge" onclick="m.style.display='block'">${ic(e)}${f?'<i>'+fd+'</i>':''}</div><div class="w"><div class="term">${t}</div><div class="tr">${r}</div></div><div class="ring ${l?'l':''}"></div><div class="spk">${spk}</div></div>`).join("");
+</script></body></html>

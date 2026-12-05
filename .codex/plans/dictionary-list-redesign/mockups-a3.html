@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calm List v3</title>
+<style>
+:root{--bg:#FAF8F2;--card:#fff;--ink:#1C1B17;--sub:#6B675C;--bd:#E7E2D5;--sec:#F0ECE1;--acc:#FFD43B;--soft:#FFF3BF;--ok:#25704C;--learn:#B8860B;--track:#CDC5B0}
+:root[data-theme=dark]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--bd:#2E2C26;--sec:#2A2823;--soft:#3A3318;--ok:#8BD3A8;--learn:#FFD43B;--track:#46423A}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,system-ui,sans-serif;padding:16px}
+button.t{padding:8px 14px;border-radius:99px;border:0;background:var(--sec);color:var(--ink);margin-bottom:12px}
+.col{width:360px}.col h2{font-size:17px;margin:0 0 4px}.col p{color:var(--sub);font-size:13px;margin:0 0 10px}
+.ph{height:640px;border:1px solid var(--bd);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.nav{padding:14px 16px 6px;text-align:center;font-weight:600}.scroll{overflow-y:auto;flex:1;padding:0 16px}
+.search{background:var(--sec);border-radius:12px;padding:9px 12px;color:var(--sub);margin:6px 0 10px}
+.chips{display:flex;gap:6px;overflow:hidden;margin-bottom:6px}.chip{background:var(--sec);border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}.chip.on{background:var(--acc);color:#1C1B17;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd)}.w{flex:1}.term{font-weight:700;font-size:17px}.tr{color:var(--sub);font-size:14px;margin-top:2px}
+.badge{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:17px;position:relative;cursor:pointer;flex:none}
+.badge i{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:8px;display:grid;place-items:center;font-style:normal}
+.ring{width:15px;height:15px;border-radius:50%;border:3.5px solid var(--ok)}.ring.l{border-color:var(--learn) var(--track) var(--track) var(--learn)}
+.spk{width:40px;height:40px;border-radius:50%;background:var(--sec);display:grid;place-items:center}svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.menu{position:absolute;left:30px;top:250px;width:230px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 30px #0003;font-size:15px;display:none}
+.menu div{padding:11px 14px;border-bottom:1px solid var(--bd)}.menu div:last-child{border:0}.menu .h{font-size:12px;color:var(--sub);padding:8px 14px 4px}
+</style></head><body>
+<button class="t" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme=='dark'?'light':'dark'">Light / dark</button>
+<div class="col"><h2>A v3 · Calm list + topic badge</h2><p>Same row as v1: word, translation, ring, speaker. On the left, a small badge with the topic icon (SF Symbols such as house, cart, airplane, fork.knife; emoji here are only placeholders). A dark dot on the badge means the word is in one of your folders. Tap the badge (or long-press the row) for a menu: change the topic, add to or remove from folders. Tap a badge in the mockup to try it.</p>
+<div class="ph"><div class="nav">🇵🇱 Polish ▾</div><div class="scroll" id="n"></div>
+<div class="menu" id="m" onclick="this.style.display='none'"><div class="h">Topic</div><div>✓ Home</div><div>Change topic ›</div><div class="h">Folders</div><div>✓ My words</div><div>Trip to Kraków</div></div></div></div>
+<script>
+const spk='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const W=[["kupować / kupić","покупать, купить","🛒",0,0],["pokój","комната","🏠",1,1],["ulica","улица","✈️",0,0],["tata","папа","👥",0,1],["tak","да","💬",0,0],["jeść / zjeść","есть, съесть","🍴",0,0],["proszę","пожалуйста","💬",1,0],["pies","собака","🌿",0,0],["lekarz","врач","🩺",0,0],["praca","работа","💼",0,1]];
+n.innerHTML='<div class="search">🔍 Find a word</div><div class="chips"><span class="chip">🗂 All folders ▾</span><span class="chip on">All topics 186</span><span class="chip">Basics 24</span></div>'+
+W.map(([t,r,e,l,f])=>`<div class="row"><div class="badge" onclick="m.style.display='block'">${e}${f?'<i>●</i>':''}</div><div class="w"><div class="term">${t}</div><div class="tr">${r}</div></div><div class="ring ${l?'l':''}"></div><div class="spk">${spk}</div></div>`).join("");
+</script></body></html>

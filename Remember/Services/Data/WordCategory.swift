@@ -83,6 +83,24 @@ extension WordCategory {
         }
     }
 
+    /// SF Symbol shown on the dictionary row's topic button.
+    var symbol: String {
+        switch self {
+        case .basics: "bubble.left"
+        case .time: "clock"
+        case .food: "fork.knife"
+        case .home: "house"
+        case .travel: "airplane"
+        case .nature: "leaf"
+        case .people: "person.2"
+        case .shopping: "cart"
+        case .leisure: "gamecontroller"
+        case .work: "briefcase"
+        case .health: "stethoscope"
+        case .other: "square.grid.2x2"
+        }
+    }
+
     init?(stableID: String) {
         guard let match = Self.allCases.first(where: { $0.stableID == stableID }) else { return nil }
         self = match
