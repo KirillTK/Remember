@@ -85,10 +85,13 @@ protocol SyncRemote: AnyObject {
     func fetchFolders(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteFolderRecord]
     func fetchWords(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteWordRecord]
     func fetchMemberships(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteMembershipRecord]
+    func fetchStudyDays(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteStudyDayRecord]
     func upsertWorkspaces(_ rows: [RemoteWorkspaceUpsert]) async throws -> [RemoteAck]
     func upsertFolders(_ rows: [RemoteFolderUpsert]) async throws -> [RemoteAck]
     func upsertWords(_ rows: [RemoteWordUpsert]) async throws -> [RemoteAck]
     func upsertMemberships(_ rows: [RemoteMembershipUpsert]) async throws -> [RemoteMembershipAck]
+    /// Returns the full server rows after the server-side merge (plan done OR, counters max).
+    func upsertStudyDays(_ rows: [RemoteStudyDayUpsert]) async throws -> [RemoteStudyDayRecord]
     /// Insert-only: rows already on the server (same `user_id, id`) are ignored.
     func insertReviewLogs(_ rows: [RemoteReviewLogInsert]) async throws
 }

@@ -51,4 +51,12 @@ final class DeterministicUUIDTests: XCTestCase {
                           MembershipID.make(wordID: folder, folderID: word), "order matters")
         XCTAssertEqual(MembershipID.namespace.uuidString.lowercased(), "4e7ef163-a08f-4bf2-90bd-abfdf88826c2")
     }
+
+    func testStudyDayIDsMatchPinnedValuesAndDifferPerDay() {
+        // The id of a study day is its date's v5 uuid: every device and the server agree on it; never change.
+        XCTAssertEqual(StudyDayID.make(day: "2026-12-05").uuidString.lowercased(),
+                       "4d9665cc-a013-5d4c-a6bd-839ed890b07c")
+        XCTAssertEqual(StudyDayID.make(day: "2026-12-04").uuidString.lowercased(),
+                       "609b0246-5d43-56d9-9dce-2e5f9ff4e8d2")
+    }
 }

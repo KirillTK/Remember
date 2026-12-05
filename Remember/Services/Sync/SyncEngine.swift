@@ -17,6 +17,7 @@ struct SyncReport: Equatable, Sendable {
     var workspacesChanged = false
     var foldersChanged = false
     var membershipsChanged = false
+    var studyDaysChanged = false
     var vocabularyChanged = false
 }
 
@@ -80,6 +81,7 @@ final class SyncEngine {
             current.foldersCursor = nil
             current.wordsCursor = nil
             current.membershipsCursor = nil
+            current.studyDaysCursor = nil
             current.heldIDs = []
             try persist(current, startedUnder: link)
         }
@@ -89,10 +91,12 @@ final class SyncEngine {
         try await pullFolders(ownerID: ownerID, state: &current, link: link, report: &report)
         try await pullWords(ownerID: ownerID, state: &current, link: link, report: &report)
         try await pullMemberships(ownerID: ownerID, state: &current, link: link, report: &report)
+        try await pullStudyDays(ownerID: ownerID, state: &current, link: link, report: &report)
         try await pushWorkspaces(ownerID: ownerID, state: current, report: &report)
         try await pushFolders(ownerID: ownerID, state: current, report: &report)
         try await pushWords(ownerID: ownerID, state: current, report: &report)
         try await pushMemberships(ownerID: ownerID, state: current, report: &report)
+        try await pushStudyDays(ownerID: ownerID, state: &current, report: &report)
         try await pushReviewLogs(ownerID: ownerID, report: &report)
         current.lastSyncedAt = now()
         try persist(current, startedUnder: link)
@@ -112,6 +116,7 @@ final class SyncEngine {
         fresh.foldersCursor = owned.foldersCursor
         fresh.wordsCursor = owned.wordsCursor
         fresh.membershipsCursor = owned.membershipsCursor
+        fresh.studyDaysCursor = owned.studyDaysCursor
         fresh.lastSyncedAt = owned.lastSyncedAt
         fresh.heldIDs = owned.heldIDs
         try state.save(fresh)
@@ -284,6 +289,42 @@ final class SyncEngine {
         }
     }
 
+    /// Study days have no foreign keys and never change vocabulary: no `announcePullOnce`. Their ids are
+    /// held like the other kinds' when a row is unreadable.
+    private func pullStudyDays(ownerID: UUID, state current: inout SyncState, link: SyncState,
+                               report: inout SyncReport) async throws {
+        var fetchFrom = current.studyDaysCursor?.overlapping(by: Self.overlapMillis)
+        while true {
+            let page = try await remote.fetchStudyDays(ownerID: ownerID, after: fetchFrom, limit: Self.pageSize)
+            try Task.checkCancellation()
+            let at = now()
+            var valid: [ValidatedRemoteStudyDay] = []
+            var skippedIDs: [UUID] = []
+            for record in page {
+                do {
+                    valid.append(try RemoteRecordValidator.validate(record, ownerID: ownerID, now: at))
+                } catch RemoteRecordError.foreignOwner {
+                    throw SyncEngineError.untrustedResponse
+                } catch {
+                    report.skipped[SwiftDataSyncStore.reason(for: error), default: 0] += 1
+                    skippedIDs.append(record.id)
+                }
+            }
+            let result = try local.applyStudyDays(valid)
+            report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
+            if result.changedAnything { report.studyDaysChanged = true }
+            hold(skippedIDs, applied: valid.map(\.id), in: &current)
+            if let last = page.last {
+                let cursor = SyncCursor(updatedAt: last.updatedAt, id: last.id)
+                fetchFrom = cursor
+                current.studyDaysCursor = Self.later(current.studyDaysCursor, cursor)
+            }
+            try persist(current, startedUnder: link)
+            guard page.count >= Self.pageSize else { return }
+            try Task.checkCancellation()
+        }
+    }
+
     /// Keyset order: `updated_at`, then `id`, then `secondaryID` (uuid text order equals Postgres' byte order).
     static func later(_ old: SyncCursor?, _ new: SyncCursor) -> SyncCursor {
         guard let old else { return new }
@@ -339,6 +380,36 @@ final class SyncEngine {
                 RemoteAck(id: MembershipID.make(wordID: $0.wordID, folderID: $0.folderID), updatedAt: $0.updatedAt)
             }
         }
+    }
+
+    /// The server merges each row with its own (plan done OR, counters max) and returns the result: the
+    /// echo raises the local row to it before the ack stamps the row clean.
+    private func pushStudyDays(ownerID: UUID, state current: inout SyncState, report: inout SyncReport) async throws {
+        let batch = try local.pendingStudyDays(ownerID: ownerID, now: now(), excluding: current.heldIDs)
+        for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
+        var echoSkipped: [String: Int] = [:]
+        var echoSkippedIDs: [UUID] = []
+        var echoRaised = false
+        try await push(batch.rows, kind: .studyDays, report: &report) { [remote, local, now] rows in
+            let echoed = try await remote.upsertStudyDays(rows)
+            let at = now()
+            var valid: [ValidatedRemoteStudyDay] = []
+            for record in echoed {
+                do {
+                    valid.append(try RemoteRecordValidator.validate(record, ownerID: ownerID, now: at))
+                } catch RemoteRecordError.foreignOwner {
+                    throw SyncEngineError.untrustedResponse
+                } catch {
+                    echoSkipped[SwiftDataSyncStore.reason(for: error), default: 0] += 1
+                    echoSkippedIDs.append(record.id)
+                }
+            }
+            if try local.mergeStudyDayEcho(valid) { echoRaised = true }
+            return valid.map { RemoteAck(id: $0.id, updatedAt: $0.updatedAt) }
+        }
+        for (reason, count) in echoSkipped { report.skipped[reason, default: 0] += count }
+        if echoRaised { report.studyDaysChanged = true }
+        hold(echoSkippedIDs, applied: [], in: &current)
     }
 
     /// The append-only review log goes last (push-only for now). The server ignores duplicates, so

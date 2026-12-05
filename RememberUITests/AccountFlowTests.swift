@@ -6,9 +6,19 @@ final class AccountFlowTests: E2ETestCase {
     @MainActor
     private func signOut() {
         let button = element("signOutButton")
-        waitForHittable(button)
+        scrollTo(button)
         button.tap()
-        waitForHittable(element("signIn.google"))
+        scrollToTop(element("signIn.google"))
+    }
+
+    /// The sheet keeps its scroll offset when the layout changes: swipe down until the element is hittable.
+    @MainActor
+    private func scrollToTop(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: E2ETestCase.defaultTimeout), "\(element) did not appear")
+        for _ in 0..<6 where !(element.exists && !element.frame.isEmpty && element.isHittable) {
+            app.swipeDown()
+        }
+        waitForHittable(element)
     }
 
     /// After a successful sign-in the sheet closes by itself, back to the dictionary.
@@ -126,7 +136,7 @@ final class AccountFlowTests: E2ETestCase {
         let notice = element("accountDeletedNotice")
         XCTAssertTrue(notice.wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
                       "accountDeletedNotice did not appear")
-        waitForHittable(element("signIn.apple"))
+        scrollToTop(element("signIn.apple"))
         XCTAssertTrue(element("accountCard").waitForNonExistence(timeout: E2ETestCase.defaultTimeout),
                       "accountCard is still shown")
 

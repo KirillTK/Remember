@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календарь серии</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--accentStrong:#1C1B17;--soft:#FFF3BF;
+  --inverse:#1C1B17;--onInverse:#F4F1E8;--inverseEdge:#1C1B17;--edge:#E7E2D5;--mastery:#25704C;--learning:#B8860B;--page:#E9E5DA;
+}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--soft:#3A3318;--inverseEdge:#3A372F;--edge:#2E2C26;
+  --mastery:#8BD3A8;--learning:#FFD43B;--page:#0B0B09;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--soft:#3A3318;--inverseEdge:#3A372F;--edge:#2E2C26;
+  --mastery:#8BD3A8;--learning:#FFD43B;--page:#0B0B09;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border)}
+header.top h1{font-size:18px;margin:0}
+.toggle{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:16px}
+section.group{margin:8px 0 40px}
+section.group>h2{font-size:20px;margin:0 0 4px}
+section.group>p{color:var(--subtle);margin:0 0 16px;max-width:860px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--subtle);margin-top:8px;max-width:300px}
+figcaption b{color:var(--ink)}
+.phone{width:300px;height:640px;border-radius:44px;background:var(--bg);border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:600}
+.nav{padding:4px 16px 6px;display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--accentText);font-weight:500;font-size:15px}
+.nav b{color:var(--ink);font-size:16px}
+.content{flex:1;overflow:hidden;padding:0 16px}
+.h{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:14px 0 8px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.acct{padding:12px 14px;display:flex;justify-content:space-between;font-size:14px}
+.acct span{color:var(--subtle)}
+.rowc{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14px}
+.rowc+.rowc{border-top:1px solid var(--border)}
+.rowc .v{margin-left:auto;color:var(--subtle)}
+.tile{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:15px}
+.chev{color:var(--subtle)}
+/* calendar */
+.cal{padding:12px 12px 10px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calhead b{font-size:15px}
+.navbtns{display:flex;gap:4px}
+.navbtns button{width:32px;height:32px;border-radius:50%;border:0;background:var(--surface2);color:var(--ink);font-size:14px;cursor:pointer}
+.navbtns button:disabled{opacity:.35}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.wd div{font-size:10px;font-weight:700;color:var(--subtle);padding:2px 0 4px}
+.grid div{height:34px;display:grid;place-items:center;font-size:12.5px;position:relative;font-variant-numeric:tabular-nums}
+.grid .d{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.grid .done .d{background:var(--accent);color:var(--onAccent);font-weight:800}
+.grid .studied .d{color:var(--ink)}
+.grid .studied .d::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--learning)}
+.lg{display:inline-flex;align-items:center;gap:3px}
+.lg .m{position:relative;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;font-size:0;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.lg .m.p{background:var(--accent);color:var(--onAccent);font-weight:800}
+.lg .m.s::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:var(--learning)}
+.lg .m.t{box-shadow:inset 0 0 0 2px var(--accentStrong)}
+.grid .future .d{color:var(--subtle);opacity:.55}
+.grid .today .d{box-shadow:inset 0 0 0 2px var(--accentStrong);font-weight:800}
+.grid .done.today .d{box-shadow:inset 0 0 0 2px var(--accentStrong)}
+/* B: joined streak band */
+.band .grid .done{background:var(--soft)}
+.band .grid .done.s{border-radius:17px 0 0 17px}
+.band .grid .done.e{border-radius:0 17px 17px 0}
+.band .grid .done.s.e{border-radius:17px}
+.band .grid .flame .d{background:var(--accent);color:var(--onAccent);font-weight:800}
+.band .grid .flame::after{content:"🔥";position:absolute;top:-2px;right:2px;font-size:11px;background:var(--card);border-radius:50%;width:15px;height:15px;display:grid;place-items:center}
+.band .grid .done:not(.flame) .d{background:none;color:var(--accentText);font-weight:800}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--subtle);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.stats{display:flex;gap:8px;margin-bottom:8px}
+.stat{flex:1;padding:10px 12px}
+.stat .n{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.stat .l{font-size:11px;color:var(--subtle);margin-top:3px}
+.hero{background:var(--inverse);color:var(--onInverse);border:1px solid var(--inverseEdge);border-radius:24px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.hero .n{font-size:40px;font-weight:900;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.hero .t{font-size:13px}
+.hero .t span{opacity:.75;display:block;font-size:12px}
+.note{font-size:11.5px;color:var(--subtle);margin:6px 2px}
+.summary{font-size:12px;color:var(--subtle);margin-top:6px;border-top:1px solid var(--border);padding-top:8px}
+.empty{text-align:center;padding:16px 10px}
+.empty .big{width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;margin:0 auto 8px;font-size:24px}
+.empty b{display:block;font-size:15px;margin-bottom:3px}
+.empty span{font-size:12px;color:var(--subtle)}
+.ax .grid div{height:auto}
+.axlist .rowc{font-size:17px;padding:12px 14px}
+.chip{font-size:11px;background:var(--surface2);border-radius:999px;padding:3px 8px;color:var(--ink)}
+.sheet{padding:10px 12px;margin-top:8px;font-size:13px}
+.sheet b{display:block;margin-bottom:4px}
+.sheet div{display:flex;justify-content:space-between;color:var(--subtle);padding:2px 0}
+.sheet div span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.vo{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:var(--card);border:1px dashed var(--border);border-radius:10px;padding:8px 10px;max-width:300px;margin-top:6px;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Календарь серии — 3 направления</h1>
+  <button class="toggle" onclick="const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Светлая / тёмная</button>
+</header>
+<main>
+
+<p style="color:var(--subtle);max-width:900px">Account (лист из кнопки профиля). Данные: сегодня 5 декабря, серия 4 дня, лучшая 12.
+Состояния дня: <b>план выполнен</b> — жёлтый круг + жирная цифра; <b>учился</b> (план не доказан, в т.ч. восстановлено из review log) — точка под цифрой;
+<b>сегодня</b> — обводка ink/yellow. Состояние не только цветом: VoiceOver-ярлык у каждого дня, плюс легенда. Будущие дни приглушены.</p>
+
+<section class="group">
+<h2>A. ✅ Выбрано. Секция «Серия» в Account: две плитки + месяц в карточке </h2>
+<p>Новая секция над «Study plan». Две маленькие карточки (текущая / лучшая), под ними карточка месяца с кнопками ‹ › (44 pt hit, следующий месяц недоступен после текущего, назад — до первого месяца с данными) и свайпом. Минимум нового: стиль Account сохраняется, одна жёлтая заливка только на днях.</p>
+<div class="row" id="rowA"></div>
+</section>
+
+<section class="group band">
+<h2>B. Hero со счётчиком + «лента» серии, как на референсе <span class="chip">ближе к референсу</span></h2>
+<p>Inverse-карточка с большим числом текущей серии (как на «Сегодня»), лучшая — подписью. Подряд идущие выполненные дни соединяются мягкой жёлтой лентой — серия читается как отрезок. Как на референсе: дни серии — мягкая лента с цифрами ochre (appAccentText), последний день текущей серии — жёлтый круг с бейджем-огоньком (SF Symbol <code>flame.fill</code>). Цвета — токены «Маркера», не оранжевый. В Account — второй hero-блок, но календарь полноценный, по месяцам.</p>
+<div class="row" id="rowB"></div>
+</section>
+
+<section class="group">
+<h2>C. Строка в Account → отдельный экран «Активность»</h2>
+<p>В Account только tile-row «Серия · 4 дня» (как «Per day»). Пуш на экран с месяцем, итогом месяца и деталями выбранного дня (новые / повторённые / игры). Account остаётся коротким, но календарь на один тап дальше.</p>
+<div class="row" id="rowC"></div>
+</section>
+
+</main>
+<script>
+const DONE=new Set([3,4,5,6,9,10,11,12,13,14,15,16,17,18,19,20,26,27,28,29,30]); // ноябрь
+const STUDIED=new Set([1,2,7,22,24]);
+const DEC_DONE=new Set([2,3,4]),DEC_STUD=new Set([1]);
+function grid(year,month,done,studied,today,band){
+  const first=(new Date(year,month,1).getDay()+6)%7, days=new Date(year,month+1,0).getDate();
+  let h='<div class="wd">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div>${d}</div>`).join('')+'</div><div class="grid">';
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=days;d++){
+    let c=[];const col=(first+d-1)%7;
+    if(done.has(d)){c.push('done');if(band){if(!done.has(d-1)||col===0)c.push('s');if(!done.has(d+1)||col===6)c.push('e');}}
+    else if(studied.has(d))c.push('studied');
+    if(today&&d===today)c.push('today');
+    if(band&&today&&done.has(d)&&!done.has(d+1)&&d>=today-1)c.push('flame');
+    if(today&&d>today)c.push('future');
+    h+=`<div class="${c.join(' ')}"><span class="d">${d}</span></div>`;
+  }
+  return h+'</div>';
+}
+const legend='<div class="legend"><span class="lg"><span class="m p">7</span>План выполнен</span><span class="lg"><span class="m s">7</span>Учился</span><span class="lg"><span class="m t">7</span>Сегодня</span></div>';
+const phone=(title,body)=>`<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="nav"><span></span><b>${title}</b><span>Done</span></div><div class="content">${body}</div></div>`;
+const acct='<div class="card acct">anna@example.com <span>Apple</span></div>';
+const calCard=(label,inner,prevDis,nextDis)=>`<div class="card cal"><div class="calhead"><b>${label}</b><div class="navbtns"><button ${prevDis?'disabled':''}>‹</button><button ${nextDis?'disabled':''}>›</button></div></div>${inner}</div>`;
+const fig=(p,cap,vo)=>`<figure>${p}<figcaption>${cap}</figcaption>${vo?`<div class="vo">${vo}</div>`:''}</figure>`;
+const plan='<div class="h">Study plan · 🇵🇱 ← 🇷🇺</div><div class="card"><div class="rowc">Per day<span class="v">10 min · 8 words ›</span></div></div>';
+
+// A
+const statsA=(c,b)=>`<div class="h">Серия</div><div class="stats"><div class="card stat"><div class="n">${c}</div><div class="l">${c===0?'дней сейчас':'дня подряд'}</div></div><div class="card stat"><div class="n">${b}</div><div class="l">лучшая серия</div></div></div>`;
+document.getElementById('rowA').innerHTML=
+ fig(phone('Account',acct+statsA(4,12)+calCard('Декабрь 2026',grid(2026,11,DEC_DONE,DEC_STUD,5)+legend,false,true)+plan),
+   '<b>Текущий месяц.</b> 5-е — сегодня (обводка, план ещё не выполнен). › недоступна.',
+   'VO: «Серия: 4 дня подряд. Лучшая: 12 дней.»<br>«4 декабря, план выполнен» · «1 декабря, учился» · «5 декабря, сегодня»')+
+ fig(phone('Account',acct+statsA(4,12)+calCard('Ноябрь 2026',grid(2026,10,DONE,STUDIED,0)+legend+'<div class="summary">План выполнен 21 день из 30</div>',false,false)),
+   '<b>Прошлый месяц.</b> Итог месяца одной строкой. 1, 2, 7 — дни из review log: только «учился», без «план выполнен».')+
+ fig(phone('Account',acct+statsA(0,0)+`<div class="card cal"><div class="calhead"><b>Декабрь 2026</b><div class="navbtns"><button disabled>‹</button><button disabled>›</button></div></div>${grid(2026,11,new Set(),new Set(),5)}<div class="note" style="text-align:center">Выполните дневной план — день отметится здесь.</div></div>`),
+   '<b>Пустое состояние.</b> Сетка остаётся (видно «сегодня»), одна строка подсказки; обе стрелки выключены.')+
+ fig(phone('Account',`<div class="h">Серия</div><div class="card stat" style="margin-bottom:8px"><div class="n" style="font-size:34px">4</div><div class="l" style="font-size:16px">дня подряд</div></div><div class="card stat" style="margin-bottom:8px"><div class="n" style="font-size:34px">12</div><div class="l" style="font-size:16px">лучшая серия</div></div><div class="card axlist"><div class="rowc" style="justify-content:space-between"><button style="all:unset">‹</button><b>Декабрь 2026</b><button style="all:unset">›</button></div><div class="rowc">✓ 4 декабря<span class="v">План</span></div><div class="rowc">✓ 3 декабря<span class="v">План</span></div><div class="rowc">✓ 2 декабря<span class="v">План</span></div><div class="rowc">• 1 декабря<span class="v">Учился</span></div></div>`),
+   '<b>AX-размеры.</b> Плитки стекаются вертикально; сетка 7×N не помещается → список отмеченных дней месяца (✓/• + текст), листание теми же кнопками.');
+
+// B
+const heroB=(c,b)=>`<div class="h">Серия</div><div class="hero"><div class="n">${c}</div><div class="t"><b>${c===0?'Серии пока нет':'дня подряд'}</b><span>${b?`Лучшая — ${b} дней`:'Выполните план сегодня'}</span></div></div>`;
+document.getElementById('rowB').innerHTML=
+ fig(phone('Account',acct+heroB(4,12)+calCard('Декабрь 2026',grid(2026,11,DEC_DONE,DEC_STUD,5,true)+legend,false,true)),
+   '<b>Текущий месяц.</b> 2–4 декабря — одна лента; сегодня обведено.')+
+ fig(phone('Account',acct+heroB(4,12)+calCard('Ноябрь 2026',grid(2026,10,DONE,STUDIED,0,true)+legend,false,false)),
+   '<b>Прошлый месяц.</b> Лента 9–20 — лучшая серия видна сразу. Перенос недели рвёт ленту.')+
+ fig(phone('Account',acct+heroB(0,0)+calCard('Декабрь 2026',grid(2026,11,new Set(),new Set(),5,true),true,true)),
+   '<b>Пустое состояние.</b> Hero говорит «Серии пока нет»; сетка пустая.');
+
+// C
+const rowC=(v)=>`<div class="h">Прогресс</div><div class="card"><div class="rowc"><span class="tile">🔥</span><span><b>Серия</b><br><span style="font-size:12px;color:var(--subtle)">${v}</span></span><span class="v chev">›</span></div></div>`;
+document.getElementById('rowC').innerHTML=
+ fig(phone('Account',acct+rowC('4 дня · лучшая 12')+plan),'<b>Account.</b> Одна tile-row; глиф в реализации — SF Symbol <code>flame</code>.')+
+ fig(`<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="nav"><span>‹ Account</span><b>Серия</b><span></span></div><div class="content">
+   <div class="stats" style="margin-top:6px"><div class="card stat"><div class="n">4</div><div class="l">дня подряд</div></div><div class="card stat"><div class="n">12</div><div class="l">лучшая</div></div></div>
+   ${calCard('Ноябрь 2026',grid(2026,10,DONE,STUDIED,0)+legend,false,false)}
+   <div class="card sheet"><b>18 ноября · план выполнен</b><div><span>Новые слова</span><span>8</span></div><div><span>Повторено</span><span>23</span></div><div><span>Игры</span><span>2</span></div></div>
+   </div></div>`,'<b>Экран «Серия».</b> Тап по дню — детали (счётчики из новой записи). Для восстановленных дней: «Учился · повторено N».')+
+ fig(phone('Account',acct+rowC('Пока нет — выполните план сегодня')+plan),'<b>Пустое состояние.</b> Строка остаётся, экран показывает пустую сетку.');
+</script>
+</body>
+</html>

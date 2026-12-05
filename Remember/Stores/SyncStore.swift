@@ -34,6 +34,7 @@ final class SyncStore {
     @ObservationIgnored private let workspaces: WorkspaceStore
     @ObservationIgnored private let folders: FolderLibraryStore
     @ObservationIgnored private let achievements: AchievementStore?
+    @ObservationIgnored private let studyHistory: StudyHistoryStore?
     @ObservationIgnored private let logger: any AppLogging
     @ObservationIgnored private let debounce: Duration
     @ObservationIgnored private let foregroundInterval: TimeInterval
@@ -53,12 +54,14 @@ final class SyncStore {
 
     init(engine: SyncEngine?, state: any SyncStateRepository, workspaces: WorkspaceStore,
          folders: FolderLibraryStore, achievements: AchievementStore?, logger: (any AppLogging)?, debounce: Duration = .seconds(5),
-         foregroundInterval: TimeInterval = 30, now: @escaping () -> Date = Date.init) {
+         foregroundInterval: TimeInterval = 30, now: @escaping () -> Date = Date.init,
+         studyHistory: StudyHistoryStore? = nil) {
         self.engine = engine
         self.state = state
         self.workspaces = workspaces
         self.folders = folders
         self.achievements = achievements
+        self.studyHistory = studyHistory
         self.logger = logger ?? NoopAppLogger()
         self.debounce = debounce
         self.foregroundInterval = foregroundInterval
@@ -277,6 +280,10 @@ final class SyncStore {
         // Workspaces first: loading them re-points the folder store at the active workspace.
         if report.workspacesChanged { try? workspaces.load() }
         if report.foldersChanged || report.membershipsChanged { try? folders.load() }
+        if report.studyDaysChanged, let studyHistory {
+            studyHistory.reload()
+            achievements?.reconcileStreak(with: studyHistory.studiedDays, silently: true, now: now())
+        }
         if report.pulled > 0 || report.pushed > 0 || trigger == .link || trigger == .manual {
             logger.log(.syncCompleted, [.trigger: .name(trigger.rawValue), .pulled: .int(report.pulled),
                                         .pushed: .int(report.pushed)])

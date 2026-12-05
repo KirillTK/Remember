@@ -11,6 +11,7 @@ struct RememberApp: App {
     @State private var catalog: CatalogStore
     @State private var dailyStudy: DailyStudyStore
     @State private var achievements: AchievementStore
+    @State private var studyHistory: StudyHistoryStore
     @State private var games: GameStore
     @State private var auth: AuthStore
     @State private var sync: SyncStore
@@ -45,6 +46,7 @@ struct RememberApp: App {
             _catalog = State(initialValue: resources.catalog)
             _dailyStudy = State(initialValue: resources.dailyStudy)
             _achievements = State(initialValue: resources.achievements)
+            _studyHistory = State(initialValue: resources.studyHistory)
             _games = State(initialValue: resources.games)
             _auth = State(initialValue: resources.auth)
             _sync = State(initialValue: resources.sync)
@@ -69,6 +71,7 @@ struct RememberApp: App {
                 .environment(catalog)
                 .environment(dailyStudy)
                 .environment(achievements)
+                .environment(studyHistory)
                 .environment(games)
                 .environment(auth)
                 .environment(sync)
@@ -101,6 +104,7 @@ struct AppResources {
     let catalog: CatalogStore
     let dailyStudy: DailyStudyStore
     let achievements: AchievementStore
+    let studyHistory: StudyHistoryStore
     let games: GameStore
     let auth: AuthStore
     let sync: SyncStore
@@ -134,6 +138,11 @@ struct AppResources {
                                      calendar: calendar, now: now, logger: logger, changeSignal: changeSignal)
         achievements = AchievementStore(repository: UserDefaultsAchievementStateRepository(defaults: defaults),
                                         calendar: calendar, logger: logger)
+        studyHistory = StudyHistoryStore(repository: SwiftDataStudyDayRepository(container: container),
+                                         calendar: calendar, logger: logger, changeSignal: changeSignal,
+                                         defaults: defaults)
+        achievements.history = studyHistory
+        achievements.dayCounts = { [dailyStudy] now in dailyStudy.todayCounts(now: now) }
         games = GameStore(repository: gameRepository ?? UserDefaultsGameRecordRepository(defaults: defaults),
                           dailyStudy: dailyStudy, achievements: achievements, logger: logger,
                           environment: gameEnvironment)
@@ -157,12 +166,21 @@ struct AppResources {
             try? folders.load()
         }
         try? workspaces.load()
+        // Plan done of the day, evaluated like Today does it (the active workspace's plan), at the event's time.
+        achievements.planDone = { [dailyStudy, workspaces, catalog, container] now in
+            let stored = (try? container.mainContext.fetch(FetchDescriptor<Word>())) ?? []
+            return dailyStudy.dayStatus(workspaces: workspaces, catalog: catalog, storedWords: stored,
+                                        now: now).progress.isDone
+        }
+        if studyHistory.backfillIfNeeded(now: now) {
+            achievements.reconcileStreak(with: studyHistory.studiedDays, silently: true, now: now)
+        }
         auth = AuthStore(backend: authBackend ?? SupabaseAuthBackend(provider: supabase), logger: logger)
         let stateRepository = UserDefaultsSyncStateRepository(defaults: defaults)
         let syncStore = SwiftDataSyncStore(container: container)
         let engine = syncRemote.map { SyncEngine(remote: $0, local: syncStore, state: stateRepository) }
         let sync = SyncStore(engine: engine, state: stateRepository, workspaces: workspaces, folders: folders,
-                             achievements: achievements, logger: logger)
+                             achievements: achievements, logger: logger, studyHistory: studyHistory)
         self.sync = sync
         changeSignal.handler = { [weak sync] in sync?.localDataChanged() }
         let feedback = FeedbackStore(backend: feedbackBackend ?? StaticFeedbackBackend(), logger: logger,
@@ -226,6 +244,8 @@ struct AppResources {
         try configuration.fixture.seedActivity(dailyStudy: resources.dailyStudy,
                                                context: resources.container.mainContext, now: now)
         try resources.workspaces.load()
+        try configuration.fixture.seedHistory(studyHistory: resources.studyHistory,
+                                              achievements: resources.achievements, now: now)
         return resources
     }
     #endif

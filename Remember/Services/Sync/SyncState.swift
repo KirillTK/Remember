@@ -9,6 +9,7 @@ struct SyncState: Codable, Equatable {
     var foldersCursor: SyncCursor?
     var wordsCursor: SyncCursor?
     var membershipsCursor: SyncCursor?
+    var studyDaysCursor: SyncCursor?
     var lastSyncedAt: Date?
     /// When the current link was made (device clock). Compared only with this device's own
     /// `updatedAt`, to tell a sentinel row edited after the link from an untouched stale copy.
@@ -21,14 +22,15 @@ struct SyncState: Codable, Equatable {
 
     init(linkedAccountID: UUID? = nil, capabilityVersion: Int = 0, workspacesCursor: SyncCursor? = nil,
          foldersCursor: SyncCursor? = nil, wordsCursor: SyncCursor? = nil,
-         membershipsCursor: SyncCursor? = nil, lastSyncedAt: Date? = nil, linkedAt: Date? = nil,
-         heldIDs: Set<UUID> = []) {
+         membershipsCursor: SyncCursor? = nil, studyDaysCursor: SyncCursor? = nil, lastSyncedAt: Date? = nil,
+         linkedAt: Date? = nil, heldIDs: Set<UUID> = []) {
         self.linkedAccountID = linkedAccountID
         self.capabilityVersion = capabilityVersion
         self.workspacesCursor = workspacesCursor
         self.foldersCursor = foldersCursor
         self.wordsCursor = wordsCursor
         self.membershipsCursor = membershipsCursor
+        self.studyDaysCursor = studyDaysCursor
         self.lastSyncedAt = lastSyncedAt
         self.linkedAt = linkedAt
         self.heldIDs = heldIDs
@@ -36,7 +38,7 @@ struct SyncState: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case linkedAccountID, capabilityVersion, workspacesCursor, foldersCursor, wordsCursor, membershipsCursor
-        case lastSyncedAt, linkedAt, heldIDs
+        case studyDaysCursor, lastSyncedAt, linkedAt, heldIDs
     }
 
     init(from decoder: Decoder) throws {
@@ -47,6 +49,7 @@ struct SyncState: Codable, Equatable {
         foldersCursor = try container.decodeIfPresent(SyncCursor.self, forKey: .foldersCursor)
         wordsCursor = try container.decodeIfPresent(SyncCursor.self, forKey: .wordsCursor)
         membershipsCursor = try container.decodeIfPresent(SyncCursor.self, forKey: .membershipsCursor)
+        studyDaysCursor = try container.decodeIfPresent(SyncCursor.self, forKey: .studyDaysCursor)
         lastSyncedAt = try container.decodeIfPresent(Date.self, forKey: .lastSyncedAt)
         linkedAt = try container.decodeIfPresent(Date.self, forKey: .linkedAt)
         heldIDs = try container.decodeIfPresent(Set<UUID>.self, forKey: .heldIDs) ?? []

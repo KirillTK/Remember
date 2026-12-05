@@ -5,7 +5,7 @@ final class StudyPlanFlowTests: E2ETestCase {
     @MainActor
     private func tapRow(_ id: String) {
         let row = element(id)
-        waitForHittable(row)
+        scrollTo(row)
         row.tap()
     }
 

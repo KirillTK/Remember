@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum SyncKind: Sendable {
-    case workspaces, folders, words, memberships, reviewLogs
+    case workspaces, folders, words, memberships, reviewLogs, studyDays
 }
 
 struct SyncApplyResult: Equatable, Sendable {
@@ -83,6 +83,9 @@ final class SwiftDataSyncStore {
         }
         for membership in try context.fetch(FetchDescriptor<FolderMembership>()) {
             membership.serverUpdatedAt = Self.linkedState(membership.serverUpdatedAt, dirty: membership.isSyncDirty)
+        }
+        for day in try context.fetch(FetchDescriptor<StudyDay>()) {
+            day.serverUpdatedAt = Self.linkedState(day.serverUpdatedAt, dirty: day.isSyncDirty)
         }
         // The log is append-only: every entry goes up again to the new account (duplicates ignored).
         for entry in try context.fetch(FetchDescriptor<ReviewLogEntry>()) { entry.uploadedAt = nil }
@@ -359,6 +362,68 @@ final class SwiftDataSyncStore {
         return result
     }
 
+    /// Study days never go through `RemoteMergePolicy`: values always merge (plan done OR, counters max),
+    /// so no side can lose a day. A row stays dirty (and pushes) while the merge holds more than the
+    /// server's row. A remote tombstone or revival applies only to a clean (or re-link sentinel) row.
+    func applyStudyDays(_ rows: [ValidatedRemoteStudyDay]) throws -> SyncApplyResult {
+        let context = makeContext()
+        var byDay: [String: StudyDay] = [:]
+        for row in try context.fetch(FetchDescriptor<StudyDay>()) where byDay[row.day] == nil { byDay[row.day] = row }
+        var result = SyncApplyResult()
+        let at = now()
+        for remote in rows {
+            let name = remote.day.string
+            guard let local = byDay[name] else {
+                let row = StudyDay(day: name, values: remote.values, createdAt: remote.createdAt)
+                row.deletedAt = remote.deletedAt
+                stamp(row, remote.updatedAt)
+                context.insert(row)
+                byDay[name] = row
+                result.inserted += 1
+                continue
+            }
+            let clean = !local.isSyncDirty || local.serverUpdatedAt == Self.relinkSentinel
+            let deletedAt = clean ? remote.deletedAt : local.deletedAt
+            let merged = local.values.merged(with: remote.values)
+            let changed = merged != local.values || deletedAt != local.deletedAt
+            local.apply(merged)
+            local.deletedAt = deletedAt
+            local.createdAt = min(local.createdAt, remote.createdAt)
+            if merged == remote.values, deletedAt == remote.deletedAt {
+                stamp(local, remote.updatedAt)
+            } else {
+                local.updatedAt = at
+            }
+            if changed { result.updated += 1 }
+        }
+        try save(context)
+        return result
+    }
+
+    /// The server's merged rows echoed for a push: raises local values to them, without touching the
+    /// timestamps (the ack that follows stamps the row clean if it was not edited meanwhile).
+    @discardableResult
+    func mergeStudyDayEcho(_ rows: [ValidatedRemoteStudyDay]) throws -> Bool {
+        let context = makeContext()
+        var byDay: [String: StudyDay] = [:]
+        for row in try context.fetch(FetchDescriptor<StudyDay>()) where byDay[row.day] == nil { byDay[row.day] = row }
+        var changed = false
+        for remote in rows {
+            guard let local = byDay[remote.day.string] else { continue }
+            let merged = local.values.merged(with: remote.values)
+            guard merged != local.values else { continue }
+            local.apply(merged)
+            changed = true
+        }
+        if changed { try save(context) }
+        return changed
+    }
+
+    private func stamp(_ day: StudyDay, _ serverTime: Date) {
+        day.updatedAt = serverTime
+        day.serverUpdatedAt = serverTime
+    }
+
     private static func isUnsynced(_ serverUpdatedAt: Date?) -> Bool {
         serverUpdatedAt == nil || serverUpdatedAt == relinkSentinel
     }
@@ -626,6 +691,31 @@ final class SwiftDataSyncStore {
         return batch
     }
 
+    func pendingStudyDays(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteStudyDayUpsert> {
+        let days = try makeContext().fetch(FetchDescriptor<StudyDay>())
+            .filter { $0.isSyncDirty && !excluding.contains($0.id) }
+            .sorted { ($0.day, $0.id.uuidString) < ($1.day, $1.id.uuidString) }
+        var batch = PendingBatch<RemoteStudyDayUpsert>()
+        for day in days {
+            let record = RemoteStudyDayRecord(
+                id: day.id, userID: ownerID, day: day.day, planDone: day.planDone, newWords: day.newWords,
+                reviewedWords: day.reviewedWords, gamesFinished: day.gamesFinished, createdAt: day.createdAt,
+                updatedAt: now, deletedAt: day.deletedAt)
+            do {
+                _ = try RemoteRecordValidator.validate(record, ownerID: ownerID, now: now)
+                batch.rows.append(PendingRow(
+                    id: day.id, snapshot: day.lastModifiedAt,
+                    payload: RemoteStudyDayUpsert(
+                        id: day.id, userID: ownerID, day: day.day, planDone: day.planDone, newWords: day.newWords,
+                        reviewedWords: day.reviewedWords, gamesFinished: day.gamesFinished,
+                        createdAt: day.createdAt, deletedAt: day.deletedAt)))
+            } catch {
+                batch.invalid[Self.reason(for: error), default: 0] += 1
+            }
+        }
+        return batch
+    }
+
     /// Log entries not yet uploaded, oldest first. Invalid rows are counted and stay local.
     func pendingReviewLogs(ownerID: UUID, now: Date) throws -> PendingBatch<RemoteReviewLogInsert> {
         let entries = try makeContext().fetch(FetchDescriptor<ReviewLogEntry>(
@@ -737,6 +827,15 @@ final class SwiftDataSyncStore {
                 guard let entry = byID[ack.id], let snapshot = snapshots[ack.id],
                       entry.reviewedAt == snapshot else { continue }
                 entry.uploadedAt = ack.updatedAt
+                changed = true
+            }
+        case .studyDays:
+            var byID: [UUID: StudyDay] = [:]
+            for day in try context.fetch(FetchDescriptor<StudyDay>()) { byID[day.id] = day }
+            for ack in acks {
+                guard let day = byID[ack.id], let snapshot = snapshots[ack.id],
+                      day.lastModifiedAt == snapshot else { continue }
+                stamp(day, ack.updatedAt)
                 changed = true
             }
         case .memberships:

@@ -313,6 +313,28 @@ computation in `AchievementMetrics.vocabulary`; a recorded metric also needs a l
 field (decoded with a default), an `AchievementEvent` and a call site; a new criterion
 kind needs an `AchievementCriterion` case, an evaluator branch and a test.
 
+## Study history
+
+Per-day study history for the Account streak calendar. `StudyDay` (SwiftData, account-wide, one row per local
+date; `id = StudyDayID.make(day:)`, `day` = `yyyy-MM-dd` from the device calendar at record time, never re-keyed)
+holds `planDone`, `newWords`, `reviewedWords`, `gamesFinished` plus the usual `updatedAt` / `deletedAt` /
+`serverUpdatedAt`. `DayKey` (Services/Achievements/StudyHistory.swift) is a civil date with integer math, so DST
+and time-zone changes cannot move a stored day.
+
+- Write points: `AchievementStore.record` for exactly the events that advance the streak (`.answer`,
+  `.gameFinished`; not `.quizFinished`) calls `StudyHistoryStore.recordStudied` with the event's own `now`, the day's
+  `DailyStudyStore.todayCounts` and the `planDone` closure wired in `AppResources` (`dayStatus(...).progress.isDone`).
+  Everything goes through `StudyDayRepository.merge`.
+- Merge rule everywhere (local, backfill, pull, server trigger): plan done OR, counters max; never decreases.
+- Backfill: once per install (`studyHistory.backfill.v1`) days with local `ReviewLogEntry` rows become studied days
+  (`planDone = false`); idempotent. Then `AchievementStore.reconcileStreak(silently: true)` raises (never lowers) the
+  ledger from history; the unlocks that causes are silent.
+- Sync: table `public.study_days` (migration `20261205120000_study_days.sql`, BEFORE UPDATE trigger
+  `private.study_days_merge`), pulled after memberships and pushed before review logs. `applyStudyDays` bypasses
+  `RemoteMergePolicy`; the push returns the merged server row (echo) which is merged into the local row before the ack
+  stamps it clean. `SyncStore` reloads the store and reconciles the ledger on `studyDaysChanged`.
+- UI: `StreakSection` in Account (cards + month calendar from `StreakCalendarMonth`); UI-test fixture `streakHistory`.
+
 ## Workspaces
 
 A workspace is a language pair (studied `term` ← `translation`); its id is the uuid v5 of the pair

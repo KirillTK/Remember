@@ -11,6 +11,7 @@ final class SupabaseSyncRemote: SyncRemote {
     static let wordsTable = "words"
     static let foldersTable = "folders"
     static let reviewLogsTable = "review_logs"
+    static let studyDaysTable = "study_days"
 
     private let provider: SupabaseClientProvider
 
@@ -36,6 +37,27 @@ final class SupabaseSyncRemote: SyncRemote {
             let data = try await query.order("updated_at").order("word_id").order("folder_id")
                 .limit(limit).execute().data
             return try RemoteRecordDecoder.memberships(from: data)
+        } catch {
+            throw Self.classify(error)
+        }
+    }
+
+    func fetchStudyDays(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteStudyDayRecord] {
+        let data = try await fetch(table: Self.studyDaysTable, columns: RemoteStudyDayUpsert.selectColumns,
+                                   ownerID: ownerID, after: cursor, limit: limit)
+        return try RemoteRecordDecoder.studyDays(from: data)
+    }
+
+    /// The server merges plan done / counters monotonically and returns the merged rows.
+    func upsertStudyDays(_ rows: [RemoteStudyDayUpsert]) async throws -> [RemoteStudyDayRecord] {
+        guard !rows.isEmpty else { return [] }
+        do {
+            let response: PostgrestResponse<[RemoteStudyDayRecord]> = try await provider.client
+                .from(Self.studyDaysTable)
+                .upsert(rows, onConflict: "user_id,id", returning: .representation)
+                .select(RemoteStudyDayUpsert.selectColumns)
+                .execute()
+            return response.value
         } catch {
             throw Self.classify(error)
         }

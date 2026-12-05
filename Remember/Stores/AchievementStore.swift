@@ -17,6 +17,13 @@ final class AchievementStore {
     private(set) var ledger: AchievementLedger
     private(set) var pendingAnnouncements: [AchievementDefinition] = []
 
+    /// Study-history wiring (set by the app root): every streak event also records today's study day.
+    @ObservationIgnored var history: StudyHistoryStore?
+    @ObservationIgnored var dayCounts: ((Date) -> DailyStudyStore.DayCounts)?
+    @ObservationIgnored var planDone: ((Date) -> Bool)?
+    /// The next `sync` records its unlocks without a banner, however long it takes to run (set by a
+    /// streak reconcile that changed the ledger).
+    @ObservationIgnored private var silentNextSync = false
     @ObservationIgnored private var dismissTask: Task<Void, Never>?
     @ObservationIgnored private(set) var announcedIDs: Set<String> = []
     @ObservationIgnored private var isSceneActive = true
@@ -74,10 +81,46 @@ final class AchievementStore {
     func record(_ event: AchievementEvent, now: Date = .now) {
         var next = ledger
         next.apply(event, now: now, calendar: calendar)
+        recordStudyDay(for: event, now: now)
         guard next != ledger else { return }
         ledger = next
         persist()
     }
+
+    /// Exactly the events that advance the streak write the day, with the event's own clock (also when the
+    /// ledger did not change, so the day's counters update).
+    private func recordStudyDay(for event: AchievementEvent, now: Date) {
+        let isGame: Bool
+        switch event {
+        case .answer: isGame = false
+        case .gameFinished: isGame = true
+        case .quizFinished: return
+        }
+        guard let history else { return }
+        // Plan done never goes back: once today's row has it, skip the (costly) plan evaluation.
+        let alreadyDone = history.days[history.today(now: now)]?.planDone == true
+        history.recordStudied(now: now, counts: dayCounts?(now) ?? .init(newWords: 0, reviewedWords: 0),
+                              planDone: alreadyDone || (planDone?(now) ?? false), gameFinished: isGame)
+    }
+
+    /// Raises the streaks from the synced or backfilled study history (never lowers them). With `silently`,
+    /// the unlocks this causes are recorded without a banner by the next `sync`.
+    func reconcileStreak(with studiedDays: Set<DayKey>, silently: Bool, now: Date = .now) {
+        var next = ledger
+        next.reconcile(studiedDays: studiedDays, now: now, calendar: calendar)
+        guard next != ledger else { return }
+        ledger = next
+        if silently { silentNextSync = true }
+        persist()
+    }
+
+    #if DEBUG
+    /// UI-test fixtures only: replaces the ledger.
+    func seedLedgerForUITests(_ ledger: AchievementLedger) {
+        self.ledger = ledger
+        persist()
+    }
+    #endif
 
     /// The next `sync(vocabulary:)` that unlocks something within 10 s records it silently
     /// (no banner, no `achievement.unlocked` log), like the first-install sync.
@@ -102,7 +145,9 @@ final class AchievementStore {
 
     func sync(vocabulary: AchievementMetrics, now: Date = .now) {
         let draining = !quietActive && (drainUntil.map { now < $0 } ?? false)
+        let silentReconcile = silentNextSync
         defer {
+            silentNextSync = false
             if draining { drainUntil = nil }
             if quietActive { syncedWhileQuiet = true }
         }
@@ -110,7 +155,7 @@ final class AchievementStore {
         let ids = AchievementEvaluator.newlyUnlocked(catalog: catalog, metrics: metrics,
                                                      unlocked: Set(unlocked.keys))
         guard !ids.isEmpty || !didInitialSync else { return }
-        let quiet = (quietUntil.map { now < $0 } ?? false) || quietActive || draining
+        let quiet = (quietUntil.map { now < $0 } ?? false) || quietActive || draining || silentReconcile
         if !ids.isEmpty { quietUntil = nil }
         for id in ids { unlocked[id] = now }
         let announce = didInitialSync && !quiet

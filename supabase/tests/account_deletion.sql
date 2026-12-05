@@ -39,6 +39,9 @@ insert into public.review_logs (id, user_id, workspace_id, word_id, reviewed_at,
     ('00000000-0000-4000-8000-0000000b09e1', '00000000-0000-4000-8000-0000000000b9',
      '0db61f29-e285-5e06-84f5-d85acfa1b5cc', '00000000-0000-4000-8000-0000000b09d1', now(), 'good',
      'flashcards', true, 0, 0, 2, now(), now() + interval '2 days', 0, 2, 0, 2.3, 0, 6.4, null);
+insert into public.study_days (id, user_id, day, plan_done, created_at) values
+    ('00000000-0000-4000-8000-0000000a09c1', '00000000-0000-4000-8000-0000000000a9', '2026-12-04', true, now()),
+    ('00000000-0000-4000-8000-0000000b09c1', '00000000-0000-4000-8000-0000000000b9', '2026-12-04', true, now());
 insert into public.app_logs (user_id, occurred_at, session_id, level, event, properties, app_version, os_version) values
     ('00000000-0000-4000-8000-0000000000a9', now(), '00000000-0000-4000-8000-0000000000aa', 'info',
      'word.added', '{"count":1}', '1.0 (1)', '18.2'),
@@ -65,6 +68,7 @@ begin
     assert (select count(*) from public.words where user_id = a) = 0, 'A words removed';
     assert (select count(*) from public.word_folders where user_id = a) = 0, 'A word_folders removed';
     assert (select count(*) from public.review_logs where user_id = a) = 0, 'A review_logs removed';
+    assert (select count(*) from public.study_days where user_id = a) = 0, 'A study_days removed';
     assert (select count(*) from public.app_logs where user_id = a) = 0, 'A app_logs removed';
 
     assert (select count(*) from public.workspaces where user_id = b) = 1, 'B workspace stays';
@@ -72,6 +76,7 @@ begin
     assert (select count(*) from public.words where user_id = b) = 1, 'B word stays';
     assert (select count(*) from public.word_folders where user_id = b) = 1, 'B word_folder stays';
     assert (select count(*) from public.review_logs where user_id = b) = 1, 'B review_log stays';
+    assert (select count(*) from public.study_days where user_id = b) = 1, 'B study_day stays';
     assert (select count(*) from public.app_logs where user_id = b) = 1, 'B app_log stays';
 end $$;
 

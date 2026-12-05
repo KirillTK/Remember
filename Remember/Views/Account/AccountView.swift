@@ -87,8 +87,10 @@ struct AccountView: View {
                     .accessibilityIdentifier("accountDeletedNotice")
             }
 
-            studyPlanSection
+            StreakSection()
                 .padding(.top, AppSpacing.l)
+
+            studyPlanSection
 
             supportSection
                 .padding(.top, studyPlanSectionVisible ? 0 : AppSpacing.l)
@@ -115,6 +117,8 @@ struct AccountView: View {
             .cardStyle()
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("accountCard")
+
+            StreakSection()
 
             studyPlanSection
 
@@ -429,6 +433,7 @@ extension AuthProvider {
     let auth = AuthStore(backend: StaticAuthBackend())
     auth.start()
     return AccountView().environment(auth).environment(AppResources.preview.sync)
+        .environment(AppResources.preview.studyHistory).environment(AppResources.preview.achievements)
         .environment(AppResources.preview.workspaces)
         .environment(AppResources.preview.catalog)
 }
@@ -437,6 +442,7 @@ extension AuthProvider {
     let auth = AuthStore(backend: StaticAuthBackend(account: StaticAuthBackend.testAccount))
     auth.start()
     return AccountView().environment(auth).environment(AppResources.preview.sync)
+        .environment(AppResources.preview.studyHistory).environment(AppResources.preview.achievements)
         .environment(AppResources.preview.workspaces)
         .environment(AppResources.preview.catalog)
 }

@@ -159,6 +159,7 @@ final class CatalogFlowTests: E2ETestCase {
         waitForToday()
         openAccount()
         waitForValue(element("studyPlanTopics"), equals: "Все темы")
+        scrollTo(element("studyPlanTopics"))  // the Streak section pushes it below the fold
         tap("studyPlanTopics")
         tap("catalogTopic-home")
         waitForHittable(element("catalogTopic-home"))

@@ -24,6 +24,47 @@ enum RemoteRecordDecoder {
     static func folders(from data: Data) throws -> [RemoteFolderRecord] {
         try PostgrestClient.Configuration.jsonDecoder.decode([RemoteFolderRecord].self, from: data)
     }
+
+    static func studyDays(from data: Data) throws -> [RemoteStudyDayRecord] {
+        try PostgrestClient.Configuration.jsonDecoder.decode([RemoteStudyDayRecord].self, from: data)
+    }
+}
+
+/// One study day (`public.study_days`). Its id is `StudyDayID.make(day:)`; `day` stays a string until validated.
+struct RemoteStudyDayRecord: Decodable, Equatable, Sendable {
+    let id: UUID
+    let userID: UUID
+    let day: String
+    let planDone: Bool
+    let newWords: Int
+    let reviewedWords: Int
+    let gamesFinished: Int
+    let createdAt: Date
+    let updatedAt: Date
+    let deletedAt: Date?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userID = "user_id"
+        case day
+        case planDone = "plan_done"
+        case newWords = "new_words"
+        case reviewedWords = "reviewed_words"
+        case gamesFinished = "games_finished"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+        case deletedAt = "deleted_at"
+    }
+}
+
+/// A study day that passed validation.
+struct ValidatedRemoteStudyDay: Equatable, Sendable {
+    let id: UUID
+    let day: DayKey
+    let values: StudyDayValues
+    let createdAt: Date
+    let updatedAt: Date
+    let deletedAt: Date?
 }
 
 /// A workspace (language pair). Its id is the uuid v5 of `term_language>translation_language`.
@@ -301,6 +342,31 @@ enum RemoteRecordValidator {
                                         updatedAt: record.updatedAt, deletedAt: record.deletedAt,
                                         dailyMinutes: record.dailyMinutes,
                                         catalogTopicIDs: try validTopicIDs(record.catalogTopics))
+    }
+
+    /// SQL CHECK ranges of `public.study_days` counters.
+    static let maxStudyWords = 100_000
+    static let maxStudyGames = 10_000
+    /// `public.study_days.day >= '2020-01-01'`.
+    static let earliestStudyDay = DayKey(year: 2020, month: 1, day: 1)
+
+    static func validate(_ record: RemoteStudyDayRecord, ownerID: UUID, now: Date) throws -> ValidatedRemoteStudyDay {
+        try validateIdentity(id: record.id, userID: record.userID, ownerID: ownerID)
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        // The device's local date is at most one day ahead of UTC; a day further ahead is a wrong clock.
+        guard let day = DayKey(string: record.day), day >= earliestStudyDay,
+              day <= DayKey(date: now, calendar: utc).adding(days: 2) else { throw RemoteRecordError.invalidDate }
+        guard record.id == StudyDayID.make(day: record.day) else { throw RemoteRecordError.invalidID }
+        guard (0...maxStudyWords).contains(record.newWords), (0...maxStudyWords).contains(record.reviewedWords),
+              (0...maxStudyGames).contains(record.gamesFinished) else { throw RemoteRecordError.invalidPlan }
+        try validateTimestamps(createdAt: record.createdAt, updatedAt: record.updatedAt,
+                               deletedAt: record.deletedAt, now: now)
+        return ValidatedRemoteStudyDay(
+            id: record.id, day: day,
+            values: StudyDayValues(planDone: record.planDone, newWords: record.newWords,
+                                   reviewedWords: record.reviewedWords, gamesFinished: record.gamesFinished),
+            createdAt: record.createdAt, updatedAt: record.updatedAt, deletedAt: record.deletedAt)
     }
 
     static let maxCatalogTopics = 16
@@ -780,6 +846,47 @@ struct RemoteMembershipUpsert: Encodable, Equatable, Sendable {
         try container.encode(workspaceID, forKey: .workspaceID)
         try container.encode(wordID, forKey: .wordID)
         try container.encode(folderID, forKey: .folderID)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(deletedAt, forKey: .deletedAt)
+    }
+}
+
+/// Outgoing `public.study_days` row; same every-key rule as `RemoteWorkspaceUpsert`. No `updated_at`.
+struct RemoteStudyDayUpsert: Encodable, Equatable, Sendable {
+    let id: UUID
+    let userID: UUID
+    let day: String
+    let planDone: Bool
+    let newWords: Int
+    let reviewedWords: Int
+    let gamesFinished: Int
+    let createdAt: Date
+    let deletedAt: Date?
+
+    static let selectColumns = "id,user_id,day,plan_done,new_words,reviewed_words,games_finished,created_at,"
+        + "updated_at,deleted_at"
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userID = "user_id"
+        case day
+        case planDone = "plan_done"
+        case newWords = "new_words"
+        case reviewedWords = "reviewed_words"
+        case gamesFinished = "games_finished"
+        case createdAt = "created_at"
+        case deletedAt = "deleted_at"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(userID, forKey: .userID)
+        try container.encode(day, forKey: .day)
+        try container.encode(planDone, forKey: .planDone)
+        try container.encode(newWords, forKey: .newWords)
+        try container.encode(reviewedWords, forKey: .reviewedWords)
+        try container.encode(gamesFinished, forKey: .gamesFinished)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(deletedAt, forKey: .deletedAt)
     }

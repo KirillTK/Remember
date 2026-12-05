@@ -41,10 +41,15 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
        RLS (like `app_logs`) or mailto; no user text in logs. Migration `20261204120000_feedback` applied
        2026-12-04 (history version aligned; advisors: nothing new). `delete-account` v2 (feedback-file cleanup)
        deployed 2026-12-04 (verify_jwt; no-token smoke test → 401)
-3. [ ] **Monthly streak calendar** (medium, design first): Account shows a month calendar of days when the
+3. [x] **Monthly streak calendar** (medium, design first): Account shows a month calendar of days when the
        daily plan was done. Today only streak counters exist (`AchievementLedger`: current/longest/last day)
        and today's `DailyActivity`; there is no per-day history → add a per-day record (plan done, counts),
        synced so a reinstall keeps it; past study days can be partly rebuilt from review logs
+       - Design approved 2026-12-05: direction A (two stat cards current/best + month card with ‹ ›; plan done =
+         yellow circle, studied-only = dot under the number; compact one-line legend (dot vs circle);
+         AX = list of marked days):
+         [streak-calendar/mockups.html](streak-calendar/mockups.html); plan: [streak-calendar.md](streak-calendar.md);
+         branch `feature/streak-calendar`. After merge: apply migration `20261205120000_study_days` + advisors
 4. [ ] **Closed beta via TestFlight** (setup): paid Apple Developer Program, App Store Connect record, release
        build points at the production Supabase project, Apple/Google sign-in configured for the bundle id,
        `ITSAppUsesNonExemptEncryption = NO`; external group with a public link; collect feedback (TestFlight

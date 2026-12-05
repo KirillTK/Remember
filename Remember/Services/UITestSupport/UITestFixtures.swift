@@ -57,6 +57,19 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// turns it green. Oldest first (the stable game order): ryba, ser, mleko, książka, chleb, woda, dom,
     /// kot. The plan is 1 review slot (0 of 1, hero "Start"). Launch it with `UITEST_GAMES=quick`.
     case wordGames
+    /// `basicVocabulary` plus a study history: today is plan done (current month), and the previous month
+    /// (always fully past) has days 3, 4, 5, 10 plan done and 6, 12, 20 studied (the `streakPrevious*`
+    /// statics). Ledger: current streak 1, best 5, last study day today. Not date-branching: UI tests
+    /// mirror the statics.
+    case streakHistory
+
+    static let streakPreviousPlanDoneDays = [3, 4, 5, 10]
+    static let streakPreviousStudiedDays = [6, 12, 20]
+    static let streakPreviousPlanDoneCells = streakPreviousPlanDoneDays.map { "streakDay-\($0)" }
+    static let streakPreviousStudiedCells = streakPreviousStudiedDays.map { "streakDay-\($0)" }
+    static let streakPreviousPlanDoneCount = streakPreviousPlanDoneDays.count
+    static let streakLedgerCurrent = 1
+    static let streakLedgerLongest = 5
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -271,7 +284,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
                      word("книга", "książka", .translation), // l10n:data
                      word("дом", "das Haus", .translation, folders: [Self.lektion1ID], pair: germanPair, in: german.id), // l10n:data
                      word("учить", "lernen", .translation, pair: germanPair, in: german.id)] // l10n:data
-        case .basicVocabulary:
+        case .basicVocabulary, .streakHistory:
             words = [word("кот", "kot", .translation), word("дом", "dom", .term), // l10n:data
                      word("вода", "woda", .term), word("хлеб", "chleb", .translation), // l10n:data
                      word("книга", "książka", .translation)] // l10n:data
@@ -371,6 +384,30 @@ enum UITestFixture: String, CaseIterable, Sendable {
                                             createdAt: word.createdAt))
         }
         try context.save()
+    }
+
+    /// Study history and ledger a fixture starts with, written through the real stores (no UI).
+    @MainActor
+    func seedHistory(studyHistory: StudyHistoryStore, achievements: AchievementStore, now: Date) throws {
+        guard self == .streakHistory else { return }
+        let calendar = Calendar.autoupdatingCurrent
+        let today = DayKey(date: now, calendar: calendar)
+        let previous = today.addingMonths(-1)
+        var days: [DayKey: StudyDayValues] = [today: StudyDayValues(planDone: true, newWords: 3, reviewedWords: 2)]
+        for day in Self.streakPreviousPlanDoneDays {
+            days[DayKey(year: previous.year, month: previous.month, day: day)] =
+                StudyDayValues(planDone: true, newWords: 4, reviewedWords: 6, gamesFinished: 1)
+        }
+        for day in Self.streakPreviousStudiedDays {
+            days[DayKey(year: previous.year, month: previous.month, day: day)] =
+                StudyDayValues(planDone: false, newWords: 1, reviewedWords: 2)
+        }
+        studyHistory.seedForUITests(days, now: now)
+        var ledger = AchievementLedger()
+        ledger.currentStreakDays = Self.streakLedgerCurrent
+        ledger.longestStreakDays = Self.streakLedgerLongest
+        ledger.lastStudyDay = calendar.startOfDay(for: now)
+        achievements.seedLedgerForUITests(ledger)
     }
 
     /// Today's activity a fixture starts with, written through the real store (no UI).

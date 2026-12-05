@@ -81,6 +81,26 @@ struct AchievementLedger: Codable, Equatable {
         lastStudyDay = today
     }
 
+    /// Raises the streaks from the synced study history (a reinstall starts with an empty ledger). Never
+    /// lowers a value. The history's latest run counts as the current streak only while it is live
+    /// (ends today or yesterday).
+    mutating func reconcile(studiedDays: Set<DayKey>, now: Date, calendar: Calendar) {
+        let runs = StreakRuns.runs(studiedDays)
+        longestStreakDays = max(longestStreakDays, runs.longest)
+        guard let end = runs.latestRunEnd else { return }
+        let today = DayKey(date: now, calendar: calendar)
+        guard (0...1).contains(today.ordinal - end.ordinal) else { return }
+        if let last = lastStudyDay.map({ DayKey(date: $0, calendar: calendar) }), last >= end {
+            if last == end { currentStreakDays = max(currentStreakDays, runs.latestRun) }
+        } else {
+            let last = lastStudyDay.map { DayKey(date: $0, calendar: calendar) }
+            let extended = last.map { $0.adding(days: 1) == end } == true
+            currentStreakDays = extended ? max(currentStreakDays + 1, runs.latestRun) : runs.latestRun
+            lastStudyDay = end.date(in: calendar)
+        }
+        longestStreakDays = max(longestStreakDays, currentStreakDays)
+    }
+
     var metrics: AchievementMetrics {
         AchievementMetrics([
             .totalAnswers: totalAnswers,

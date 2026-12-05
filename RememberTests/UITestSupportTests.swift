@@ -31,7 +31,7 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
                         "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets", "guidedSession",
-                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue", "wordGames"])
+                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue", "wordGames", "streakHistory"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -838,6 +838,44 @@ final class UITestSupportTests: XCTestCase {
         let renamed = stored.replacing(term: "kotek")
         XCTAssertEqual(renamed.gameTierQuarters, 3)
         XCTAssertEqual(renamed.gameTierBase, 2)
+    }
+}
+@MainActor
+final class StreakHistoryFixtureTests: XCTestCase {
+    func testPublishedStaticsMatchTheUITestMirror() {
+        // RememberUITests/StreakCalendarFlowTests mirrors these literals.
+        XCTAssertEqual(UITestFixture.streakPreviousPlanDoneCells,
+                       ["streakDay-3", "streakDay-4", "streakDay-5", "streakDay-10"])
+        XCTAssertEqual(UITestFixture.streakPreviousStudiedCells, ["streakDay-6", "streakDay-12", "streakDay-20"])
+        XCTAssertEqual(UITestFixture.streakPreviousPlanDoneCount, 4)
+    }
+
+    func testStreakHistoryFixtureSeedsTheDaysThePublishedConstantsDescribe() throws {
+        let container = try ModelContainer(for: AppSchema.schema,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let suite = "StreakHistoryFixtureTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let calendar = Calendar.autoupdatingCurrent
+        let now = Date.now
+        let history = StudyHistoryStore(repository: SwiftDataStudyDayRepository(container: container),
+                                        calendar: calendar, defaults: defaults)
+        let achievements = AchievementStore(repository: InMemoryAchievementStateRepository(), calendar: calendar)
+        try UITestFixture.streakHistory.seedHistory(studyHistory: history, achievements: achievements, now: now)
+
+        let today = DayKey(date: now, calendar: calendar)
+        let previous = today.addingMonths(-1)
+        XCTAssertEqual(history.days[today]?.planDone, true)
+        let month = history.month(containing: previous, now: now)
+        XCTAssertEqual(month.cells.filter { $0.state == .planDone }.map { "streakDay-\($0.day)" },
+                       UITestFixture.streakPreviousPlanDoneCells)
+        XCTAssertEqual(month.cells.filter { $0.state == .studied }.map { "streakDay-\($0.day)" },
+                       UITestFixture.streakPreviousStudiedCells)
+        XCTAssertEqual(month.planDoneCount, UITestFixture.streakPreviousPlanDoneCount)
+        XCTAssertEqual(history.firstDataMonth, previous)
+        XCTAssertEqual(achievements.ledger.currentStreakDays, UITestFixture.streakLedgerCurrent)
+        XCTAssertEqual(achievements.ledger.longestStreakDays, UITestFixture.streakLedgerLongest)
+        XCTAssertEqual(achievements.currentStreak(now: now), UITestFixture.streakLedgerCurrent)
     }
 }
 #endif

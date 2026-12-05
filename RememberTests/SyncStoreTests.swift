@@ -257,7 +257,8 @@ final class SyncStoreTests: XCTestCase {
         await store.syncBeforeLeaving()
 
         XCTAssertEqual(Array(remote.callLog.dropFirst(marker)),
-                       ["fetchWorkspaces", "fetchFolders", "fetchWords", "fetchMemberships", "upsertWords"],
+                       ["fetchWorkspaces", "fetchFolders", "fetchWords", "fetchMemberships", "fetchStudyDays",
+                        "upsertWords"],
                        "pull first, then push")
         XCTAssertEqual(remote.server.words.count, 2)
         XCTAssertEqual(try Kit.words(container).count, 2)

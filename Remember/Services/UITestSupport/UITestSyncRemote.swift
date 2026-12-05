@@ -25,6 +25,22 @@ final class InMemorySyncRemote: SyncRemote {
         var memberships: [MembershipKey: RemoteMembershipRecord] = [:]
         /// Review log rows keyed like the table's primary key; inserts never overwrite.
         var reviewLogs: [Key: RemoteReviewLogInsert] = [:]
+        var studyDays: [Key: RemoteStudyDayRecord] = [:]
+
+        /// Like the `study_days_merge` trigger: plan done OR, counters max, earliest `created_at`; the
+        /// day and id of an existing row stay; `deleted_at` comes from the new row.
+        mutating func put(_ record: RemoteStudyDayRecord, at clock: Date) {
+            let key = Key(userID: record.userID, id: record.id)
+            let old = studyDays[key]
+            studyDays[key] = RemoteStudyDayRecord(
+                id: record.id, userID: record.userID, day: old?.day ?? record.day,
+                planDone: (old?.planDone ?? false) || record.planDone,
+                newWords: max(old?.newWords ?? 0, record.newWords),
+                reviewedWords: max(old?.reviewedWords ?? 0, record.reviewedWords),
+                gamesFinished: max(old?.gamesFinished ?? 0, record.gamesFinished),
+                createdAt: min(old?.createdAt ?? record.createdAt, record.createdAt),
+                updatedAt: InMemorySyncRemote.stamp(clock, after: old?.updatedAt), deletedAt: record.deletedAt)
+        }
 
         mutating func put(_ record: RemoteWorkspaceRecord, at clock: Date) {
             let key = Key(userID: record.userID, id: record.id)
@@ -84,6 +100,8 @@ final class InMemorySyncRemote: SyncRemote {
     /// Runs after an upsert stored its rows and before the acks return (simulates an edit
     /// made during the request).
     var beforeAck: (() -> Void)?
+    /// Rewrites the rows a study-day upsert echoes back (to inject an invalid row).
+    var studyDayEchoTransform: (([RemoteStudyDayRecord]) -> [RemoteStudyDayRecord])?
     /// Runs at the start of every call with its name, before failures are decided (a test can
     /// arm `nextError` for "the second fetch").
     var onCall: ((String) -> Void)?
@@ -100,6 +118,7 @@ final class InMemorySyncRemote: SyncRemote {
     private(set) var upsertedMembershipBatches: [[RemoteMembershipUpsert]] = []
     private(set) var upsertedFolderBatches: [[RemoteFolderUpsert]] = []
     private(set) var insertedReviewLogBatches: [[RemoteReviewLogInsert]] = []
+    private(set) var upsertedStudyDayBatches: [[RemoteStudyDayUpsert]] = []
     private(set) var callCount = 0
     /// Every fetch and upsert call, in order ("fetchFolders", "fetchWords", "upsertFolders", ...).
     private(set) var callLog: [String] = []
@@ -116,7 +135,9 @@ final class InMemorySyncRemote: SyncRemote {
     }
 
     func seed(workspaces: [RemoteWorkspaceRecord] = [], words: [RemoteWordRecord] = [],
-              folders: [RemoteFolderRecord] = [], memberships: [RemoteMembershipRecord] = []) {
+              folders: [RemoteFolderRecord] = [], memberships: [RemoteMembershipRecord] = [],
+              studyDays: [RemoteStudyDayRecord] = []) {
+        for day in studyDays { server.studyDays[Key(userID: day.userID, id: day.id)] = day }
         for workspace in workspaces { server.workspaces[Key(userID: workspace.userID, id: workspace.id)] = workspace }
         for membership in memberships {
             server.memberships[MembershipKey(userID: membership.userID, wordID: membership.wordID,
@@ -140,7 +161,42 @@ final class InMemorySyncRemote: SyncRemote {
     func word(id: UUID, userID: UUID) -> RemoteWordRecord? { server.words[Key(userID: userID, id: id)] }
     func folder(id: UUID, userID: UUID) -> RemoteFolderRecord? { server.folders[Key(userID: userID, id: id)] }
 
+    func studyDay(_ day: DayKey, userID: UUID) -> RemoteStudyDayRecord? {
+        server.studyDays[Key(userID: userID, id: StudyDayID.make(day: day.string))]
+    }
+
     // MARK: SyncRemote
+
+    func fetchStudyDays(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteStudyDayRecord] {
+        try enter("fetchStudyDays")
+        try await pause()
+        requestedCursors.append(cursor)
+        requestedOwners.append(ownerID)
+        let rows = server.studyDays.values.filter { $0.userID == ownerID }
+        return Self.page(rows, after: cursor, limit: limit, updatedAt: \.updatedAt, id: \.id)
+    }
+
+    func upsertStudyDays(_ rows: [RemoteStudyDayUpsert]) async throws -> [RemoteStudyDayRecord] {
+        try enter("upsertStudyDays")
+        try await pause()
+        guard rows.allSatisfy({ $0.userID == currentUserID }) else { throw SyncRemoteError.unauthorized }
+        upsertedStudyDayBatches.append(rows)
+        let at = clock()
+        var stored: [RemoteStudyDayRecord] = []
+        for row in rows {
+            server.put(RemoteStudyDayRecord(
+                id: row.id, userID: row.userID, day: row.day, planDone: row.planDone, newWords: row.newWords,
+                reviewedWords: row.reviewedWords, gamesFinished: row.gamesFinished, createdAt: row.createdAt,
+                updatedAt: at, deletedAt: row.deletedAt), at: at)
+            if let record = server.studyDays[Key(userID: row.userID, id: row.id)] { stored.append(record) }
+        }
+        if let error = nextErrorAfterStore {
+            nextErrorAfterStore = nil
+            throw error
+        }
+        beforeAck?()
+        return studyDayEchoTransform?(stored) ?? stored
+    }
 
     func fetchWorkspaces(ownerID: UUID, after cursor: SyncCursor?, limit: Int) async throws -> [RemoteWorkspaceRecord] {
         try enter("fetchWorkspaces")

@@ -182,3 +182,29 @@ final class InMemoryDailyActivityRepository: DailyActivityRepository {
         stored = nil
     }
 }
+
+@MainActor
+final class InMemoryStudyDayRepository: StudyDayRepository {
+    var days: [DayKey: StudyDayValues] = [:]
+    var logs: [(wordID: UUID, reviewedAt: Date, stateBefore: Int)] = []
+    var mergeError: Error?
+    private(set) var mergeCalls = 0
+
+    func loadAll() throws -> [DayKey: StudyDayValues] { days }
+
+    func merge(_ values: [DayKey: StudyDayValues], now: Date) throws -> Int {
+        mergeCalls += 1
+        if let mergeError { throw mergeError }
+        var dirtied = 0
+        for (key, incoming) in values {
+            let merged = (days[key] ?? StudyDayValues()).merged(with: incoming)
+            if days[key] != merged {
+                days[key] = merged
+                dirtied += 1
+            }
+        }
+        return dirtied
+    }
+
+    func reviewLogs() throws -> [(wordID: UUID, reviewedAt: Date, stateBefore: Int)] { logs }
+}

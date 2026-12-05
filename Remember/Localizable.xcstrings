@@ -105,6 +105,40 @@
       },
       "comment" : "Daily load row subtitle: new words per day, tone word"
     },
+    "%@ — plan done" : {
+      "comment" : "Row of the marked-days list at accessibility text sizes. %@ = the date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — plan done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — план выполнен"
+          }
+        }
+      }
+    },
+    "%@ — studied" : {
+      "comment" : "Row of the marked-days list at accessibility text sizes. %@ = the date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — studied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — были занятия"
+          }
+        }
+      }
+    },
     "%@, hard word" : {
       "localizations" : {
         "en" : {
@@ -121,6 +155,57 @@
         }
       },
       "comment" : "Accessibility value of a hard flashcard"
+    },
+    "%@, plan done" : {
+      "comment" : "VoiceOver label of a calendar day. %@ = the date, e.g. '4 December'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, plan done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, план выполнен"
+          }
+        }
+      }
+    },
+    "%@, studied" : {
+      "comment" : "VoiceOver label of a calendar day. %@ = the date, e.g. '4 December'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, studied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, были занятия"
+          }
+        }
+      }
+    },
+    "%@, today" : {
+      "comment" : "VoiceOver label appended for today's calendar cell. %@ = the label so far.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, сегодня"
+          }
+        }
+      }
     },
     "%@, words: %lld" : {
       "localizations" : {
@@ -186,6 +271,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "comment" : "Number of days in a month, used inside 'Plan done 4 of 30 days' (genitive in Russian).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дней"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days in a row" : {
+      "comment" : "Streak card caption under the big number; the number is stripped off the front and only the words are shown ('days in a row').",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days in a row"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld день подряд"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня подряд"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дней подряд"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня подряд"
+                }
+              }
+            }
           }
         }
       }
@@ -1641,6 +1832,59 @@
         }
       }
     },
+    "Best streak: %lld days" : {
+      "comment" : "VoiceOver label of the best streak card.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Best streak: %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Best streak: %lld days"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Лучшая серия: %lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Лучшая серия: %lld дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Лучшая серия: %lld дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Лучшая серия: %lld дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Best: %@" : {
       "localizations" : {
         "en" : {
@@ -2608,6 +2852,59 @@
         }
       }
     },
+    "Current streak: %lld days" : {
+      "comment" : "VoiceOver label of the current streak card.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Current streak: %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Current streak: %lld days"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Текущая серия: %lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Текущая серия: %lld дня"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Текущая серия: %lld дней"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Текущая серия: %lld дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Daily goal reached" : {
       "comment" : "Done screen Today card: this session completed the day's plan",
       "localizations" : {
@@ -3089,6 +3386,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пройдите викторину без единой ошибки"
+          }
+        }
+      }
+    },
+    "Finish today’s plan to mark the day here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish today’s plan to mark the day here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполните план на сегодня, и день отметится здесь."
           }
         }
       }
@@ -4696,6 +5009,22 @@
         }
       }
     },
+    "Next month" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий месяц"
+          }
+        }
+      }
+    },
     "Next question" : {
       "localizations" : {
         "en" : {
@@ -5293,6 +5622,39 @@
         }
       }
     },
+    "Plan done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan done"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План выполнен"
+          }
+        }
+      }
+    },
+    "Plan done %lld of %@" : {
+      "comment" : "Past-month summary under the calendar. %lld = days with a done plan, %@ = '30 days' (plural string).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan done %lld of %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План выполнен: %lld из %@"
+          }
+        }
+      }
+    },
     "Plan for today" : {
       "localizations" : {
         "en" : {
@@ -5519,6 +5881,22 @@
         }
       },
       "comment" : "Result screen; the argument is the score text"
+    },
+    "Previous month" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущий месяц"
+          }
+        }
+      }
     },
     "Privacy policy" : {
       "localizations" : {
@@ -6729,6 +7107,22 @@
         }
       }
     },
+    "Streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серия"
+          }
+        }
+      }
+    },
     "Streak %lld" : {
       "localizations" : {
         "en" : {
@@ -6798,6 +7192,22 @@
         }
       },
       "comment" : "Consecutive practice days"
+    },
+    "Studied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Были занятия"
+          }
+        }
+      }
     },
     "Study plan · %@ ← %@" : {
       "localizations" : {
@@ -8459,6 +8869,22 @@
         }
       },
       "comment" : "Games: formatted value"
+    },
+    "best streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best streak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лучшая серия"
+          }
+        }
+      }
     },
     "best streak %lld days" : {
       "localizations" : {

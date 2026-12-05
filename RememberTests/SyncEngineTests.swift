@@ -61,7 +61,7 @@ final class SyncEngineTests: XCTestCase {
 
         XCTAssertEqual(report.pushed, 4, "folder, two words and the membership (the workspace is on the server)")
         XCTAssertEqual(remote.callLog, ["fetchWorkspaces", "fetchFolders", "fetchWords", "fetchMemberships",
-                                        "upsertFolders", "upsertWords", "upsertMemberships"],
+                                        "fetchStudyDays", "upsertFolders", "upsertWords", "upsertMemberships"],
                        "pull workspaces, folders, words, memberships; push in the same order")
         let row = try XCTUnwrap(remote.word(id: word, userID: owner))
         XCTAssertEqual(row.term, "kot")
@@ -153,13 +153,13 @@ final class SyncEngineTests: XCTestCase {
         let wordsCursor = try XCTUnwrap(saved.wordsCursor)
         let foldersCursor = try XCTUnwrap(saved.foldersCursor)
         XCTAssertEqual(wordsCursor.updatedAtMillis, Int64(((t0.timeIntervalSince1970 - 50) * 1000).rounded()))
-        XCTAssertEqual(remote.requestedCursors.count, 4, "workspaces, folders, words, memberships")
+        XCTAssertEqual(remote.requestedCursors.count, 5, "workspaces, folders, words, memberships, study days")
         XCTAssertNil(remote.requestedCursors[0])
 
         let report = try await engine.run(ownerID: owner)
 
-        XCTAssertEqual(remote.requestedCursors[5], foldersCursor.overlapping(by: 60_000))
-        XCTAssertEqual(remote.requestedCursors[6], wordsCursor.overlapping(by: 60_000))
+        XCTAssertEqual(remote.requestedCursors[6], foldersCursor.overlapping(by: 60_000))
+        XCTAssertEqual(remote.requestedCursors[7], wordsCursor.overlapping(by: 60_000))
         XCTAssertEqual(Set(remote.requestedOwners), [owner])
         XCTAssertEqual(report.pulled, 0, "re-fetched rows are echoes")
         XCTAssertFalse(report.vocabularyChanged)
@@ -513,7 +513,7 @@ final class SyncEngineTests: XCTestCase {
         let calls = remote.callCount
         let again = try await engine.run(ownerID: owner)
         XCTAssertEqual(again.skipped, ["server_rejected": 1])
-        XCTAssertEqual(remote.callCount - calls, 4, "only the four pulls: the rejected row is not re-sent")
+        XCTAssertEqual(remote.callCount - calls, 5, "only the five pulls: the rejected row is not re-sent")
 
         remote.rejectWhere = nil
         try Kit.edit(container, bad, at: t0.addingTimeInterval(5)) { $0.polish = "bad" }
@@ -541,8 +541,8 @@ final class SyncEngineTests: XCTestCase {
 
         _ = try await engine.run(ownerID: owner)
 
-        XCTAssertEqual(remote.requestedCursors.count, 4)
-        XCTAssertTrue(remote.requestedCursors.allSatisfy { $0 == nil }, "all four cursors were cleared")
+        XCTAssertEqual(remote.requestedCursors.count, 5)
+        XCTAssertTrue(remote.requestedCursors.allSatisfy { $0 == nil }, "all five cursors were cleared")
         XCTAssertEqual(state.load().capabilityVersion, SyncEngine.capabilityVersion)
         XCTAssertTrue(state.load().heldIDs.isEmpty)
     }

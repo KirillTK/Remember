@@ -322,7 +322,7 @@ final class DailyStudyStoreTests: XCTestCase {
                 // Exercise the same bootstrap as the app, not a preconstructed test container.
                 let resources = try AppResources(configuration: configuration, defaults: defaults,
                                                  calendar: calendar, now: now)
-                XCTAssertEqual(Set(resources.container.schema.entities.map(\.name)), ["Word", "WordFolder", "Workspace", "FolderMembership", "ReviewLogEntry"])
+                XCTAssertEqual(Set(resources.container.schema.entities.map(\.name)), ["Word", "WordFolder", "Workspace", "FolderMembership", "ReviewLogEntry", "StudyDay"])
                 let context = resources.container.mainContext
                 let words = try context.fetch(FetchDescriptor<Word>())
                 let folders = try context.fetch(FetchDescriptor<WordFolder>())
@@ -352,7 +352,7 @@ final class DailyStudyStoreTests: XCTestCase {
                 defaults.set(activity, forKey: "dailyStudyActivity.v1")
                 let resources = try AppResources(configuration: ModelConfiguration(isStoredInMemoryOnly: true),
                                                  defaults: defaults, calendar: calendar, now: now)
-                XCTAssertEqual(Set(resources.container.schema.entities.map(\.name)), ["Word", "WordFolder", "Workspace", "FolderMembership", "ReviewLogEntry"])
+                XCTAssertEqual(Set(resources.container.schema.entities.map(\.name)), ["Word", "WordFolder", "Workspace", "FolderMembership", "ReviewLogEntry", "StudyDay"])
                 XCTAssertTrue(try resources.container.mainContext.fetch(FetchDescriptor<Word>()).isEmpty)
                 XCTAssertTrue(try resources.container.mainContext.fetch(FetchDescriptor<WordFolder>()).isEmpty)
                 XCTAssertEqual(resources.dailyStudy.progress(for: [], now: now).total, 0)
@@ -746,6 +746,33 @@ final class DailyStudyStoreTests: XCTestCase {
                       now: Date? = nil) throws {
         try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: correct),
                                        context: container.mainContext, mode: .quiz, now: now ?? self.now)
+    }
+
+    func testTodayCountsSplitIntroducedFromReanswered() throws {
+        try withDefaults { defaults in
+            let (container, words) = try makeWords(3)
+            let store = DailyStudyStore(defaults: defaults, calendar: calendar, now: now)
+            XCTAssertEqual(store.todayCounts(now: now), .init(newWords: 0, reviewedWords: 0))
+            // words[0] is new (never reviewed): introduced. words[1] was due: a review.
+            words[1].repetitions = 3
+            words[1].intervalDays = 10
+            words[1].dueDate = now.addingTimeInterval(-86_400)
+            try store.review(.good, to: words[0], context: container.mainContext, now: now)
+            try store.review(.good, to: words[0], context: container.mainContext, now: now)
+            try store.review(.good, to: words[1], context: container.mainContext, now: now)
+            XCTAssertEqual(store.todayCounts(now: now), .init(newWords: 1, reviewedWords: 1))
+        }
+    }
+
+    func testTodayCountsAreZeroWhenTheStoredActivityIsOfAnotherDay() throws {
+        try withDefaults { defaults in
+            let (container, words) = try makeWords(1)
+            let store = DailyStudyStore(defaults: defaults, calendar: calendar, now: now)
+            try store.review(.good, to: words[0], context: container.mainContext, now: now)
+            XCTAssertEqual(store.todayCounts(now: now).newWords, 1)
+            XCTAssertEqual(store.todayCounts(now: now.addingTimeInterval(86_400 * 2)),
+                           .init(newWords: 0, reviewedWords: 0))
+        }
     }
 
     private func makeWords(_ count: Int) throws -> (ModelContainer, [Word]) {

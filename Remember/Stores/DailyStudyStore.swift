@@ -31,6 +31,12 @@ final class DailyStudyStore {
         var total: Int { correct + incorrect }
     }
 
+    /// Today's introduced and re-answered words, as the study history records them.
+    struct DayCounts: Equatable {
+        let newWords: Int
+        let reviewedWords: Int
+    }
+
     private let repository: any DailyActivityRepository
     private let calendar: Calendar
     private let logger: any AppLogging
@@ -55,6 +61,18 @@ final class DailyStudyStore {
         } else {
             activity = DailyActivity(day: now)
         }
+    }
+
+    /// Introduced words and distinct other answered words of `now`'s day (zeros if the stored activity is of
+    /// another day).
+    func todayCounts(now: Date = .now) -> DayCounts {
+        guard calendar.isDate(activity.day, inSameDayAs: now) else { return DayCounts(newWords: 0, reviewedWords: 0) }
+        let introduced = activity.introducedIDs ?? []
+        var reviewed: [PersistentIdentifier] = []
+        for answer in activity.answers ?? [] where !introduced.contains(answer.wordID) && !reviewed.contains(answer.wordID) {
+            reviewed.append(answer.wordID)
+        }
+        return DayCounts(newWords: introduced.count, reviewedWords: reviewed.count)
     }
 
     func refresh(now: Date = .now) {

@@ -34,3 +34,12 @@ enum MembershipID {
         UUID.v5(namespace: namespace, name: "\(wordID.uuidString.lowercased())/\(folderID.uuidString.lowercased())")
     }
 }
+
+/// A study day is identified by its date, so every device (and the server) uses one row per day.
+enum StudyDayID {
+    static let namespace = UUID(uuidString: "7C1D2B58-3E94-4A6F-9B0A-5D81E6C47F23")!
+
+    static func make(day: String) -> UUID {
+        UUID.v5(namespace: namespace, name: day)
+    }
+}
