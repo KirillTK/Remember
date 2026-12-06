@@ -67,7 +67,7 @@ struct AchievementMetrics: Equatable {
         for word in words {
             if word.category != .other { categories.insert(word.category) }
             if word.repetitions >= 3 { learned += 1 }
-            if KnowledgeProgressService.tier(for: word) == KnowledgeProgressService.maximumTier { mastered += 1 }
+            if KnowledgeProgressService.isLearned(word) { mastered += 1 }
             maxInterval = max(maxInterval, word.intervalDays)
         }
         return AchievementMetrics([

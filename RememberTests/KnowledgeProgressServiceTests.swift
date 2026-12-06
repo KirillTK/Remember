@@ -183,9 +183,43 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         XCTAssertEqual(word.knowledgeTier, 2)
         XCTAssertEqual(word.gameTierQuarters, 0)
         XCTAssertNil(word.gameTierBase)
-        let same = gameWord(tier: 2, quarters: 2, base: 2)
+        let same = gameWord(tier: 3, quarters: 2, base: 3)
         KnowledgeProgressService.setTier(from: .good, on: same)
         XCTAssertEqual(same.gameTierQuarters, 2, "the same tier keeps the quarters")
+    }
+
+    func testFlashcardGoodAndEasyClimbOneStep() {
+        for grade in [ReviewGrade.good, .easy] {
+            for (from, to) in [(0, 2), (1, 2), (2, 3), (3, 3)] {
+                let word = makeWord(tier: from)
+                KnowledgeProgressService.setTier(from: grade, on: word)
+                XCTAssertEqual(word.knowledgeTier, to, "\(grade) from \(from)")
+            }
+        }
+        let hard = makeWord(tier: 3)
+        KnowledgeProgressService.setTier(from: .hard, on: hard)
+        XCTAssertEqual(hard.knowledgeTier, 1)
+        KnowledgeProgressService.setTier(from: .again, on: hard)
+        XCTAssertEqual(hard.knowledgeTier, 0)
+        let twice = makeWord(tier: nil)
+        twice.repetitions = 0
+        KnowledgeProgressService.setTier(from: .easy, on: twice)
+        XCTAssertEqual(twice.knowledgeTier, 2)
+        KnowledgeProgressService.setTier(from: .easy, on: twice)
+        XCTAssertEqual(twice.knowledgeTier, 3)
+    }
+
+    func testIsLearnedAndMarkKnown() {
+        for tier in 0...3 {
+            XCTAssertEqual(KnowledgeProgressService.isLearned(makeWord(tier: tier)), tier == 3)
+        }
+        let legacy = makeWord(tier: nil)
+        legacy.lastReviewGradeRawValue = ReviewGrade.easy.rawValue
+        XCTAssertTrue(KnowledgeProgressService.isLearned(legacy))
+        let fresh = makeWord(tier: nil)
+        KnowledgeProgressService.markKnown(fresh)
+        XCTAssertEqual(fresh.knowledgeTier, 3)
+        XCTAssertTrue(KnowledgeProgressService.isLearned(fresh))
     }
 
     func testAnUnchangedTierSoftMissKeepsTheQuarters() {

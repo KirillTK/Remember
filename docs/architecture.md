@@ -151,9 +151,9 @@ answer totals and achievements `.answer` change. No FSRS state, tier, soft misse
 pending or introduced set, and no `Word` write. `QuizQuestion` lives in `Services/Practice`. The summary adds a «Сегодня» card (`DayProgressCard`): the `MarkerProgressBar` of the whole workspace plan (`dayStatus`) from the value at session start to the value at the end (`DailyPlan.dayCard`; no animation with Reduce Motion). Practice screens (guided session, flashcards, quiz, listening) hide the tab bar with `.toolbar(.hidden, for: .tabBar)`. Listening feedback shows `term — translation` after every answer (`ListeningQuestion.answerWithTranslation`).
 
 **Study progress:** `Services/Practice/StudyProgress.swift` (pure) turns a scoped word list into
-the Today «Прогресс» card: learned (`intervalDays >= 21`) / learning / new (never graded)
-counts, a forecast of not-due words (tomorrow = due before the end of tomorrow, week = before the
-start of day 8) and the hard words (`lapseCount >= 6` and not yet learned). Every count starts from
+the Today «Прогресс» card: learned (`KnowledgeProgressService.isLearned`: knowledge ring at tier 3, the one "learned" measure) / learning /
+new (never practiced: no repetitions, grade or tier) counts, a forecast of not-due words (tomorrow = due before the end of tomorrow, week = before the
+start of day 8) and the hard words (`lapseCount >= 6` and not learned). Every count starts from
 `WorkspaceScope.words(...)` and `FolderStore.words(...)`. Hard words open a flashcard session
 (`FlashcardSession.hardWords`); the Today folder sheet shows learned/total per folder.
 
@@ -231,7 +231,7 @@ separately reports unique words and total answers.
   flashcard grade, game, sync pull) resets it, and a base that no longer matches the tier reads as stale (0), which also
   neutralizes older clients that change the tier without the counter. A changed tier or counter bumps `updatedAt` once.
   Both fields sync with the word (last-write-wins).
-- **"Green" in games** means knowledge tier 3 (the ring), not the Progress card's «выучено» (interval ≥ 21 days).
+- **"Green" in games** means knowledge tier 3 (the ring), the same as the Progress card's «выучено» (`isLearned`). Flashcard Good/Easy move the ring one step (below 2 -> 2, 2 or 3 -> 3), so tier 3 takes two answers; quiz, listening and game steps are unchanged.
 - **Future hooks:** `GamePool.make(targets:filler:)` for a guided stage or weak-word decks, `GameConfig.startLevel` for
   workouts, `recordGameRound` for any host. A finished game counts as a study day for the streak.
 
@@ -272,14 +272,13 @@ separately reports unique words and total answers.
   ones too, `.other` last; for now every level shares the topic's set, keyed `a1.<topic>`, A1 entries first) with no `WordFolder` needed; the persisted set folder is still created lazily with the first
   met word. `CatalogSetProgress` (pure) maps each entry to at most one active word of the workspace (the word with
   its `catalogEntryID`, else the oldest word whose term matches, German article-insensitive, the same rules as
-  `CatalogPlanner.metCount`) and derives the text status from `StudyProgress.stage`: no word = new, interval of 21 d
-  or more = known, otherwise learning. The Set screen (`CatalogSetView`) shows progress, the primary action from
+  `CatalogPlanner.metCount`) and derives the text status: no word = new, `isLearned` (ring tier 3) = known, otherwise learning. The Set screen (`CatalogSetView`) shows progress, the primary action from
   `DailyStudyStore.setAction` ("Learn set" when entries are available, "Review set · N" when only due words
   remain, a done line otherwise) and every word with its status; a tap opens a read-only preview. "Learn set" is a
   `.set` session: up to a goal-sized batch of that topic's intro cards, then the set's due words; graded words count
   toward today's plan. Today shows the sets as a carousel (selected topics, started sets, the rest; a vertical card at
   accessibility sizes) with "All ›" opening `CatalogSetListView`. Sets never filter the Dictionary. No schema change.
-- **Known path.** `SRSEngine.knownState`: learned, interval 21 d (`StudyProgress.learnedThresholdDays`), FSRS memory
+- **Known path.** `SRSEngine.knownState`: interval 21 d (`StudyProgress.learnedThresholdDays`) plus `KnowledgeProgressService.markKnown` (tier 3), FSRS memory
   derived by `FSRSMigration`, no review log. It is a deferred commit: `CatalogUndoController` writes the word when
   the undo window ends (4 s, 10 s with VoiceOver, `UITEST_UNDO_SECONDS` in tests), another known word replaces it,
   the session disappears or the scene leaves `.active`. Undo inside the window writes nothing, so no tombstone
@@ -636,8 +635,8 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
   use all due words, or up to 10 random words if none are due. Again sets `dueDate`
   to 10 minutes later and also appends the word to the current session.
 - SRS intervals use days × 86,400 seconds, not calendar days. Achievements' learned
-  statistic means `repetitions >= 3` (Again resets that counter); the Progress card's
-  "learned" means `intervalDays >= 21`.
+  statistic means `repetitions >= 3` (Again resets that counter); everything else
+  ("learned" on the Progress card, folders, sets, «Знаток», game credit) means ring tier 3.
 - Scheduling is FSRS-6 (swift-fsrs 6.0.0, default weights, target retention 0.9, no fuzz,
   10-minute learning/relearning steps, `maximumInterval` 30 = `SRSEngine.maxScheduledIntervalDays`).
   The package is reached only through `Services/Practice/FSRSScheduler.swift` (the only app file
@@ -666,7 +665,7 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
   outgoing clamp accept 36,500 days (`maxIntervalDays`).
 - A lapse is FSRS's: `.again` on a card in review state (`lapseCount` grows by the package's lapse
   delta); Again in (re)learning does not count. A hard word has `lapseCount >= 6` and
-  `intervalDays < 21`.
+  is not learned (ring below tier 3).
 - Quiz requires at least 4 records and generates **up to** 10 questions. Options
   are deduplicated by exact text, so duplicate translations may yield fewer than
   four choices; questions without distractors are skipped.

@@ -725,11 +725,11 @@ final class DailyStudyStore {
             let snapshot = Snapshot(word: word, tier: word.knowledgeTier, softMisses: word.consecutiveSoftMisses,
                                     quarters: word.gameTierQuarters, base: word.gameTierBase,
                                     updatedAt: word.updatedAt)
-            let before = KnowledgeProgressService.tier(for: word)
+            let wasLearned = KnowledgeProgressService.isLearned(word)
             let outcome = KnowledgeProgressService.applyGameStep(step.quarters, to: word)
             snapshots.append(snapshot)
             if outcome.tierChanged { tierChanged += 1 }
-            if outcome.tier == KnowledgeProgressService.maximumTier, before < KnowledgeProgressService.maximumTier {
+            if !wasLearned, KnowledgeProgressService.isLearned(word) {
                 newlyGreen.append(word.persistentModelID)
             }
             if outcome.tierChanged || word.gameTierQuarters != snapshot.quarters {

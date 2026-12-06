@@ -130,7 +130,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
         var memberships: [(word: Word, folderID: UUID, workspaceID: UUID)] = []
         var index = 0
         func word(_ russian: String, _ polish: String, _ source: WordSide,
-                  due: Bool = false, folders: [UUID] = [],
+                  due: Bool = false, learned: Bool = false, folders: [UUID] = [],
                   pair: LanguagePair = .polishRussian, in owner: UUID? = nil) -> Word {
             let word = Word(entry: WordEntry(term: polish, translation: russian, enteredSide: source),
                             pair: pair, workspaceID: owner ?? workspaceID,
@@ -146,6 +146,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
                 word.easeFactor = 2.5
                 word.dueDate = now.addingTimeInterval(30 * 86_400)
             }
+            if learned { word.knowledgeTier = KnowledgeProgressService.maximumTier }
             memberships += folders.map { (word, $0, owner ?? workspaceID) }
             return word
         }
@@ -246,7 +247,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
             folder.catalogSetRawValue = food.rawValue
             folder.createdAt = now.addingTimeInterval(-86_400)
             context.insert(folder)
-            let water = word("вода", "woda", .term, folders: [foodID]) // l10n:data
+            let water = word("вода", "woda", .term, learned: true, folders: [foodID]) // l10n:data
             water.catalogEntryID = "water.noun"
             water.category = .food
             let bread = word("хлеб", "chleb", .translation, folders: [foodID]) // l10n:data
@@ -278,12 +279,12 @@ enum UITestFixture: String, CaseIterable, Sendable {
                 folder.workspaceID = owner
                 context.insert(folder)
             }
-            words = [word("кот", "kot", .translation, folders: [Self.lesson1ID]), // l10n:data
-                     word("дом", "dom", .term, folders: [Self.lesson1ID]), // l10n:data
-                     word("вода", "woda", .term), word("хлеб", "chleb", .translation), // l10n:data
-                     word("книга", "książka", .translation), // l10n:data
-                     word("дом", "das Haus", .translation, folders: [Self.lektion1ID], pair: germanPair, in: german.id), // l10n:data
-                     word("учить", "lernen", .translation, pair: germanPair, in: german.id)] // l10n:data
+            words = [word("кот", "kot", .translation, learned: true, folders: [Self.lesson1ID]), // l10n:data
+                     word("дом", "dom", .term, learned: true, folders: [Self.lesson1ID]), // l10n:data
+                     word("вода", "woda", .term, learned: true), word("хлеб", "chleb", .translation, learned: true), // l10n:data
+                     word("книга", "książka", .translation, learned: true), // l10n:data
+                     word("дом", "das Haus", .translation, learned: true, folders: [Self.lektion1ID], pair: germanPair, in: german.id), // l10n:data
+                     word("учить", "lernen", .translation, learned: true, pair: germanPair, in: german.id)] // l10n:data
         case .basicVocabulary, .streakHistory:
             words = [word("кот", "kot", .translation), word("дом", "dom", .term), // l10n:data
                      word("вода", "woda", .term), word("хлеб", "chleb", .translation), // l10n:data
@@ -326,10 +327,10 @@ enum UITestFixture: String, CaseIterable, Sendable {
                 item.dueDate = item.createdAt
                 return item
             }
-            // Learned: interval 30, due +30 days (the helper's defaults).
-            let learned = [word("кот", "kot", .translation, folders: [Self.lesson1ID]), // l10n:data
-                           word("дом", "dom", .term, folders: [Self.lesson1ID]), // l10n:data
-                           word("вода", "woda", .term)] // l10n:data
+            // Learned: ring tier 3, interval 30, due +30 days.
+            let learned = [word("кот", "kot", .translation, learned: true, folders: [Self.lesson1ID]), // l10n:data
+                           word("дом", "dom", .term, learned: true, folders: [Self.lesson1ID]), // l10n:data
+                           word("вода", "woda", .term, learned: true)] // l10n:data
             learned.forEach { $0.dueDate = days(30) }
             let hard = learning(word("привычка", "przyzwyczajenie", .translation), // l10n:data
                                 repetitions: 1, interval: 1, due: days(-1))
@@ -337,6 +338,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
             // Exactly one day overdue, so the FSRS captions are deterministic (2 d / 3 d / 4 d).
             hard.dueDate = now.addingTimeInterval(-86_400)
             hard.lapseCount = 7
+            hard.knowledgeTier = 2 // one Good answer reaches the learned tier
             words = learned + [
                 learning(word("хлеб", "chleb", .translation, folders: [Self.lesson1ID]), // l10n:data
                          repetitions: 2, interval: 3,

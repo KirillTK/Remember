@@ -111,13 +111,36 @@ enum KnowledgeProgressService {
         }
     }
 
+    /// The one "learned" measure: the knowledge ring is at its top tier.
+    static func isLearned(_ word: Word) -> Bool {
+        tier(for: word) == maximumTier
+    }
+
+    /// Catalog "I already know this": straight to the top tier.
+    static func markKnown(_ word: Word) {
+        word.knowledgeTier = maximumTier
+        word.consecutiveSoftMisses = 0
+        word.gameTierQuarters = 0
+        word.gameTierBase = nil
+    }
+
     static func setTier(from grade: ReviewGrade, on word: Word) {
         let previousTier = tier(for: word)
-        word.knowledgeTier = tier(for: grade)
+        let target = ringTarget(for: grade, current: previousTier)
+        word.knowledgeTier = target
         word.consecutiveSoftMisses = 0
-        if tier(for: grade) != previousTier {
+        if target != previousTier {
             word.gameTierQuarters = 0
             word.gameTierBase = nil
+        }
+    }
+
+    /// Flashcards: "Good"/"Easy" climb one step (below 2 -> 2, 2 or 3 -> 3), so tier 3 needs two answers.
+    private static func ringTarget(for grade: ReviewGrade, current: Int) -> Int {
+        return switch grade {
+        case .again: 0
+        case .hard: 1
+        case .good, .easy: current >= 2 ? 3 : 2
         }
     }
 

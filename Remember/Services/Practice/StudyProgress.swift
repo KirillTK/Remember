@@ -7,8 +7,8 @@ enum StudyProgress {
         case new, learning, learned
     }
 
-    /// "Learned" = the word is reviewed every 21 days or less often (Anki "mature"). `intervalDays` is
-    /// the FSRS scheduled interval (up to `SRSEngine.maxLibraryIntervalDays`), 0 while (re)learning.
+    /// FSRS interval (days) that `SRSEngine.knownState` gives and `DailyPlan.isNew` compares against.
+    /// "Learned" itself is the knowledge ring at tier 3 (`KnowledgeProgressService.isLearned`).
     static let learnedThresholdDays = 21.0
     /// Forgotten this many times (and not yet learned) = a hard word (leech).
     static let hardWordLapseThreshold = 6
@@ -29,8 +29,8 @@ enum StudyProgress {
     }
 
     static func stage(of word: Word) -> LearningStage {
-        if word.intervalDays >= learnedThresholdDays { return .learned }
-        if word.repetitions == 0, word.lastReviewGradeRawValue == nil { return .new }
+        if KnowledgeProgressService.isLearned(word) { return .learned }
+        if word.repetitions == 0, word.lastReviewGradeRawValue == nil, word.knowledgeTier == nil { return .new }
         return .learning
     }
 
@@ -47,7 +47,7 @@ enum StudyProgress {
     }
 
     static func isHardWord(_ word: Word) -> Bool {
-        word.lapseCount >= hardWordLapseThreshold && word.intervalDays < learnedThresholdDays
+        word.lapseCount >= hardWordLapseThreshold && !KnowledgeProgressService.isLearned(word)
     }
 
     static func hardWords(_ words: [Word]) -> [Word] {

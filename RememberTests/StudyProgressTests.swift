@@ -11,12 +11,13 @@ final class StudyProgressTests: XCTestCase {
     }
 
     private func word(repetitions: Int = 0, interval: Double = 0, grade: String? = nil,
-                      lapses: Int = 0, due: Date? = nil) -> Word {
+                      lapses: Int = 0, due: Date? = nil, tier: Int? = nil) -> Word {
         let word = Word(russian: "вода", polish: "woda", side: .term, createdAt: now)
         word.repetitions = repetitions
         word.intervalDays = interval
         word.lastReviewGradeRawValue = grade
         word.lapseCount = lapses
+        word.knowledgeTier = tier
         word.dueDate = due ?? now
         return word
     }
@@ -27,15 +28,26 @@ final class StudyProgressTests: XCTestCase {
                        "an Again-reset word was graded, so it is learning")
         XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 2, interval: 3, grade: "good")), .learning)
         XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 4, interval: 20.9, grade: "good")), .learning)
-        XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 4, interval: 21, grade: "good")), .learned)
-        XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 6, interval: 30)), .learned)
+        XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 4, interval: 21, grade: "good")), .learning,
+                       "a long interval alone is not learned")
+        XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 4, interval: 30, grade: "good", tier: 2)), .learning)
+        XCTAssertEqual(StudyProgress.stage(of: word(repetitions: 1, interval: 1, grade: "good", tier: 3)), .learned)
+        XCTAssertEqual(StudyProgress.stage(of: word(tier: 1)), .learning,
+                       "a tier set by a game step or a non-due quiz answer is learning")
+    }
+
+    func testDailyPlanIsNewKeepsTheFSRSRule() {
+        XCTAssertTrue(DailyPlan.isNew(word()))
+        XCTAssertTrue(DailyPlan.isNew(word(tier: 1)), "the plan ignores the ring")
+        XCTAssertFalse(DailyPlan.isNew(word(grade: "again")))
+        XCTAssertFalse(DailyPlan.isNew(word(repetitions: 1, interval: 1)))
     }
 
     func testBreakdownCountsActiveWordsOnly() {
         let deleted = word(repetitions: 4, interval: 30)
         deleted.markDeleted(now: now)
         let breakdown = StudyProgress.breakdown([word(), word(repetitions: 1, interval: 1, grade: "good"),
-                                                 word(repetitions: 4, interval: 30), deleted])
+                                                 word(repetitions: 4, interval: 30, tier: 3), deleted])
         XCTAssertEqual(breakdown, .init(new: 1, learning: 1, learned: 1))
         XCTAssertEqual(breakdown.total, 3)
         XCTAssertEqual(StudyProgress.breakdown([]).total, 0)
@@ -61,7 +73,7 @@ final class StudyProgressTests: XCTestCase {
     func testHardWordRule() {
         XCTAssertTrue(StudyProgress.isHardWord(word(repetitions: 1, interval: 1, lapses: 6)))
         XCTAssertFalse(StudyProgress.isHardWord(word(repetitions: 1, interval: 1, lapses: 5)))
-        XCTAssertFalse(StudyProgress.isHardWord(word(repetitions: 4, interval: 21, lapses: 6)),
+        XCTAssertFalse(StudyProgress.isHardWord(word(repetitions: 4, interval: 21, lapses: 6, tier: 3)),
                        "the flag clears once the word is learned")
         let deleted = word(repetitions: 1, interval: 1, lapses: 9)
         deleted.markDeleted(now: now)
