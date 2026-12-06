@@ -136,6 +136,7 @@ final class GameStoreTests: XCTestCase {
         try dailyStudy.ensureDayPlan(workspaceID: workspace, goalMinutes: 5, workspaceWords: words,
                                      includesCatalog: false, catalogEntries: { _ in [] }, now: now)
         try dailyStudy.review(.good, to: ryba, context: context, now: now)
+        ryba.knowledgeTier = 2 // the flashcard Good already moved the ring to 3
         ryba.gameTierQuarters = 3
         ryba.gameTierBase = 2
         XCTAssertEqual(status().progress.completed, 1)

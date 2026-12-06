@@ -133,7 +133,9 @@ enum DailyPlan {
     }
 
     static func isNew(_ word: Word) -> Bool {
-        StudyProgress.stage(of: word) == .new
+        // FSRS rule, independent of the ring: keeps the plan slots unchanged.
+        word.intervalDays < StudyProgress.learnedThresholdDays && word.repetitions == 0
+            && word.lastReviewGradeRawValue == nil
     }
 
     /// New words in today's plan: the goal minus what was introduced today. nil goal = no plan.

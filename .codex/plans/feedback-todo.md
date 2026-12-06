@@ -219,7 +219,7 @@ Not needed for the MVP; pick up after the release.
 - [ ] Level step in the wizard + Account row (D7; A2 content exists, needs design)
 - [ ] Games in the Today plan: a game stage in the guided session / daily workout (extension points in
       word-games.md › Future: Today plan integration)
-- [ ] **"Learned" vs knowledge ring mismatch (open problem, no decision yet; user 2026-12-02).**
+- [x] **"Learned" vs knowledge ring mismatch (open problem, no decision yet; user 2026-12-02).**
       Two independent measures of "knowing a word" disagree:
       - Progress card «выучено / учу / новые» (`StudyProgress.stage`, `StudyProgress.swift:32`): learned =
         FSRS `intervalDays >= 21` (`learnedThresholdDays`); learning = reviewed, shorter interval; new = never
@@ -238,6 +238,7 @@ Not needed for the MVP; pick up after the release.
       Coupling: Phase 6 games credit today's plan with words that reach ring tier 3 in games
       (word-games.md, D4/OD-13); whatever is decided here should go through one shared "is learned"
       function so the game credit follows it.
+      Resolved 2026-12-06: learned = ring tier 3; a flashcard Good/Easy lifts to 2, or to 3 from tier 2 (no day cap). See .codex/plans/unify-learned-measure.md
 
 **Ideas: more word games** (brainstorm 2026-12-01)
 

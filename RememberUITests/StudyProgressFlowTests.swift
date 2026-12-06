@@ -55,6 +55,26 @@ final class StudyProgressFlowTests: E2ETestCase {
         XCTAssertEqual(again.value as? String ?? "", "", "the grade button has no next-review caption")
     }
 
+    /// Good on a due tier-2 word lifts it to the learned tier (3): the Progress card's learned count grows by one.
+    @MainActor
+    func testGoodAnswerOnTierTwoWordRaisesLearnedCount() {
+        launch(.studyProgress)
+        openTab("Сегодня")
+        let row = element("hardWordsRow")
+        scrollTo(row)
+        row.tap()
+
+        let card = element("flashcard")
+        waitForHittable(card)
+        card.tap()
+        let good = element("gradeButton-good")
+        waitForHittable(good)
+        good.tap()
+
+        goBack()
+        waitForValue(element("studyProgressSummary"), equals: "выучено 4, учу 2, новые 4 из 10")
+    }
+
     /// FSRS makes a new word answered Hard due again in 15 minutes, but a word answered correctly
     /// today stays completed: Today never counts it as remaining.
     @MainActor

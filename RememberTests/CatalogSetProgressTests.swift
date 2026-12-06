@@ -22,6 +22,7 @@ final class CatalogSetProgressTests: XCTestCase {
         word.intervalDays = interval
         word.repetitions = repetitions
         if graded { word.lastReviewGradeRawValue = ReviewGrade.good.rawValue }
+        if interval >= StudyProgress.learnedThresholdDays { word.knowledgeTier = KnowledgeProgressService.maximumTier }
         return word
     }
 

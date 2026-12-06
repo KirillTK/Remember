@@ -112,4 +112,22 @@ final class AchievementEvaluatorTests: XCTestCase {
         XCTAssertEqual(metrics[.masteredWords], 2)
         XCTAssertEqual(metrics[.maxIntervalDays], 31)
     }
+
+    func testLearnedMeasureAgreesAcrossProgressMasteryAndCatalogSets() {
+        let known = catalogWord("woda", entryID: "water")
+        known.knowledgeTier = 3
+        let longInterval = catalogWord("dom", entryID: "house")
+        longInterval.intervalDays = 30
+        longInterval.knowledgeTier = 2
+        let words = [known, longInterval, catalogWord("chleb", entryID: "bread")]
+        let catalog = CatalogFixtures.catalog([CatalogFixtures.entry("water", topic: .food, rank: 1, term: "woda"),
+                                               CatalogFixtures.entry("house", topic: .food, rank: 2, term: "dom"),
+                                               CatalogFixtures.entry("bread", topic: .food, rank: 3, term: "chleb")])
+        let set = CatalogSetKey(level: .a1, topic: .food)
+        let summary = CatalogSetProgress.summary(set, items: CatalogSetProgress.items(catalog, set: set, workspaceWords: words))
+        let mastered = AchievementMetrics.vocabulary(words: words, folderCount: 0)[.masteredWords]
+        XCTAssertEqual(StudyProgress.breakdown(words).learned, 1)
+        XCTAssertEqual(mastered, 1)
+        XCTAssertEqual(summary.known, 1)
+    }
 }

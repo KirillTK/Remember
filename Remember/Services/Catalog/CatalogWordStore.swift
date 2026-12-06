@@ -43,7 +43,7 @@ enum CatalogWordStore {
             word.catalogEntryID = entry.id
             if known {
                 SRSEngine.knownState(now: now).write(to: word)
-                KnowledgeProgressService.setTier(from: .easy, on: word)
+                KnowledgeProgressService.markKnown(word)
             }
             context.insert(word)
         }

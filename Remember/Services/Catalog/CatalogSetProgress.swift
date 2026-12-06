@@ -6,7 +6,7 @@ enum CatalogSetStatus: Equatable {
     case new
     /// Met and not yet learned (also a word met through "Learn" but not graded yet).
     case learning
-    /// Learned (interval of 21 days or more, including "I already know this").
+    /// Learned (knowledge ring at tier 3, including "I already know this").
     case known
 }
 
@@ -127,6 +127,6 @@ enum CatalogSetProgress {
     }
 
     private static func status(of word: Word) -> CatalogSetStatus {
-        StudyProgress.stage(of: word) == .learned ? .known : .learning
+        KnowledgeProgressService.isLearned(word) ? .known : .learning
     }
 }
