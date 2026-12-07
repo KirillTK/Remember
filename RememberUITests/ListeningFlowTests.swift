@@ -20,6 +20,8 @@ final class ListeningFlowTests: E2ETestCase {
         let translation = prompt.label
         let field = element("listeningAnswer")
         scrollTo(field)
+        XCTAssertTrue(app.keyboards.firstMatch.wait(for: \.exists, toEqual: true, timeout: Self.defaultTimeout),
+                      "The spelling field is not focused on the first question")
         field.tap()
         // Return submits the answer: at AX5 the open keyboard covers the Check button.
         field.typeText("x\n")
@@ -31,6 +33,8 @@ final class ListeningFlowTests: E2ETestCase {
         let next = element("listeningNextButton")
         waitForHittable(next)
         next.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.wait(for: \.exists, toEqual: true, timeout: Self.defaultTimeout),
+                      "The spelling field is not focused on the next question")
         waitForValue(element("sessionProgress"), equals: "Ответов: 1 из 5")
     }
 }

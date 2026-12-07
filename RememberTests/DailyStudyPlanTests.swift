@@ -153,16 +153,48 @@ final class DailyStudyPlanTests: XCTestCase {
         XCTAssertEqual(planned(world), 0)
     }
 
-    func testTodayPlanBatchIsNotToppedUpAndThenTheRestIsServed() throws {
+    func testFolderPlanBatchIsToppedUpWithNewWordsAndThenTheRestIsServed() throws {
         var world = try makeWorld(now: now)
         let new = addNew(8, to: &world)
         let first = todayBatch(world)
-        XCTAssertEqual(first.words.count, 5, "the plan's 5 oldest, not topped up with extras")
-        XCTAssertEqual(Set(first.words.map(\.persistentModelID)), Set(new.suffix(5).map(\.persistentModelID)))
+        XCTAssertEqual(first.words.count, 8, "the plan's 5 oldest, topped up with the other 3 in a folder scope")
+        XCTAssertEqual(first.words.map(\.persistentModelID), new.reversed().map(\.persistentModelID), "oldest first")
         for word in first.words { try world.store.review(.good, to: word, context: world.context, now: now) }
-        XCTAssertEqual(todayBatch(world).words.count, 3, "then the remaining extras")
-        for word in new.prefix(3) { try world.store.review(.good, to: word, context: world.context, now: now) }
         XCTAssertNotEqual(kind(world), .extra)
+    }
+
+    private func goalTenBatch(_ world: World, includesCatalog: Bool) -> DailyStudyStore.SessionPlan {
+        world.store.sessionPlan(.today, workspaceID: nil, workspaceWords: world.words, scopeWords: world.words,
+                                includesCatalog: includesCatalog, goalMinutes: 10,
+                                catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
+    }
+
+    func testFolderPlanBatchTopsUpWithNewWordsWhenTheQuotaIsUsedUpButWorkspaceScopeDoesNot() throws {
+        var world = try makeWorld(now: now)
+        let introduced = addNew(5, to: &world, prefix: "i")
+        let reviews = addReviews(5, due: now.addingTimeInterval(-3600), to: &world)
+        let new = addNew(3, to: &world, prefix: "x")
+        _ = goalTenBatch(world, includesCatalog: false) // pins the slots
+        for word in introduced { try world.store.review(.good, to: word, context: world.context, now: now) }
+
+        let folder = goalTenBatch(world, includesCatalog: false)
+        XCTAssertEqual(folder.words.count, 8)
+        XCTAssertEqual(Set(folder.words.prefix(5).map(\.persistentModelID)), Set(reviews.map(\.persistentModelID)))
+        XCTAssertEqual(folder.words.suffix(3).map(\.persistentModelID), new.map(\.persistentModelID).reversed())
+        let workspace = goalTenBatch(world, includesCatalog: true)
+        XCTAssertTrue(workspace.words.allSatisfy { w in !new.contains { $0.persistentModelID == w.persistentModelID } },
+                      "the whole-workspace quota still applies")
+    }
+
+    func testFolderPlanBatchOfTenReviewsIsNotToppedUp() throws {
+        var world = try makeWorld(now: now)
+        addReviews(10, due: now.addingTimeInterval(-3600), to: &world)
+        addNew(3, to: &world)
+        let batch = world.store.sessionPlan(.today, workspaceID: nil, workspaceWords: world.words,
+                                            scopeWords: world.words, includesCatalog: false, goalMinutes: 30,
+                                            catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
+        XCTAssertEqual(batch.words.count, 10)
+        XCTAssertTrue(batch.words.allSatisfy { $0.repetitions > 0 })
     }
 
     // MARK: Plan split

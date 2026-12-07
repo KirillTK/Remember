@@ -45,4 +45,32 @@ final class FoldersFlowTests: E2ETestCase {
         XCTAssertTrue(app.buttons["Показать все слова"].waitForExistence(timeout: 10),
                       "Empty-folder state is missing")
     }
+
+    /// One folder selection is shared by Practice and Dictionary, in both directions.
+    @MainActor
+    func testFolderSelectionIsSharedBetweenPracticeAndDictionary() throws {
+        launch(.foldersOrdered)
+        waitForToday()
+
+        let picker = element("folderPickerButton")
+        waitForHittable(picker)
+        picker.tap()
+        let lesson1 = element("folderOption-Урок 1")
+        XCTAssertTrue(lesson1.waitForExistence(timeout: Self.defaultTimeout), "Folder option missing: \(lesson1)")
+        lesson1.tap()
+        waitForLabel(picker, equals: "Папка: Урок 1")
+
+        waitForDictionary()
+        waitForLabel(element("folderPickerButton"), equals: "Папка: Урок 1")
+        XCTAssertTrue(app.staticTexts["kot"].waitForExistence(timeout: Self.defaultTimeout), "Folder word missing")
+        XCTAssertFalse(app.staticTexts["woda"].exists, "Word outside the folder is visible")
+
+        element("folderPickerButton").tap()
+        let all = element("folderOption-all")
+        XCTAssertTrue(all.waitForExistence(timeout: Self.defaultTimeout), "All option missing")
+        all.tap()
+        openTab("Сегодня")
+        waitForToday()
+        XCTAssertFalse(element("folderPickerButton").label.hasPrefix("Папка: Урок"), "Practice kept the folder")
+    }
 }

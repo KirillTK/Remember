@@ -98,11 +98,13 @@ enum DailyPlan {
     }
 
     /// A capped batch of reviews: pending words first (input order), then the most overdue
-    /// (`dueDate` ascending, oldest created first on ties).
+    /// (not ring-learned before ring-learned, then `dueDate` ascending, oldest created first on ties).
     static func reviewBatch(_ reviews: [Word], pendingIDs: [PersistentIdentifier], limit: Int) -> [Word] {
         // Array.contains on purpose: persistent IDs are not hashed here (see docs/architecture.md).
         let pending = reviews.filter { pendingIDs.contains($0.persistentModelID) }
         let others = reviews.filter { !pendingIDs.contains($0.persistentModelID) }.sorted {
+            let leftLearned = KnowledgeProgressService.isLearned($0)
+            if leftLearned != KnowledgeProgressService.isLearned($1) { return !leftLearned }
             if $0.dueDate != $1.dueDate { return $0.dueDate < $1.dueDate }
             return isOlder($0, than: $1)
         }

@@ -167,6 +167,8 @@ struct ListeningPracticeView: View {
             .padding(AppSpacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
+        .task { answerFocused = question.mode != .choices }
+        .onChange(of: currentIndex) { answerFocused = currentQuestion.map { $0.mode != .choices } ?? false }
         .onChange(of: submittedAnswer) {
             guard submittedAnswer != nil else { return }
             // Bring "Next question" into view (at the largest text sizes it sits below the fold).

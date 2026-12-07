@@ -1540,22 +1540,6 @@
         }
       }
     },
-    "All" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всё"
-          }
-        }
-      }
-    },
     "All folders" : {
       "localizations" : {
         "en" : {
@@ -3846,38 +3830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свободное время"
-          }
-        }
-      }
-    },
-    "Freeze" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freeze"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Стоп-кадр"
-          }
-        }
-      }
-    },
-    "Freeze the frame" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freeze the frame"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Зафиксировать кадр"
           }
         }
       }
@@ -6485,22 +6437,6 @@
         }
       }
     },
-    "Scanning" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanning"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сканирование"
-          }
-        }
-      }
-    },
     "Scheduled reviews" : {
       "localizations" : {
         "en" : {
@@ -7405,22 +7341,6 @@
         }
       }
     },
-    "Tap a line or freeze the frame" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a line or freeze the frame"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Коснитесь строки или зафиксируйте кадр"
-          }
-        }
-      }
-    },
     "Tap blocks to select text" : {
       "localizations" : {
         "en" : {
@@ -7937,22 +7857,6 @@
         }
       },
       "comment" : "Flashcards summary"
-    },
-    "Translate all text" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Translate all text"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перевести весь текст"
-          }
-        }
-      }
     },
     "Translate into which language?" : {
       "localizations" : {
@@ -10430,6 +10334,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«Выучено»: слово повторяется раз в 21 день и реже. Интервалы растут примерно до месяца, поэтому выученные слова возвращаются примерно раз в месяц."
+          }
+        }
+      }
+    },
+    "Capture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capture"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять"
+          }
+        }
+      }
+    },
+    "Capture the frame" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capture the frame"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять кадр"
+          }
+        }
+      }
+    },
+    "Tap a line or capture the frame" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a line or capture the frame"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на строку или снимите кадр"
           }
         }
       }

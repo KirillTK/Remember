@@ -19,7 +19,12 @@ final class FolderLibraryStore {
     var setOptions: [Option] { options.filter { $0.catalogSet != nil } }
 
     /// The active workspace (set by the app wiring); nil lists no folders.
-    @ObservationIgnored var workspaceID: UUID?
+    @ObservationIgnored var workspaceID: UUID? {
+        didSet { if workspaceID != oldValue { selectedFolderID = nil } }
+    }
+
+    /// The folder filter shared by Practice and Dictionary (in memory only); nil means all words.
+    var selectedFolderID: UUID?
     @ObservationIgnored private let repository: any FolderRepository
     @ObservationIgnored private let logger: any AppLogging
 
@@ -58,6 +63,7 @@ final class FolderLibraryStore {
         try repository.deleteFolder(id: id)
         changeSignal?.notify()
         logger.log(.folderDeleted)
+        if selectedFolderID == id { selectedFolderID = nil }
         try load()
     }
 

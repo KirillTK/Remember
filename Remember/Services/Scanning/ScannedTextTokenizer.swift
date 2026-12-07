@@ -60,12 +60,24 @@ enum ScannedTextBlockBuilder {
             }
         }
 
-        var groups: [Int: [ScannedTextLine]] = [:]
-        for index in usable.indices {
-            groups[root(of: index, parents: &parent), default: []].append(usable[index])
+        var groups: [[ScannedTextLine]] = Dictionary(grouping: usable.indices) { root(of: $0, parents: &parent) }
+            .values.map { $0.map { usable[$0] } }
+        // Groups whose bounds intersect (a skipped line inside another group's union) become one block.
+        func bounds(_ group: [ScannedTextLine]) -> CGRect { group.dropFirst().reduce(group[0].bounds) { $0.union($1.bounds) } }
+        var merged = true
+        while merged {
+            merged = false
+            outer: for left in groups.indices {
+                for right in groups.indices where right > left && bounds(groups[left]).intersects(bounds(groups[right])) {
+                    groups[left] += groups[right]
+                    groups.remove(at: right)
+                    merged = true
+                    break outer
+                }
+            }
         }
 
-        return groups.values.map { group in
+        return groups.map { group in
             let orderedLines = group.sorted(by: lineOrder)
             let stableMemberIDs = orderedLines.map { $0.id.uuidString }.sorted()
             return ScannedTextBlock(id: stableMemberIDs.joined(separator: ":"), lines: orderedLines)

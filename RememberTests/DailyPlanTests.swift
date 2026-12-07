@@ -229,6 +229,18 @@ final class DailyPlanTests: XCTestCase {
                        ["older", "newer"])
     }
 
+    func testReviewBatchServesNotLearnedBeforeLearnedAndKeepsPendingFirst() {
+        let learned = due("learned", daysOverdue: 9)
+        KnowledgeProgressService.markKnown(learned)
+        let learning = due("learning", daysOverdue: 2)
+        let pendingLearned = due("pending", daysOverdue: 1)
+        KnowledgeProgressService.markKnown(pendingLearned)
+        XCTAssertEqual(DailyPlan.reviewBatch([learned, learning], pendingIDs: [], limit: 1).map(\.polish), ["learning"])
+        XCTAssertEqual(DailyPlan.reviewBatch([learned, learning, pendingLearned],
+                                             pendingIDs: [pendingLearned.persistentModelID], limit: 2).map(\.polish),
+                       ["pending", "learning"])
+    }
+
     // MARK: Word games
 
     @MainActor
