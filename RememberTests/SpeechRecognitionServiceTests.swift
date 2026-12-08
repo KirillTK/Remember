@@ -115,6 +115,38 @@ final class SpeechRecognitionServiceTests: XCTestCase {
         XCTAssertEqual(backend.cancelCount, 1)
     }
 
+    func testSilenceFinishesListeningAndCommitsPartial() async {
+        let backend = FakeSpeechBackend()
+        let service = SpeechRecognitionService(backend: backend, finishTimeout: .milliseconds(1),
+                                               silenceTimeout: .milliseconds(20))
+        let committed = expectation(description: "Silence committed partial")
+        service.start(locale: "pl-PL") { text in
+            XCTAssertEqual(text, "woda")
+            committed.fulfill()
+        }
+        await backend.waitForPermission()
+        await settle()
+        backend.results[0]("woda", false)
+        await fulfillment(of: [committed], timeout: 1)
+        XCTAssertEqual(backend.finishCount, 1)
+        XCTAssertEqual(service.state, .idle)
+    }
+
+    func testNewPartialPostponesSilenceFinish() async throws {
+        let backend = FakeSpeechBackend()
+        let service = SpeechRecognitionService(backend: backend, silenceTimeout: .milliseconds(500))
+        service.start(locale: "pl-PL") { _ in }
+        await backend.waitForPermission()
+        await settle()
+        backend.results[0]("w", false)
+        try await Task.sleep(for: .milliseconds(150))
+        backend.results[0]("wo", false)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(service.state, .listening)
+        XCTAssertEqual(backend.finishCount, 0)
+        service.cancel()
+    }
+
     func testEmptyStopTimeoutReportsNoSpeechWithoutCommit() async throws {
         let backend = FakeSpeechBackend()
         let service = SpeechRecognitionService(backend: backend, finishTimeout: .milliseconds(1))
