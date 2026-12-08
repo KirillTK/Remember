@@ -41,6 +41,7 @@ struct QuizView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.appBackground)
+        .defersSync()
         .foregroundStyle(Color.appInk)
         .tint(Color.appAccentText)
         .navigationTitle("Quiz")

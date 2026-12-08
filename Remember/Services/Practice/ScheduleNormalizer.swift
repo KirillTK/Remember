@@ -9,7 +9,6 @@ import SwiftData
 /// Local-only repair like `WordIdentityBackfill`: it rewrites SRS fields and never touches
 /// `updatedAt`/`serverUpdatedAt`, so it never makes a row dirty. A dirty normalized row would win
 /// the merge over a newer remote edit and then overwrite the server.
-@MainActor
 enum ScheduleNormalizer {
     private static let logger = Logger(subsystem: "com.kirilltk.remember", category: "persistence")
 

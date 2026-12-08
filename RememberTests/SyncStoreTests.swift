@@ -204,6 +204,169 @@ final class SyncStoreTests: XCTestCase {
         XCTAssertEqual(count("fetchWords"), before + 1)
     }
 
+    // MARK: Sessions
+
+    private func syncedStore(debounce: Duration = .milliseconds(20)) async -> SyncStore {
+        let store = makeStore(debounce: debounce)
+        store.accountDidChange(account)
+        await waitForSynced(store)
+        return store
+    }
+
+    private func completedTriggers() -> [LogValue] {
+        spy.entries.filter { $0.event == .syncCompleted }.compactMap { $0.properties[.trigger] }
+    }
+
+    func testChangesDuringASessionStartNoCycleAndOneRunsAtItsEnd() async throws {
+        let store = await syncedStore()
+        let before = count("fetchWorkspaces")
+        let token = UUID()
+        store.sessionDidBegin(token)
+        try Kit.insertWord(container, polish: "answer")
+        store.localDataChanged()
+        store.localDataChanged()
+        store.localDataChanged()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(count("fetchWorkspaces"), before, "no cycle and no debounce timer in a session")
+
+        store.sessionDidEnd(token)
+        await waitUntil("session-end cycle") { self.completedTriggers().last == .name("session_end") }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(count("fetchWorkspaces"), before + 1)
+        XCTAssertEqual(remote.callLog.filter { $0 == "upsertWords" }.count, 1, "the session's change was pushed")
+    }
+
+    func testNestedSessionsSyncOnlyAfterTheLast() async throws {
+        let store = await syncedStore()
+        let before = count("fetchWorkspaces")
+        let (a, b) = (UUID(), UUID())
+        store.sessionDidBegin(a)
+        store.sessionDidBegin(b)
+        store.localDataChanged()
+        store.sessionDidEnd(a)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(count("fetchWorkspaces"), before)
+
+        store.sessionDidEnd(b)
+        await waitUntil("one cycle") { self.count("fetchWorkspaces") == before + 1 }
+    }
+
+    func testRepeatedBeginWithOneTokenNeedsOneEnd() async throws {
+        let store = await syncedStore()
+        let before = count("fetchWorkspaces")
+        let token = UUID()
+        store.sessionDidBegin(token)
+        store.sessionDidBegin(token)
+        store.localDataChanged()
+        store.sessionDidEnd(token)
+        await waitUntil("one cycle") { self.count("fetchWorkspaces") == before + 1 }
+        await waitForSynced(store)
+
+        store.sessionDidEnd(token)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(count("fetchWorkspaces"), before + 1, "a second end does nothing")
+    }
+
+    func testForegroundDuringASessionStartsNothing() async throws {
+        let store = await syncedStore()
+        let before = count("fetchWorkspaces")
+        let token = UUID()
+        store.sessionDidBegin(token)
+        appNow = appNow.addingTimeInterval(120)
+        store.sceneDidBecomeActive()
+        store.sessionDidEnd(token)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(count("fetchWorkspaces"), before)
+    }
+
+    func testSessionWithoutChangesStartsNoCycleAtItsEnd() async throws {
+        let store = await syncedStore()
+        let before = count("fetchWorkspaces")
+        let token = UUID()
+        store.sessionDidBegin(token)
+        store.sessionDidEnd(token)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(count("fetchWorkspaces"), before)
+    }
+
+    func testPendingDebounceIsDeferredWhenASessionBegins() async throws {
+        let store = await syncedStore(debounce: .milliseconds(100))
+        let before = count("fetchWorkspaces")
+        store.localDataChanged()
+        let token = UUID()
+        store.sessionDidBegin(token)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(count("fetchWorkspaces"), before, "the change just before the session waits")
+
+        store.sessionDidEnd(token)
+        await waitUntil("one cycle") { self.count("fetchWorkspaces") == before + 1 }
+    }
+
+    func testCancelledLeavingWaitStillSyncsAtSessionEnd() async throws {
+        let store = await syncedStore()
+        let token = UUID()
+        store.sessionDidBegin(token)
+        store.localDataChanged()
+        remote.callDelay = .seconds(30)
+        store.syncNow()
+        await waitUntil("cycle running") { self.remote.callLog.last == "fetchWorkspaces" }
+        let leaving = Task { await store.syncBeforeLeaving() }
+        try await Task.sleep(for: .milliseconds(50))
+        leaving.cancel()
+        await leaving.value
+        remote.callDelay = nil
+        try await Task.sleep(for: .milliseconds(100))
+        let before = count("fetchWorkspaces")
+
+        store.sessionDidEnd(token)
+
+        await waitUntil("session-end cycle") { self.count("fetchWorkspaces") == before + 1 }
+    }
+
+    func testSyncBeforeLeavingFlushesMidSession() async throws {
+        let store = await syncedStore()
+        let token = UUID()
+        store.sessionDidBegin(token)
+        try Kit.insertWord(container, polish: "answer")
+        store.localDataChanged()
+        let before = count("fetchWorkspaces")
+
+        await store.syncBeforeLeaving()
+
+        XCTAssertEqual(count("fetchWorkspaces"), before + 1)
+        XCTAssertEqual(remote.callLog.filter { $0 == "upsertWords" }.count, 1, "pushed mid-session")
+        store.sessionDidEnd(token)
+        await waitUntil("session-end cycle") { self.count("fetchWorkspaces") == before + 2 }
+        XCTAssertEqual(remote.callLog.filter { $0 == "upsertWords" }.count, 1, "nothing is pushed twice")
+    }
+
+    func testFailedLeavingCycleStillSyncsAtSessionEnd() async throws {
+        let store = await syncedStore()
+        let token = UUID()
+        store.sessionDidBegin(token)
+        try Kit.insertWord(container, polish: "answer")
+        store.localDataChanged()
+        remote.failAll = URLError(.notConnectedToInternet)
+        await store.syncBeforeLeaving()
+        XCTAssertEqual(store.status, .failed)
+        remote.failAll = nil
+        let before = count("fetchWorkspaces")
+
+        store.sessionDidEnd(token)
+
+        await waitUntil("session-end cycle") { self.count("fetchWorkspaces") == before + 1 }
+        await waitUntil("pushed") { self.count("upsertWords") == 1 }
+    }
+
+    func testSyncCompletedLogsDurationMs() async throws {
+        let store = makeStore()
+        store.accountDidChange(account)
+        await waitForSynced(store)
+        let entry = try XCTUnwrap(spy.entries.first { $0.event == .syncCompleted })
+        guard case .int(let ms)? = entry.properties[.durationMs]?.storage else { return XCTFail("duration_ms missing") }
+        XCTAssertGreaterThanOrEqual(ms, 0)
+    }
+
     func testTriggerDuringARunSchedulesExactlyOneFollowUp() async throws {
         let store = makeStore()
         var started = 0

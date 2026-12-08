@@ -72,6 +72,7 @@ struct FlashcardsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.appBackground)
+        .defersSync()
         .foregroundStyle(Color.appInk)
         .tint(Color.appAccentText)
         .navigationTitle(navigationTitle)

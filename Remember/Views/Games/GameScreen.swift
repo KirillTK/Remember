@@ -48,6 +48,7 @@ struct GameScreen: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: isResult)
         .background(Color.appBackground)
+        .defersSync()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .errorAlert(title: "Couldn’t save word progress", error: $saveError)

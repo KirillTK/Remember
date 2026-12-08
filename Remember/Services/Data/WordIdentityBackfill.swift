@@ -3,7 +3,6 @@ import SwiftData
 import os
 
 /// Assigns a stable `Word.uuid` to legacy rows. It never touches `updatedAt`.
-@MainActor
 enum WordIdentityBackfill {
     private static let logger = Logger(subsystem: "com.kirilltk.remember", category: "persistence")
 

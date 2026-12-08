@@ -9,7 +9,6 @@ import SwiftData
 /// `dueDate`, `intervalDays`, `repetitions`, `lapseCount`, `updatedAt` or `serverUpdatedAt`, so
 /// no due date moves and no row becomes dirty. The result depends only on synced fields, so every
 /// device derives the same memory.
-@MainActor
 enum FSRSMigration {
     private static let logger = Logger(subsystem: "com.kirilltk.remember", category: "persistence")
 

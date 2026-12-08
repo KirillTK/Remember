@@ -57,6 +57,7 @@ enum LogKey: String, CaseIterable, Sendable {
     case minutes
     case trigger, pulled, pushed, skipped, reason, relink
     case inFolder = "in_folder"
+    case durationMs = "duration_ms"
     case included
     case known
     case game, green, record, missed

@@ -247,17 +247,17 @@ final class WorkspaceScopingTests: XCTestCase {
 
     // MARK: Sync v1 stays on the legacy workspace
 
-    func testPulledRowsGetTheLegacyWorkspace() throws {
+    func testPulledRowsGetTheLegacyWorkspace() async throws {
         let store = SwiftDataSyncStore(container: container, now: { self.t0 })
         let wordID = UUID()
         let folderID = UUID()
-        _ = try store.applyFolders([try Kit.validated(Kit.remoteFolder(id: folderID, updatedAt: t0))])
-        _ = try store.applyWords([try Kit.validated(Kit.remoteWord(id: wordID, updatedAt: t0))])
+        _ = try await store.applyFolders([try Kit.validated(Kit.remoteFolder(id: folderID, updatedAt: t0))])
+        _ = try await store.applyWords([try Kit.validated(Kit.remoteWord(id: wordID, updatedAt: t0))])
         XCTAssertEqual(try Kit.word(container, wordID)?.workspaceID, pl)
         XCTAssertEqual(try Kit.folders(container).first?.workspaceID, pl)
     }
 
-    func testAdoptionIgnoresRowsOfOtherWorkspaces() throws {
+    func testAdoptionIgnoresRowsOfOtherWorkspaces() async throws {
         let store = SwiftDataSyncStore(container: container, now: { self.t0 })
         let germanWord = try Kit.insertWord(container, russian: "кот", polish: "kot")
         try moveWord(germanWord, to: de)
@@ -265,9 +265,9 @@ final class WorkspaceScopingTests: XCTestCase {
         try moveFolder(germanFolder, to: de)
 
         let remoteWordID = UUID()
-        let wordResult = try store.applyWords([try Kit.validated(Kit.remoteWord(
+        let wordResult = try await store.applyWords([try Kit.validated(Kit.remoteWord(
             id: remoteWordID, term: "kot", translation: "кот", updatedAt: t0.addingTimeInterval(-60)))])
-        let folderResult = try store.applyFolders([try Kit.validated(Kit.remoteFolder(
+        let folderResult = try await store.applyFolders([try Kit.validated(Kit.remoteFolder(
             name: "урок", updatedAt: t0.addingTimeInterval(-60)))])
 
         XCTAssertEqual(wordResult.adopted, 0)
@@ -278,11 +278,11 @@ final class WorkspaceScopingTests: XCTestCase {
         XCTAssertEqual(try Kit.word(container, germanWord)?.workspaceID, de, "the German row is untouched")
     }
 
-    func testAdoptionStillWorksInTheLegacyWorkspace() throws {
+    func testAdoptionStillWorksInTheLegacyWorkspace() async throws {
         let store = SwiftDataSyncStore(container: container, now: { self.t0 })
         let local = try Kit.insertWord(container, russian: "кот", polish: "kot")
         let remoteID = UUID()
-        let result = try store.applyWords([try Kit.validated(Kit.remoteWord(
+        let result = try await store.applyWords([try Kit.validated(Kit.remoteWord(
             id: remoteID, term: "kot", translation: "кот", updatedAt: t0.addingTimeInterval(-60)))])
         XCTAssertEqual(result.adopted, 1)
         XCTAssertNil(try Kit.word(container, local))
@@ -290,7 +290,7 @@ final class WorkspaceScopingTests: XCTestCase {
     }
 
     /// Sync v2 sends every workspace's rows, each tagged with its own workspace id.
-    func testPendingRowsCarryTheirOwnWorkspace() throws {
+    func testPendingRowsCarryTheirOwnWorkspace() async throws {
         let store = SwiftDataSyncStore(container: container, now: { self.t0 })
         try Kit.insertWorkspace(container)
         try Kit.insertWorkspace(container, term: "de", translation: "ru")
@@ -301,8 +301,8 @@ final class WorkspaceScopingTests: XCTestCase {
         let germanFolder = try Kit.insertFolder(container, name: "De")
         try moveFolder(germanFolder, to: de)
 
-        let words = try store.pendingWords(ownerID: Kit.owner, now: t0, excluding: [])
-        let folders = try store.pendingFolders(ownerID: Kit.owner, now: t0, excluding: [])
+        let words = try await store.pendingWords(ownerID: Kit.owner, now: t0, excluding: [])
+        let folders = try await store.pendingFolders(ownerID: Kit.owner, now: t0, excluding: [])
 
         XCTAssertEqual(Dictionary(uniqueKeysWithValues: words.rows.map { ($0.id, $0.payload.workspaceID) }),
                        [legacyWord: pl, germanWord: de])

@@ -118,12 +118,12 @@ enum FolderStore {
         return user + sets
     }
 
-    static func nameKey(_ name: String) -> String {
+    nonisolated static func nameKey(_ name: String) -> String {
         normalizedName(name)
             .precomposedStringWithCanonicalMapping.lowercased()
     }
 
-    private static func normalizedName(_ name: String) -> String {
+    private nonisolated static func normalizedName(_ name: String) -> String {
         name.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
     }
 
