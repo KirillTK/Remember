@@ -179,8 +179,8 @@ actor SwiftDataSyncStore {
 
     /// Memberships that may be dirty: a superset by predicate (a clean row has equal times), then exact.
     private func dirtyMemberships(in context: ModelContext) throws -> [FolderMembership] {
-        try context.fetch(FetchDescriptor<FolderMembership>(predicate: #Predicate {
-            $0.serverUpdatedAt == nil || $0.updatedAt == nil || $0.serverUpdatedAt != $0.updatedAt
+        try context.fetch(FetchDescriptor<FolderMembership>(predicate: #Predicate<FolderMembership> { (row: FolderMembership) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
         })).filter(\.isSyncDirty)
     }
 
@@ -335,8 +335,8 @@ actor SwiftDataSyncStore {
         var seen = SeenRows()
         // The rows' own words, plus the never-synced ones an insert may adopt.
         let sentinel = Self.relinkSentinel
-        let unsynced = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate {
-            $0.deletedAt == nil && ($0.serverUpdatedAt == nil || $0.serverUpdatedAt == sentinel)
+        let unsynced = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate<Word> { (word: Word) -> Bool in
+            word.deletedAt == nil && (word.serverUpdatedAt == nil || word.serverUpdatedAt == sentinel)
         }))
         let named = try words(withIDs: Set(rows.map(\.id)), in: context)
         seen.note(unsynced)
@@ -682,8 +682,8 @@ actor SwiftDataSyncStore {
 
     func pendingWorkspaces(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteWorkspaceUpsert> {
         // The predicate is a superset of `isSyncDirty` (a clean row has equal times); the filter is exact.
-        let workspaces = try makeContext().fetch(FetchDescriptor<Workspace>(predicate: #Predicate {
-            $0.serverUpdatedAt == nil || $0.updatedAt == nil || $0.serverUpdatedAt != $0.updatedAt
+        let workspaces = try makeContext().fetch(FetchDescriptor<Workspace>(predicate: #Predicate<Workspace> { (row: Workspace) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
         }))
             .filter { $0.isSyncDirty && !excluding.contains($0.id) }
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
@@ -735,8 +735,8 @@ actor SwiftDataSyncStore {
                         known: KnownRemoteIDs? = nil) throws -> PendingBatch<RemoteFolderUpsert> {
         let context = makeContext()
         let known = try known ?? knownIDs()
-        let folders = try context.fetch(FetchDescriptor<WordFolder>(predicate: #Predicate {
-            $0.serverUpdatedAt == nil || $0.updatedAt == nil || $0.serverUpdatedAt != $0.updatedAt
+        let folders = try context.fetch(FetchDescriptor<WordFolder>(predicate: #Predicate<WordFolder> { (row: WordFolder) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
         }))
             .filter { $0.isSyncDirty && !excluding.contains($0.id) }
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
@@ -773,8 +773,8 @@ actor SwiftDataSyncStore {
             languages[workspace.id] = WorkspaceContext(id: workspace.id, termCode: workspace.termLanguageCode,
                                                        translationCode: workspace.translationLanguageCode)
         }
-        let words = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate {
-            $0.serverUpdatedAt == nil || $0.updatedAt == nil || $0.serverUpdatedAt != $0.updatedAt
+        let words = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate<Word> { (row: Word) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
         }))
             .filter { word in word.uuid.map { word.isSyncDirty && !excluding.contains($0) } ?? false }
             .sorted { ($0.createdAt, $0.uuid?.uuidString ?? "") < ($1.createdAt, $1.uuid?.uuidString ?? "") }
@@ -832,8 +832,8 @@ actor SwiftDataSyncStore {
     }
 
     func pendingStudyDays(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteStudyDayUpsert> {
-        let days = try makeContext().fetch(FetchDescriptor<StudyDay>(predicate: #Predicate {
-            $0.serverUpdatedAt == nil || $0.updatedAt == nil || $0.serverUpdatedAt != $0.updatedAt
+        let days = try makeContext().fetch(FetchDescriptor<StudyDay>(predicate: #Predicate<StudyDay> { (row: StudyDay) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
         }))
             .filter { $0.isSyncDirty && !excluding.contains($0.id) }
             .sorted { ($0.day, $0.id.uuidString) < ($1.day, $1.id.uuidString) }
