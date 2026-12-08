@@ -102,6 +102,10 @@ struct ScannerScreen: View {
         .background((cameraAuthorized && scannerSupported ? Color.black : Color.appBackground).ignoresSafeArea())
         .errorAlert(title: "Couldn’t process the frame", error: $captureError)
         .task {
+            #if DEBUG
+            // The system camera prompt outlives the test and swallows the next test's first tap.
+            if UITestLaunchConfiguration.current != nil { return }
+            #endif
             if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
                 cameraAuthorized = await AVCaptureDevice.requestAccess(for: .video)
             }
