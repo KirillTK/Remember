@@ -25,6 +25,20 @@ final class FolderLibraryStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testSelectedFolderResetsOnDeleteAndWorkspaceSwitch() throws {
+        let container = try makeContainer()
+        let library = makeLibrary(container)
+        let id = try library.create(name: "Урок 1")
+        library.selectedFolderID = id
+        try library.delete(id: id)
+        XCTAssertNil(library.selectedFolderID)
+
+        library.selectedFolderID = UUID()
+        library.workspaceID = UUID()
+        XCTAssertNil(library.selectedFolderID)
+    }
+
+    @MainActor
     func testNewStoreRestoresPreviouslyCreatedFoldersAfterReload() throws {
         let container = try makeContainer()
         let library = makeLibrary(container)

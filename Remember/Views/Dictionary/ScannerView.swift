@@ -14,7 +14,6 @@ struct ScannerScreen: View {
     var onPick: (String) -> Void
 
     @State private var cameraAuthorized = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
-    @State private var recognizedLines: [ScannedTextLine] = []
     @State private var frozenLines: [ScannedTextLine] = []
     @State private var frozenBlocks: [ScannedTextBlock] = []
     @State private var capturedPhoto: UIImage?
@@ -22,10 +21,6 @@ struct ScannerScreen: View {
     @State private var isCapturingPhoto = false
     @State private var captureError: String?
     @State private var selectedBlockIDs = Set<String>()
-
-    private var activeLines: [ScannedTextLine] {
-        capturedPhoto == nil ? recognizedLines : frozenLines
-    }
 
     private var selectedBlockText: String {
         ScannedTextBlockBuilder.selectedText(from: frozenBlocks, IDs: selectedBlockIDs)
@@ -58,7 +53,6 @@ struct ScannerScreen: View {
                 DataScannerRepresentable(
                     languages: ScannedImageTextRecognizer.ocrLanguages(for: pair),
                     onPick: onPick,
-                    onRecognized: { recognizedLines = $0 },
                     captureRequestID: captureRequestID,
                     onCapturePhoto: { capturedPhoto = $0 },
                     onCapturedLines: {
@@ -76,11 +70,6 @@ struct ScannerScreen: View {
 
             VStack(spacing: 12) {
                 HStack {
-                    Text("Scanning")
-                        .font(.headline)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(.regularMaterial, in: Capsule())
                     Spacer(minLength: 12)
                     Button {
                         dismiss()
@@ -120,7 +109,7 @@ struct ScannerScreen: View {
     }
 
     private var instructionText: String {
-        guard capturedPhoto != nil else { return String(localized: "Tap a line or freeze the frame") }
+        guard capturedPhoto != nil else { return String(localized: "Tap a line or capture the frame") }
         if isCapturingPhoto { return String(localized: "Recognizing text in the frame…") }
         if frozenLines.isEmpty { return String(localized: "No text recognized. Retake the frame.") }
         return String(localized: "Tap blocks to select text")
@@ -155,17 +144,8 @@ struct ScannerScreen: View {
 
             HStack(spacing: 8) {
                 compactControl(
-                    title: "All",
-                    accessibilityTitle: "Translate all text",
-                    symbol: "translate",
-                    enabled: !ScannedTextSelection.text(from: activeLines).isEmpty
-                ) {
-                    let text = ScannedTextSelection.text(from: activeLines)
-                    if !text.isEmpty { onPick(text) }
-                }
-                compactControl(
-                    title: isCapturingPhoto ? "Capturing…" : (capturedPhoto == nil ? "Freeze" : "Retake"),
-                    accessibilityTitle: capturedPhoto == nil ? "Freeze the frame" : "Retake the frame",
+                    title: isCapturingPhoto ? "Capturing…" : (capturedPhoto == nil ? "Capture" : "Retake"),
+                    accessibilityTitle: capturedPhoto == nil ? "Capture the frame" : "Retake the frame",
                     symbol: capturedPhoto == nil ? "camera" : "camera.rotate",
                     enabled: !isCapturingPhoto && (capturedPhoto != nil || cameraAuthorized && scannerSupported)
                 ) {
@@ -174,7 +154,6 @@ struct ScannerScreen: View {
                         frozenLines = []
                         frozenBlocks = []
                         selectedBlockIDs.removeAll()
-                        recognizedLines = []
                     } else {
                         isCapturingPhoto = true
                         captureRequestID += 1
@@ -637,7 +616,6 @@ private struct FrozenBlockOverlay: View {
 private struct DataScannerRepresentable: UIViewControllerRepresentable {
     var languages: [String]
     var onPick: (String) -> Void
-    var onRecognized: ([ScannedTextLine]) -> Void
     var captureRequestID: Int
     var onCapturePhoto: (UIImage) -> Void
     var onCapturedLines: ([ScannedTextLine]) -> Void
@@ -677,7 +655,7 @@ private struct DataScannerRepresentable: UIViewControllerRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(languages: languages, onPick: onPick, onRecognized: onRecognized, captureRequestID: captureRequestID,
+        Coordinator(languages: languages, onPick: onPick, captureRequestID: captureRequestID,
                     onCapturePhoto: onCapturePhoto, onCapturedLines: onCapturedLines,
                     onCaptureFinished: onCaptureFinished, onCaptureFailed: onCaptureFailed)
     }
@@ -685,7 +663,6 @@ private struct DataScannerRepresentable: UIViewControllerRepresentable {
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         let languages: [String]
         let onPick: (String) -> Void
-        let onRecognized: ([ScannedTextLine]) -> Void
         let onCapturePhoto: (UIImage) -> Void
         let onCapturedLines: ([ScannedTextLine]) -> Void
         let onCaptureFinished: () -> Void
@@ -695,13 +672,12 @@ private struct DataScannerRepresentable: UIViewControllerRepresentable {
         fileprivate var isCapturingPhoto = false
         fileprivate var isFrozen = false
 
-        init(languages: [String], onPick: @escaping (String) -> Void, onRecognized: @escaping ([ScannedTextLine]) -> Void,
+        init(languages: [String], onPick: @escaping (String) -> Void,
              captureRequestID: Int, onCapturePhoto: @escaping (UIImage) -> Void,
              onCapturedLines: @escaping ([ScannedTextLine]) -> Void,
              onCaptureFinished: @escaping () -> Void, onCaptureFailed: @escaping (String) -> Void) {
             self.languages = languages
             self.onPick = onPick
-            self.onRecognized = onRecognized
             self.lastCaptureRequestID = captureRequestID
             self.onCapturePhoto = onCapturePhoto
             self.onCapturedLines = onCapturedLines
@@ -756,7 +732,6 @@ private struct DataScannerRepresentable: UIViewControllerRepresentable {
                                     height: (ys.max() ?? 0) - (ys.min() ?? 0))
                 return ScannedTextLine(id: item.id, text: text.transcript, bounds: bounds)
             }
-            onRecognized(recognizedLines)
         }
 
         func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) {

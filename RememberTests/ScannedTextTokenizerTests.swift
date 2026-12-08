@@ -57,6 +57,22 @@ final class ScannedTextTokenizerTests: XCTestCase {
         XCTAssertEqual(blocks[0].lines.count, 2)
     }
 
+    func testBlocksNeverOverlapWhenTheThreeLineCapLeavesALineInsideAnotherBlock() {
+        let lines = [
+            line("000000000031", "a", CGRect(x: 10, y: 10, width: 100, height: 12)),
+            line("000000000032", "c", CGRect(x: 10, y: 26, width: 100, height: 12)),
+            line("000000000033", "d", CGRect(x: 10, y: 42, width: 290, height: 12)),
+            line("000000000034", "b", CGRect(x: 150, y: 44, width: 50, height: 8))
+        ]
+
+        let blocks = ScannedTextBlockBuilder.build(from: lines)
+
+        for (index, block) in blocks.enumerated() {
+            for other in blocks[(index + 1)...] { XCTAssertFalse(block.bounds.intersects(other.bounds)) }
+        }
+        XCTAssertEqual(blocks.flatMap(\.lines).count, 4)
+    }
+
     func testLongContinuousTextIsSplitIntoSelectableBlocks() {
         let lines = (0..<8).map { index in
             line(String(format: "%012d", index + 100), "line \(index)",

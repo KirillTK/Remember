@@ -81,7 +81,8 @@ final class WorkspaceFlowTests: E2ETestCase {
 
         openTab("Сегодня")
         XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
-        waitForValue(element("studyProgressSummary"), equals: "выучено 2, учу 0, новые 0 из 2")
+        // The Dictionary folder selection is shared with Today.
+        waitForValue(element("studyProgressSummary"), equals: "выучено 1, учу 0, новые 0 из 1")
 
         openTitleMenu("🇩🇪 Немецкий")
         choose("Польский")

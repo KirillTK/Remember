@@ -18,7 +18,7 @@ struct TodayView: View {
     @Query private var storedMemberships: [FolderMembership]
     private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
     private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
-    @State private var selectedFolderID: UUID?
+    private var selectedFolderID: UUID? { folders.selectedFolderID }
     /// Catalog screens pushed on this tab (see `CatalogRoute`).
     @State private var path = NavigationPath()
     @State private var showAddSheet = false
@@ -63,7 +63,7 @@ struct TodayView: View {
                         } else {
                             // Day 1 with a catalog: the plan card and the camera card only.
                             if !allWords.isEmpty {
-                                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
+                                FolderPicker(selectedFolderID: Binding(get: { folders.selectedFolderID }, set: { folders.selectedFolderID = $0 }), allowsAll: true, compact: true,
                                              progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) },
                                              sets: sets, openSet: { path.append(CatalogRoute.set($0)) })
                             }
@@ -104,7 +104,6 @@ struct TodayView: View {
                             inputSide: workspaces.activeInputSide)
             }
             .onChange(of: workspaces.activeID) {
-                selectedFolderID = nil
                 path = NavigationPath()
                 showAddSheet = false
                 ensureDayPlan()

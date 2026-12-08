@@ -147,7 +147,7 @@ final class SessionPlanTests: XCTestCase {
         XCTAssertEqual(review.words.count, 5, "the plain oldest-first selection of the goal")
         let more = plan(.today, store: store(), words: own, includesCatalog: false, calls: calls)
         XCTAssertTrue(more.intros.isEmpty)
-        XCTAssertEqual(more.words.count, 5, "the 5 planned folder words (goal 5, at most 10)")
+        XCTAssertEqual(more.words.count, 8, "the 5 planned folder words topped up with the other 3")
         XCTAssertTrue(calls.values.isEmpty, "the catalog is not asked in a folder")
     }
 
@@ -210,12 +210,12 @@ final class SessionPlanTests: XCTestCase {
         XCTAssertEqual(result.words.count + result.intros.count, 10)
     }
 
-    func testTodayLastPlanBatchIsNotToppedUpWithExtras() throws {
+    func testTodayLastPlanBatchInFolderScopeIsToppedUpWithExtras() throws {
         let (store, introduced) = try storeWithIntroduced(2)
         let words = introduced + newOwn(8)
         let calls = Calls()
         let result = plan(.today, store: store, words: words, includesCatalog: false, calls: calls)
-        XCTAssertEqual(result.words.count, 3, "the plan has 3 words; the 5 extras are not added")
+        XCTAssertEqual(result.words.count, 8, "the plan has 3 words; the 5 extras fill the batch in a folder scope")
         XCTAssertTrue(result.intros.isEmpty)
     }
 
@@ -387,7 +387,7 @@ final class SessionPlanTests: XCTestCase {
                                       catalogEntries: { _ in [] }, now: now)
         XCTAssertEqual(current.plan.planned, 4, "5 new slots minus the introduced (pending) word")
         let batch = serve(store, words: words, goal: 5)
-        XCTAssertEqual(batch.words.count, 5, "the pending word plus the 4 open slots")
+        XCTAssertEqual(batch.words.count, 8, "the pending word plus the 4 open slots, topped up with the other 3 (folder scope)")
         XCTAssertEqual(batch.words.first?.persistentModelID, words[7].persistentModelID)
     }
 

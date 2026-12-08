@@ -614,9 +614,9 @@ final class UITestSupportTests: XCTestCase {
                                      catalogEntries: { _ in [] }, now: now)
         XCTAssertEqual(status.progress, .init(completed: 0, remaining: 5), "the plan is 5 words: 1 review + 4 new")
         XCTAssertEqual(status.split, .init(reviews: 1, newWords: 4))
-        XCTAssertEqual(batch().words.count, 5, "the plan (5) is below ten and is not topped up")
+        XCTAssertEqual(batch().words.count, 7, "the plan (5) topped up with the 2 other new words (folder scope)")
         for word in batch().words { try store.review(.good, to: word, context: container.mainContext, now: now) }
-        XCTAssertEqual(batch().words.count, 2, "after the plan, the 2 remaining new words")
+        XCTAssertTrue(batch().words.allSatisfy { !DailyPlan.isNew($0) }, "no new words remain")
     }
 
     func testTodayBatchesFixtureHasTenInThePlanAndATenWordFirstBatch() throws {

@@ -519,13 +519,17 @@ final class DailyStudyStore {
                                               catalog: parts.catalog.count + plan.intros.count)
             let catalogWords = Array(parts.catalog.prefix(min(batch.catalog, parts.catalog.count)))
             let words = Array(limited.prefix(batch.reviews)) + parts.own.prefix(batch.own) + catalogWords
-            return (.plan, words, Array(plan.intros.prefix(batch.catalog - catalogWords.count)))
+            let intros = Array(plan.intros.prefix(batch.catalog - catalogWords.count))
+            return (.plan, topUp(words, intros: intros, scopeWords: scopeWords, includesCatalog: includesCatalog, now: now),
+                    intros)
         }
 
         // 2. Off-plan: current non-new words and every pending word.
         let off = planParts(for: scopeWords, plannedNewWords: 0, quota: nil, now: now).reviews
         let offBatch = DailyPlan.reviewBatch(off, pendingIDs: pending, limit: DailyPlan.sessionSize)
-        if !offBatch.isEmpty { return (.offPlan, offBatch, []) }
+        if !offBatch.isEmpty {
+            return (.offPlan, topUp(offBatch, intros: [], scopeWords: scopeWords, includesCatalog: includesCatalog, now: now), [])
+        }
 
         // 3. "Learn more": further new words; a folder has no catalog.
         let extra = extraNewWords(for: scopeWords, excluding: [], now: now)
@@ -602,6 +606,14 @@ final class DailyStudyStore {
     func setAction(setWords: [Word], availableEntries: Int, now: Date = .now) -> CatalogSetAction {
         CatalogSetProgress.action(availableEntries: availableEntries,
                                   dueWords: reviewWords(for: setWords, plannedNewWords: nil, now: now).count)
+    }
+
+    /// In a folder scope, empty batch slots take the folder's new words even when today's quota is used up.
+    private func topUp(_ words: [Word], intros: [CatalogEntry], scopeWords: [Word], includesCatalog: Bool,
+                       now: Date) -> [Word] {
+        let room = DailyPlan.sessionSize - words.count - intros.count
+        guard !includesCatalog, room > 0 else { return words }
+        return words + extraNewWords(for: scopeWords, excluding: words, now: now).prefix(room)
     }
 
     private func extraNewWords(for words: [Word], excluding plan: [Word], now: Date) -> [Word] {

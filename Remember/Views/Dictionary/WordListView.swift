@@ -15,7 +15,7 @@ struct WordListView: View {
     @Environment(FolderLibraryStore.self) private var folderLibrary
     @Environment(VocabularyStore.self) private var vocabulary
     @Environment(CatalogStore.self) private var catalog
-    @State private var selectedFolderID: UUID?
+    private var selectedFolderID: UUID? { folderLibrary.selectedFolderID }
     /// Catalog screens pushed on this tab (see `CatalogRoute`).
     @State private var path = NavigationPath()
     @State private var showDeleteFolder = false
@@ -61,7 +61,7 @@ struct WordListView: View {
                             EmptyStateView(icon: "magnifyingglass", title: "No matching words",
                                            message: "Check the selected folder, category and search query.") {
                                 Button("Show all words") {
-                                    selectedFolderID = nil
+                                    folderLibrary.selectedFolderID = nil
                                     selectedCategory = nil
                                     searchText = ""
                                 }
@@ -114,7 +114,6 @@ struct WordListView: View {
                     guard let id = selectedFolderID else { return }
                     do {
                         try folderLibrary.delete(id: id)
-                        selectedFolderID = nil
                     } catch { folderError = error.localizedDescription }
                 }
             }
@@ -128,7 +127,6 @@ struct WordListView: View {
             .onChange(of: workspaces.activeID) {
                 // Sheets and filters were built for the previous workspace's pair and folders.
                 showAddSheet = false
-                selectedFolderID = nil
                 path = NavigationPath()
                 selectedCategory = nil
                 searchText = ""
@@ -140,7 +138,7 @@ struct WordListView: View {
     private var categoryFilters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppSpacing.xs) {
-                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
+                FolderPicker(selectedFolderID: Binding(get: { folderLibrary.selectedFolderID }, set: { folderLibrary.selectedFolderID = $0 }), allowsAll: true, compact: true,
                              sets: workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedWords) } ?? [],
                              openSet: { path.append(CatalogRoute.set($0)) })
                 Rectangle()
