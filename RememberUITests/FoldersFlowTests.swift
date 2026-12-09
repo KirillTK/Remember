@@ -73,4 +73,28 @@ final class FoldersFlowTests: E2ETestCase {
         waitForToday()
         XCTAssertFalse(element("folderPickerButton").label.hasPrefix("Папка: Урок"), "Practice kept the folder")
     }
+
+    /// Deleting from the folder edit list keeps the confirmation open (the row's rename button used to fire too).
+    @MainActor
+    func testDeleteFolderFromEditList() throws {
+        launch(.foldersOrdered)
+        waitForDictionary()
+
+        let picker = element("folderPickerButton")
+        waitForHittable(picker)
+        picker.tap()
+        let edit = element("editFoldersButton")
+        waitForHittable(edit)
+        edit.tap()
+
+        let delete = element("deleteFolder-Урок 1")
+        waitForHittable(delete)
+        delete.tap()
+        let confirm = element("confirmDeleteFolderButton")
+        waitForHittable(confirm)
+        confirm.tap()
+
+        XCTAssertTrue(delete.waitForNonExistence(timeout: Self.defaultTimeout), "Folder was not deleted")
+        XCTAssertTrue(element("deleteFolder-Урок 2").exists, "Another folder disappeared")
+    }
 }
