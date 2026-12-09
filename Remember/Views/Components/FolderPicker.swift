@@ -174,6 +174,8 @@ struct FolderPicker: View {
                     Section { errorLabel(creationError) }
                 }
             }
+            // On the List itself: set on the NavigationStack, the reorder handles came and went between renders.
+            .environment(\.editMode, .constant(isEditingFolders ? .active : .inactive))
             .scrollContentBackground(.hidden)
             .background(Color.appBackground)
             .navigationTitle("Choose a folder")
@@ -191,6 +193,7 @@ struct FolderPicker: View {
                 ToolbarItem(placement: .confirmationAction) {
                     if !isEditingFolders {
                         Button("Edit") { isEditingFolders = true }
+                            .accessibilityIdentifier("editFoldersButton")
                             .disabled(library.userOptions.isEmpty)
                     }
                 }
@@ -205,6 +208,7 @@ struct FolderPicker: View {
                 presenting: pendingDeletion
             ) { folder in
                 Button("Delete folder", role: .destructive) { deleteFolder(folder) }
+                    .accessibilityIdentifier("confirmDeleteFolderButton")
                 Button("Cancel", role: .cancel) { pendingDeletion = nil }
             }
             .errorAlert(title: "Couldn’t change folders", error: $managementError)
@@ -262,7 +266,6 @@ struct FolderPicker: View {
                 }
             }
         }
-        .environment(\.editMode, .constant(isEditingFolders ? .active : .inactive))
         .tint(Color.appAccentText)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -323,15 +326,20 @@ struct FolderPicker: View {
                     .fontWeight(.medium)
                     .frame(minWidth: 44, minHeight: 44)
             }
+            // Borderless: in a List row, plain buttons all fire on one tap, so delete also pushed rename.
+            .buttonStyle(.borderless)
             .accessibilityLabel("Rename folder “\(option.name)”")
             Button(role: .destructive) {
                 pendingDeletion = option
             } label: {
                 Image(systemName: "trash")
                     .fontWeight(.medium)
+                    .foregroundStyle(Color.appError)
                     .frame(minWidth: 44, minHeight: 44)
             }
+            .buttonStyle(.borderless)
             .accessibilityLabel("Delete folder “\(option.name)”")
+            .accessibilityIdentifier("deleteFolder-\(option.name)")
         }
         .frame(minHeight: 44)
     }
