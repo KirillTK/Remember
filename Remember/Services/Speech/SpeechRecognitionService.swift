@@ -23,15 +23,18 @@ final class SpeechRecognitionService {
 
     private let backend: any SpeechRecognitionBackend
     private let finishTimeout: Duration
+    private let silenceTimeout: Duration
     private var token = UUID()
     private var completion: (@MainActor (String) -> Void)?
     private var permissionTask: Task<Void, Never>?
     private var timeoutTask: Task<Void, Never>?
+    private var silenceTask: Task<Void, Never>?
 
     init(backend: (any SpeechRecognitionBackend)? = nil,
-         finishTimeout: Duration = .seconds(3)) {
+         finishTimeout: Duration = .seconds(3), silenceTimeout: Duration = .seconds(2)) {
         self.backend = backend ?? NativeSpeechRecognitionBackend()
         self.finishTimeout = finishTimeout
+        self.silenceTimeout = silenceTimeout
     }
 
     func start(locale: String, onRecognized: @escaping @MainActor (String) -> Void) {
@@ -55,11 +58,15 @@ final class SpeechRecognitionService {
                 try self.backend.start(locale: locale, onResult: { [weak self] text, final in
                     guard let self, self.token == session, self.isBusy else { return }
                     self.draft = text
-                    if final { self.commit(session: session) }
+                    if final { self.commit(session: session) } else { self.restartSilenceTimer() }
                 }, onFailure: { [weak self] message in
                     self?.fail(message, session: session)
                 })
-                if self.token == session { self.state = .listening }
+                if self.token == session {
+                    self.state = .listening
+                    // Give the user time to start speaking before silence counts.
+                    self.restartSilenceTimer(after: self.silenceTimeout * 2)
+                }
             } catch {
                 self.fail((error as? LocalizedError)?.errorDescription ?? String(localized: "Couldn’t turn on the microphone. Try again."), session: session)
             }
@@ -79,6 +86,17 @@ final class SpeechRecognitionService {
     }
 
     func cancel() { teardown() }
+
+    // Stops listening once recognition has produced nothing new for `silenceTimeout`.
+    private func restartSilenceTimer(after delay: Duration? = nil) {
+        guard state == .listening else { return }
+        silenceTask?.cancel()
+        silenceTask = Task { [weak self, silenceTimeout] in
+            do { try await Task.sleep(for: delay ?? silenceTimeout) } catch { return }
+            guard !Task.isCancelled else { return }
+            self?.finish()
+        }
+    }
 
     private func commit(session: UUID) {
         guard token == session, isBusy else { return }
@@ -105,6 +123,8 @@ final class SpeechRecognitionService {
         permissionTask = nil
         timeoutTask?.cancel()
         timeoutTask = nil
+        silenceTask?.cancel()
+        silenceTask = nil
         completion = nil
         backend.cancel()
         state = .idle

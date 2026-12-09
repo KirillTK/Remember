@@ -246,13 +246,22 @@ struct AddWordView: View {
                 }
             }
 
-            TextField("The translation will appear automatically…", text: $draft.translatedText, axis: .vertical)
-                .font(.title3.weight(.medium))
-                .foregroundStyle(Color.appInk)
-                .frame(minHeight: 44)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier("translationField")
-                .disabled(speech.isBusy)
+            HStack {
+                TextField("The translation will appear automatically…", text: $draft.translatedText, axis: .vertical)
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(Color.appInk)
+                    .frame(minHeight: 44)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("translationField")
+                    .disabled(speech.isBusy)
+                if !draft.translatedText.isEmpty {
+                    PronounceButton(
+                        text: draft.resolvedSide == .term ? draft.sourceText : draft.translatedText,
+                        language: pair.term
+                    )
+                    .disabled(speech.isBusy)
+                }
+            }
 
             if let translationError = draft.translationError {
                 Label("Auto-translation unavailable — enter the translation manually", systemImage: "info.circle")
@@ -263,17 +272,6 @@ struct AddWordView: View {
 
             if !draft.translationOptions.isEmpty {
                 alternativesRow
-            }
-
-            if !draft.translatedText.isEmpty {
-                HStack {
-                    Spacer()
-                    PronounceButton(
-                        text: draft.resolvedSide == .term ? draft.sourceText : draft.translatedText,
-                        language: pair.term
-                    )
-                    .disabled(speech.isBusy)
-                }
             }
         }
         .padding(20)
@@ -345,8 +343,6 @@ struct AddWordView: View {
                 Label(error, systemImage: "mic.slash")
                     .foregroundStyle(Color.appError)
             }
-            Text("Speech may be processed on Apple servers. Entered and recognized text is sent to translation services (Google, MyMemory).")
-                .foregroundStyle(Color.subtleText)
         }
         .font(.caption)
     }

@@ -6911,22 +6911,6 @@
       },
       "comment" : "%@ is the adverb form of the dictation language"
     },
-    "Speech may be processed on Apple servers. Entered and recognized text is sent to translation services (Google, MyMemory)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speech may be processed on Apple servers. Entered and recognized text is sent to translation services (Google, MyMemory)."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Речь может обрабатываться на серверах Apple. Введённый и распознанный текст отправляется сервисам перевода (Google, MyMemory)."
-          }
-        }
-      }
-    },
     "Speech wasn’t recognized. Try again." : {
       "localizations" : {
         "en" : {
