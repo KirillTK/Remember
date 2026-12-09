@@ -64,10 +64,10 @@ final class ReviewLogSyncTests: XCTestCase {
 
     // MARK: Apply (pull)
 
-    func testAPulledValidFSRSBlockIsStoredAndTheRowStaysClean() throws {
+    func testAPulledValidFSRSBlockIsStoredAndTheRowStaysClean() async throws {
         let id = try Kit.insertWord(container, polish: "e", syncedAt: t0.addingTimeInterval(-600))
         let newer = t0.addingTimeInterval(-60)
-        _ = try store.applyWords([try Kit.validated(Kit.remoteWord(id: id, term: "e", updatedAt: newer,
+        _ = try await store.applyWords([try Kit.validated(Kit.remoteWord(id: id, term: "e", updatedAt: newer,
                                                                    fsrs: sampleMemory))])
         let word = try XCTUnwrap(Kit.word(container, id))
         XCTAssertEqual(SRSState(word: word).memory, sampleMemory)
@@ -75,12 +75,12 @@ final class ReviewLogSyncTests: XCTestCase {
         XCTAssertEqual(word.serverUpdatedAt, newer)
     }
 
-    func testANullBlockIsDerivedFromTheScheduleAndStaysClean() throws {
+    func testANullBlockIsDerivedFromTheScheduleAndStaysClean() async throws {
         let existing = try Kit.insertWord(container, polish: "e", syncedAt: t0.addingTimeInterval(-600))
         let inserted = UUID()
         let newer = t0.addingTimeInterval(-60)
         let due = t0.addingTimeInterval(5 * day)
-        _ = try store.applyWords([
+        _ = try await store.applyWords([
             try Kit.validated(Kit.remoteWord(id: existing, term: "e", updatedAt: newer, intervalDays: 6, dueDate: due)),
             try Kit.validated(Kit.remoteWord(id: inserted, term: "n", updatedAt: newer, intervalDays: 6, dueDate: due)),
         ])
@@ -97,7 +97,7 @@ final class ReviewLogSyncTests: XCTestCase {
 
     // MARK: Push words
 
-    func testPendingWordsEncodeTheFSRSBlockAndTheFrozenEase() throws {
+    func testPendingWordsEncodeTheFSRSBlockAndTheFrozenEase() async throws {
         let reviewed = try Kit.insertWord(container, polish: "r")
         let plain = try Kit.insertWord(container, polish: "p")
         try Kit.edit(container, reviewed, at: t0) {
@@ -108,7 +108,7 @@ final class ReviewLogSyncTests: XCTestCase {
             $0.fsrsLearningStep = 0
             $0.fsrsLastReviewedAt = self.sampleMemory.lastReviewedAt
         }
-        let batch = try store.pendingWords(ownerID: owner, now: t0, excluding: [])
+        let batch = try await store.pendingWords(ownerID: owner, now: t0, excluding: [])
         let byID = Dictionary(uniqueKeysWithValues: batch.rows.map { ($0.id, $0.payload) })
         let sent = try XCTUnwrap(byID[reviewed])
         XCTAssertEqual(sent.easeFactor, 1.7)
@@ -123,27 +123,28 @@ final class ReviewLogSyncTests: XCTestCase {
 
     // MARK: Pending logs, markPushed, link
 
-    func testPendingReviewLogsAreOrderedAndMarkPushedSetsUploadedAt() throws {
+    func testPendingReviewLogsAreOrderedAndMarkPushedSetsUploadedAt() async throws {
         let wordID = UUID()
         let late = try insertEntry(container, wordID: wordID, at: t0.addingTimeInterval(-100))
         let early = try insertEntry(container, wordID: wordID, at: t0.addingTimeInterval(-500))
         try insertEntry(container, wordID: wordID, at: t0.addingTimeInterval(-300), uploaded: t0)
 
-        let batch = try store.pendingReviewLogs(ownerID: owner, now: t0)
+        let batch = try await store.pendingReviewLogs(ownerID: owner, now: t0)
         XCTAssertEqual(batch.rows.map(\.id), [early, late])
         XCTAssertTrue(batch.invalid.isEmpty)
         XCTAssertEqual(batch.rows[0].payload.wordID, wordID)
         XCTAssertEqual(batch.rows[0].payload.rating, "good")
 
         let snapshots = Dictionary(uniqueKeysWithValues: batch.rows.map { ($0.id, $0.snapshot) })
-        try store.markPushed([RemoteAck(id: early, updatedAt: t0)], snapshots: snapshots, kind: .reviewLogs)
-        XCTAssertEqual(try store.pendingReviewLogs(ownerID: owner, now: t0).rows.map(\.id), [late])
+        try await store.markPushed([RemoteAck(id: early, updatedAt: t0)], snapshots: snapshots, kind: .reviewLogs)
+        let pendingLogs = try await store.pendingReviewLogs(ownerID: owner, now: t0)
+        XCTAssertEqual(pendingLogs.rows.map(\.id), [late])
         XCTAssertEqual(try entries(container).first { $0.id == early }?.uploadedAt, t0)
     }
 
-    func testInvalidLogRowsAreCountedAndStayLocal() throws {
+    func testInvalidLogRowsAreCountedAndStayLocal() async throws {
         let entry = try insertEntry(container, wordID: UUID(), at: t0.addingTimeInterval(10 * day))
-        let batch = try store.pendingReviewLogs(ownerID: owner, now: t0)
+        let batch = try await store.pendingReviewLogs(ownerID: owner, now: t0)
         XCTAssertTrue(batch.rows.isEmpty)
         XCTAssertEqual(batch.invalid, ["invalid_date": 1])
         XCTAssertNil(try entries(container).first { $0.id == entry }?.uploadedAt)

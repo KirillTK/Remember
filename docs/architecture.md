@@ -370,6 +370,12 @@ Account › Study plan › Topics (`StudyPlanTopicsView`, hidden for pairs witho
 
 ## Sync
 
+Practice, game and guided-session screens (`defersSync()`) defer change-triggered cycles to session end
+(`SyncStore.sessionDidBegin/End`, trigger `session_end`); background and sign-out still flush via `syncBeforeLeaving`.
+`SwiftDataSyncStore` is an actor with a fresh context per step (a step whose rows were edited meanwhile saves nothing and
+ends the cycle quietly), dirty rows are prefetched by a superset predicate, and the push phase builds its known ids once
+(`pushPreparation`).
+
 `public.workspaces.catalog_topics` (text[], allowlist CHECK: containment in the known topic ids, at most 16, no NULL
 element), `public.words.catalog_entry_id` (concept id pattern) and `public.folders.catalog_set` (`<level>.<topic>`
 pattern), migration `20261129120000_word_catalog.sql`. A new topic needs a new migration that replaces the topics

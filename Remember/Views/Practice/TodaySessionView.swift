@@ -44,6 +44,7 @@ struct TodaySessionView: View {
         }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.appBackground)
+            .defersSync()
             .safeAreaInset(edge: .top, spacing: 0) {
                 if stage != .done { stepHeader }
             }

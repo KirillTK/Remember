@@ -90,7 +90,7 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         }
     }
 
-    func testAPullNeverClearsTheSetKeyOfALocalSetFolder() throws {
+    func testAPullNeverClearsTheSetKeyOfALocalSetFolder() async throws {
         let folderID = setFolderID()
         let synced = t0.addingTimeInterval(-600)
         let context = ModelContext(container)
@@ -103,7 +103,7 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         context.insert(folder)
         try context.save()
         // A server row (or an update) with the derived id but a null catalog_set.
-        _ = try store.applyFolders([try Kit.validated(Kit.remoteFolder(id: folderID, name: "a1.food", updatedAt: t0))])
+        _ = try await store.applyFolders([try Kit.validated(Kit.remoteFolder(id: folderID, name: "a1.food", updatedAt: t0))])
         XCTAssertEqual(try Kit.folders(container).first { $0.id == folderID }?.catalogSetRawValue, "a1.food")
     }
 
@@ -149,37 +149,37 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
 
     // MARK: Merge and push
 
-    func testApplyAndPushCarryTopicsEntryIDAndSet() throws {
+    func testApplyAndPushCarryTopicsEntryIDAndSet() async throws {
         let owner = Kit.owner
         let german = WorkspaceID.make(term: "de", translation: "ru")
         let workspace = try Kit.validated(Kit.remoteWorkspace(term: "de", updatedAt: t0, userID: owner)
             .withTopics(["food", "home"]))
-        _ = try store.applyWorkspaces([workspace])
+        _ = try await store.applyWorkspaces([workspace])
         XCTAssertEqual(try Kit.workspaces(container).first { $0.id == german }?.catalogTopicIDs, ["food", "home"])
 
         let wordID = UUID()
         var remoteWord = Kit.remoteWord(id: wordID, updatedAt: t0)
         remoteWord.catalogEntryID = "water.noun"
-        _ = try store.applyWords([try Kit.validated(remoteWord)])
+        _ = try await store.applyWords([try Kit.validated(remoteWord)])
         XCTAssertEqual(try Kit.word(container, wordID)?.catalogEntryID, "water.noun")
 
         let folderID = setFolderID()
-        _ = try store.applyFolders([try Kit.validated(remoteFolder(id: folderID, set: "a1.food", updatedAt: t0))])
+        _ = try await store.applyFolders([try Kit.validated(remoteFolder(id: folderID, set: "a1.food", updatedAt: t0))])
         XCTAssertEqual(try Kit.folders(container).first { $0.id == folderID }?.catalogSetRawValue, "a1.food")
 
         // Local edits push the same fields.
         try Kit.edit(container, wordID, at: t0.addingTimeInterval(5)) { $0.repetitions = 1 }
-        let words = try store.pendingWords(ownerID: owner, now: t0.addingTimeInterval(10), excluding: [])
+        let words = try await store.pendingWords(ownerID: owner, now: t0.addingTimeInterval(10), excluding: [])
         XCTAssertEqual(words.rows.first?.payload.catalogEntryID, "water.noun")
         let context = ModelContext(container)
         let workspaces = try context.fetch(FetchDescriptor<Workspace>()).filter { $0.id == legacy }
         workspaces.forEach { $0.catalogTopicIDs = ["travel"]; $0.updatedAt = t0.addingTimeInterval(20) }
         try context.save()
-        let pending = try store.pendingWorkspaces(ownerID: owner, now: t0.addingTimeInterval(30), excluding: [])
+        let pending = try await store.pendingWorkspaces(ownerID: owner, now: t0.addingTimeInterval(30), excluding: [])
         XCTAssertEqual(pending.rows.first { $0.id == legacy }?.payload.catalogTopics, ["travel"])
     }
 
-    func testPushCarriesTheSetKeyOfALocalSetFolder() throws {
+    func testPushCarriesTheSetKeyOfALocalSetFolder() async throws {
         let folderID = setFolderID()
         let context = ModelContext(container)
         let folder = WordFolder(name: "a1.food")
@@ -188,12 +188,12 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         folder.catalogSetRawValue = "a1.food"
         context.insert(folder)
         try context.save()
-        _ = try store.applyWorkspaces([try Kit.validated(Kit.remoteWorkspace(updatedAt: t0))])
-        let batch = try store.pendingFolders(ownerID: Kit.owner, now: t0, excluding: [])
+        _ = try await store.applyWorkspaces([try Kit.validated(Kit.remoteWorkspace(updatedAt: t0))])
+        let batch = try await store.pendingFolders(ownerID: Kit.owner, now: t0, excluding: [])
         XCTAssertEqual(batch.rows.first?.payload.catalogSet, "a1.food")
     }
 
-    func testALocalSetFolderAndARemoteSetRowMergeIntoOne() throws {
+    func testALocalSetFolderAndARemoteSetRowMergeIntoOne() async throws {
         let folderID = setFolderID()
         let context = ModelContext(container)
         let folder = WordFolder(name: "a1.food")
@@ -202,20 +202,20 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         folder.catalogSetRawValue = "a1.food"
         context.insert(folder)
         try context.save()
-        _ = try store.applyFolders([try Kit.validated(remoteFolder(id: folderID, set: "a1.food", updatedAt: t0))])
+        _ = try await store.applyFolders([try Kit.validated(remoteFolder(id: folderID, set: "a1.food", updatedAt: t0))])
         XCTAssertEqual(try Kit.folders(container).count, 1)
     }
 
-    func testAUserFolderIsNeverAdoptedForARemoteSetWithTheSameName() throws {
+    func testAUserFolderIsNeverAdoptedForARemoteSetWithTheSameName() async throws {
         let user = try Kit.insertFolder(container, name: "a1.food")
-        _ = try store.applyFolders([try Kit.validated(remoteFolder(id: setFolderID(), set: "a1.food", updatedAt: t0))])
+        _ = try await store.applyFolders([try Kit.validated(remoteFolder(id: setFolderID(), set: "a1.food", updatedAt: t0))])
         let folders = try Kit.folders(container)
         XCTAssertEqual(folders.count, 2, "the user folder keeps its own row")
         XCTAssertNil(folders.first { $0.id == user }?.catalogSetRawValue)
         XCTAssertEqual(folders.first { $0.id == setFolderID() }?.catalogSetRawValue, "a1.food")
     }
 
-    func testARemoteTombstoneNeverDeletesAnActiveSetFolder() throws {
+    func testARemoteTombstoneNeverDeletesAnActiveSetFolder() async throws {
         let folderID = setFolderID()
         let synced = t0.addingTimeInterval(-600)
         let context = ModelContext(container)
@@ -230,26 +230,26 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         let wordID = try Kit.insertWord(container, polish: "woda", syncedAt: synced)
         _ = try Kit.insertMembership(container, wordID: wordID, folderID: folderID, syncedAt: synced)
 
-        _ = try store.applyFolders([try Kit.validated(remoteFolder(id: folderID, set: "a1.food", updatedAt: t0,
+        _ = try await store.applyFolders([try Kit.validated(remoteFolder(id: folderID, set: "a1.food", updatedAt: t0,
                                                                     deletedAt: t0))])
         let row = try XCTUnwrap(Kit.folders(container).first { $0.id == folderID })
         XCTAssertTrue(row.isActive, "the set folder stays")
         XCTAssertTrue(row.isSyncDirty, "so the next push writes deleted_at = null back")
         XCTAssertTrue(try Kit.memberships(container).allSatisfy(\.isActive), "memberships are not cascaded")
         XCTAssertTrue(try XCTUnwrap(Kit.word(container, wordID)).isActive)
-        let pending = try store.pendingFolders(ownerID: Kit.owner, now: t0, excluding: [])
+        let pending = try await store.pendingFolders(ownerID: Kit.owner, now: t0, excluding: [])
         XCTAssertNil(pending.rows.first?.payload.deletedAt)
     }
 
-    func testARemoteSetTombstoneWithNoLocalRowInsertsNothingAndAUserTombstoneStillApplies() throws {
-        let result = try store.applyFolders([try Kit.validated(remoteFolder(id: setFolderID(), set: "a1.food",
+    func testARemoteSetTombstoneWithNoLocalRowInsertsNothingAndAUserTombstoneStillApplies() async throws {
+        let result = try await store.applyFolders([try Kit.validated(remoteFolder(id: setFolderID(), set: "a1.food",
                                                                             updatedAt: t0, deletedAt: t0))])
         XCTAssertEqual(try Kit.folders(container).count, 0)
         XCTAssertFalse(result.changedAnything)
 
         let synced = t0.addingTimeInterval(-600)
         let user = try Kit.insertFolder(container, name: "Mine", syncedAt: synced)
-        _ = try store.applyFolders([try Kit.validated(Kit.remoteFolder(id: user, name: "Mine", updatedAt: t0,
+        _ = try await store.applyFolders([try Kit.validated(Kit.remoteFolder(id: user, name: "Mine", updatedAt: t0,
                                                                        deletedAt: t0))])
         XCTAssertFalse(try XCTUnwrap(Kit.folders(container).first { $0.id == user }).isActive)
     }

@@ -92,10 +92,11 @@ final class SyncEngine {
         try await pullWords(ownerID: ownerID, state: &current, link: link, report: &report)
         try await pullMemberships(ownerID: ownerID, state: &current, link: link, report: &report)
         try await pullStudyDays(ownerID: ownerID, state: &current, link: link, report: &report)
+        let known = try await local.pushPreparation()
         try await pushWorkspaces(ownerID: ownerID, state: current, report: &report)
-        try await pushFolders(ownerID: ownerID, state: current, report: &report)
-        try await pushWords(ownerID: ownerID, state: current, report: &report)
-        try await pushMemberships(ownerID: ownerID, state: current, report: &report)
+        try await pushFolders(ownerID: ownerID, state: current, known: known, report: &report)
+        try await pushWords(ownerID: ownerID, state: current, known: known, report: &report)
+        try await pushMemberships(ownerID: ownerID, state: current, known: known, report: &report)
         try await pushStudyDays(ownerID: ownerID, state: &current, report: &report)
         try await pushReviewLogs(ownerID: ownerID, report: &report)
         current.lastSyncedAt = now()
@@ -150,7 +151,7 @@ final class SyncEngine {
                 }
             }
             if !valid.isEmpty { announcePullOnce() }
-            let result = try local.applyWorkspaces(valid, linkedAt: current.linkedAt)
+            let result = try await local.applyWorkspaces(valid, linkedAt: current.linkedAt)
             report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
             if result.changedAnything {
                 report.workspacesChanged = true
@@ -171,7 +172,7 @@ final class SyncEngine {
     private func pullFolders(ownerID: UUID, state current: inout SyncState, link: SyncState,
                              report: inout SyncReport) async throws {
         var fetchFrom = current.foldersCursor?.overlapping(by: Self.overlapMillis)
-        let known = try local.knownIDs()
+        let known = try await local.knownIDs()
         while true {
             let page = try await remote.fetchFolders(ownerID: ownerID, after: fetchFrom, limit: Self.pageSize)
             try Task.checkCancellation()
@@ -189,7 +190,7 @@ final class SyncEngine {
                 }
             }
             if !valid.isEmpty { announcePullOnce() }
-            let result = try local.applyFolders(valid, linkedAt: current.linkedAt)
+            let result = try await local.applyFolders(valid, linkedAt: current.linkedAt)
             report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
             if result.foldersChanged {
                 report.foldersChanged = true
@@ -210,7 +211,7 @@ final class SyncEngine {
     private func pullWords(ownerID: UUID, state current: inout SyncState, link: SyncState,
                            report: inout SyncReport) async throws {
         var fetchFrom = current.wordsCursor?.overlapping(by: Self.overlapMillis)
-        let known = try local.knownIDs()
+        let known = try await local.knownIDs()
         while true {
             let page = try await remote.fetchWords(ownerID: ownerID, after: fetchFrom, limit: Self.pageSize)
             try Task.checkCancellation()
@@ -228,7 +229,7 @@ final class SyncEngine {
                 }
             }
             if !valid.isEmpty { announcePullOnce() }
-            let result = try local.applyWords(valid, linkedAt: current.linkedAt)
+            let result = try await local.applyWords(valid, linkedAt: current.linkedAt)
             report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
             if result.changedAnything { report.vocabularyChanged = true }
             hold(skippedIDs, applied: valid.map(\.id), in: &current)
@@ -249,7 +250,7 @@ final class SyncEngine {
     private func pullMemberships(ownerID: UUID, state current: inout SyncState, link: SyncState,
                                  report: inout SyncReport) async throws {
         var fetchFrom = current.membershipsCursor?.overlapping(by: Self.overlapMillis)
-        let known = try local.knownIDs()
+        let known = try await local.knownIDs()
         while true {
             let page = try await remote.fetchMemberships(ownerID: ownerID, after: fetchFrom, limit: Self.pageSize)
             try Task.checkCancellation()
@@ -271,7 +272,7 @@ final class SyncEngine {
                 }
             }
             if !valid.isEmpty { announcePullOnce() }
-            let result = try local.applyMemberships(valid, linkedAt: current.linkedAt)
+            let result = try await local.applyMemberships(valid, linkedAt: current.linkedAt)
             report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
             if result.changedAnything {
                 report.membershipsChanged = true
@@ -310,7 +311,7 @@ final class SyncEngine {
                     skippedIDs.append(record.id)
                 }
             }
-            let result = try local.applyStudyDays(valid)
+            let result = try await local.applyStudyDays(valid)
             report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
             if result.changedAnything { report.studyDaysChanged = true }
             hold(skippedIDs, applied: valid.map(\.id), in: &current)
@@ -348,32 +349,37 @@ final class SyncEngine {
     // MARK: Push
 
     private func pushWorkspaces(ownerID: UUID, state current: SyncState, report: inout SyncReport) async throws {
-        let batch = try local.pendingWorkspaces(ownerID: ownerID, now: now(), excluding: current.heldIDs)
+        let batch = try await local.pendingWorkspaces(ownerID: ownerID, now: now(), excluding: current.heldIDs)
         for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
         try await push(batch.rows, kind: .workspaces, report: &report) { [remote] rows in
             try await remote.upsertWorkspaces(rows)
         }
     }
 
-    private func pushFolders(ownerID: UUID, state current: SyncState, report: inout SyncReport) async throws {
-        let batch = try local.pendingFolders(ownerID: ownerID, now: now(), excluding: current.heldIDs)
+    private func pushFolders(ownerID: UUID, state current: SyncState, known: KnownRemoteIDs,
+                            report: inout SyncReport) async throws {
+        let batch = try await local.pendingFolders(ownerID: ownerID, now: now(), excluding: current.heldIDs,
+                                                known: known)
         for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
         try await push(batch.rows, kind: .folders, report: &report) { [remote] rows in
             try await remote.upsertFolders(rows)
         }
     }
 
-    private func pushWords(ownerID: UUID, state current: SyncState, report: inout SyncReport) async throws {
-        let batch = try local.pendingWords(ownerID: ownerID, now: now(), excluding: current.heldIDs)
+    private func pushWords(ownerID: UUID, state current: SyncState, known: KnownRemoteIDs,
+                            report: inout SyncReport) async throws {
+        let batch = try await local.pendingWords(ownerID: ownerID, now: now(), excluding: current.heldIDs,
+                                              known: known)
         for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
         try await push(batch.rows, kind: .words, report: &report) { [remote] rows in
             try await remote.upsertWords(rows)
         }
     }
 
-    private func pushMemberships(ownerID: UUID, state current: SyncState, report: inout SyncReport) async throws {
-        let batch = try local.pendingMemberships(ownerID: ownerID, now: now(), excluding: current.heldIDs,
-                                                 rejected: Set(rejected.map(\.id)))
+    private func pushMemberships(ownerID: UUID, state current: SyncState, known: KnownRemoteIDs,
+                            report: inout SyncReport) async throws {
+        let batch = try await local.pendingMemberships(ownerID: ownerID, now: now(), excluding: current.heldIDs,
+                                                 rejected: Set(rejected.map(\.id)), known: known)
         for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
         try await push(batch.rows, kind: .memberships, report: &report) { [remote] rows in
             try await remote.upsertMemberships(rows).map {
@@ -385,7 +391,7 @@ final class SyncEngine {
     /// The server merges each row with its own (plan done OR, counters max) and returns the result: the
     /// echo raises the local row to it before the ack stamps the row clean.
     private func pushStudyDays(ownerID: UUID, state current: inout SyncState, report: inout SyncReport) async throws {
-        let batch = try local.pendingStudyDays(ownerID: ownerID, now: now(), excluding: current.heldIDs)
+        let batch = try await local.pendingStudyDays(ownerID: ownerID, now: now(), excluding: current.heldIDs)
         for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
         var echoSkipped: [String: Int] = [:]
         var echoSkippedIDs: [UUID] = []
@@ -404,7 +410,7 @@ final class SyncEngine {
                     echoSkippedIDs.append(record.id)
                 }
             }
-            if try local.mergeStudyDayEcho(valid) { echoRaised = true }
+            if try await local.mergeStudyDayEcho(valid) { echoRaised = true }
             return valid.map { RemoteAck(id: $0.id, updatedAt: $0.updatedAt) }
         }
         for (reason, count) in echoSkipped { report.skipped[reason, default: 0] += count }
@@ -415,7 +421,7 @@ final class SyncEngine {
     /// The append-only review log goes last (push-only for now). The server ignores duplicates, so
     /// a success marks the whole batch uploaded.
     private func pushReviewLogs(ownerID: UUID, report: inout SyncReport) async throws {
-        let batch = try local.pendingReviewLogs(ownerID: ownerID, now: now())
+        let batch = try await local.pendingReviewLogs(ownerID: ownerID, now: now())
         for (reason, count) in batch.invalid { report.skipped[reason, default: 0] += count }
         try await push(batch.rows, kind: .reviewLogs, report: &report) { [remote, now] rows in
             try await remote.insertReviewLogs(rows)
@@ -457,7 +463,7 @@ final class SyncEngine {
             }
             var snapshots: [UUID: Date] = [:]
             for row in chunk { snapshots[row.id] = row.snapshot }
-            try local.markPushed(acks, snapshots: snapshots, kind: kind)
+            try await local.markPushed(acks, snapshots: snapshots, kind: kind)
             report.pushed += acks.count
         }
     }

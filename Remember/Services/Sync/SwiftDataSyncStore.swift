@@ -33,11 +33,26 @@ struct PendingBatch<Payload: Sendable>: Sendable {
     var invalid: [String: Int] = [:]
 }
 
+/// A model with a modification time (every synced model except the append-only review log).
+private protocol SyncRow: PersistentModel { var lastModifiedAt: Date { get } }
+extension Workspace: SyncRow {}
+extension WordFolder: SyncRow {}
+extension Word: SyncRow {}
+extension FolderMembership: SyncRow {}
+extension StudyDay: SyncRow {}
+
+/// Modification times of the rows a step fetched, read before the step changes them.
+private struct SeenRows {
+    var times: [PersistentIdentifier: Date] = [:]
+    mutating func note<M: SyncRow>(_ rows: [M]) {
+        for row in rows { times[row.persistentModelID] = row.lastModifiedAt }
+    }
+}
+
 /// The SwiftData side of sync. Each method uses one fresh context with an explicit save and a
 /// rollback on failure (the ScanWordStore pattern), so a failed sync step never leaves a
 /// partial change. Nothing here hard-deletes a word, folder or workspace.
-@MainActor
-final class SwiftDataSyncStore {
+actor SwiftDataSyncStore {
     static let relinkSentinel = RemoteMergePolicy.relinkSentinel
     /// Test counter: how many times an adoption index was built (once per `applyWords` call).
     static var adoptionIndexBuilds = 0
@@ -50,17 +65,41 @@ final class SwiftDataSyncStore {
         self.now = now
     }
 
-    private func makeContext() -> ModelContext {
+    private nonisolated func makeContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         return context
     }
 
-    private func save(_ context: ModelContext) throws {
+    /// Test hook, called right before a step saves (nil in the app).
+    var beforeSaveForTesting: (@Sendable () -> Void)?
+    func setBeforeSaveForTesting(_ hook: (@Sendable () -> Void)?) { beforeSaveForTesting = hook }
+
+    /// Saves a step. The step runs off the main actor, so a user edit can land between its fetch and
+    /// its save: if a row it changes was edited meanwhile, nothing is saved and the cycle ends quietly
+    /// (the edit stays dirty and the next trigger retries). `seen` holds the modification times read at fetch.
+    private func commit(_ context: ModelContext, seen: SeenRows = SeenRows()) throws {
+        beforeSaveForTesting?()
+        let fresh = makeContext()
+        for model in context.changedModelsArray {
+            guard let before = seen.times[model.persistentModelID],
+                  let row = fresh.model(for: model.persistentModelID) as? any SyncRow,
+                  row.lastModifiedAt != before else { continue }
+            context.rollback()
+            throw CancellationError()
+        }
+        try save(context)
+    }
+
+    private nonisolated func save(_ context: ModelContext) throws {
         do {
             try context.save()
         } catch {
             context.rollback()
+            // A conflicting user save ends the cycle quietly. shortcut: an edit between the recheck and this save still loses the race.
+            if (error as NSError).domain == NSCocoaErrorDomain, (error as NSError).code == 133020 {
+                throw CancellationError()
+            }
             throw error
         }
     }
@@ -70,7 +109,7 @@ final class SwiftDataSyncStore {
     /// Resets per-row sync state for a new link. Clean, previously synced rows get the sentinel
     /// (the account's version wins unless the account lacks the row); every other row gets nil
     /// (real local changes: uploaded and merged by last write). Existing sentinels stay.
-    func prepareLink() throws {
+    nonisolated func prepareLink() throws {
         let context = makeContext()
         for workspace in try context.fetch(FetchDescriptor<Workspace>()) {
             workspace.serverUpdatedAt = Self.linkedState(workspace.serverUpdatedAt, dirty: workspace.isSyncDirty)
@@ -113,12 +152,48 @@ final class SwiftDataSyncStore {
         return known
     }
 
+    // MARK: Fetch by id
+
+    private static let idChunk = 500
+
+    /// Words by uuid, in chunks under SQLite's variable limit.
+    private func words(withIDs ids: Set<UUID>, in context: ModelContext) throws -> [Word] {
+        let all = Array(ids)
+        var found: [Word] = []
+        for start in stride(from: 0, to: all.count, by: Self.idChunk) {
+            let chunk: [UUID?] = all[start..<min(start + Self.idChunk, all.count)].map { $0 }
+            found += try context.fetch(FetchDescriptor<Word>(predicate: #Predicate { chunk.contains($0.uuid) }))
+        }
+        return found
+    }
+
+    private func folders(withIDs ids: Set<UUID>, in context: ModelContext) throws -> [WordFolder] {
+        let all = Array(ids)
+        var found: [WordFolder] = []
+        for start in stride(from: 0, to: all.count, by: Self.idChunk) {
+            let chunk = Array(all[start..<min(start + Self.idChunk, all.count)])
+            found += try context.fetch(FetchDescriptor<WordFolder>(predicate: #Predicate { chunk.contains($0.id) }))
+        }
+        return found
+    }
+
+    /// Memberships that may be dirty: a superset by predicate (a clean row has equal times), then exact.
+    private func dirtyMemberships(in context: ModelContext) throws -> [FolderMembership] {
+        try context.fetch(FetchDescriptor<FolderMembership>(predicate: #Predicate<FolderMembership> { (row: FolderMembership) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
+        })).filter(\.isSyncDirty)
+    }
+
     // MARK: Apply (pull)
 
     func applyWorkspaces(_ rows: [ValidatedRemoteWorkspace], linkedAt: Date? = nil) throws -> SyncApplyResult {
+        guard !rows.isEmpty else { return SyncApplyResult() }
         let context = makeContext()
+        var seen = SeenRows()
+        let workspaces = try context.fetch(FetchDescriptor<Workspace>())
+        seen.note(workspaces)
         var byID: [UUID: Workspace] = [:]
-        for workspace in try context.fetch(FetchDescriptor<Workspace>()) where byID[workspace.id] == nil {
+        for workspace in workspaces where byID[workspace.id] == nil {
             byID[workspace.id] = workspace
         }
         var result = SyncApplyResult()
@@ -155,13 +230,16 @@ final class SwiftDataSyncStore {
                 break
             }
         }
-        try save(context)
+        try commit(context, seen: seen)
         return result
     }
 
     func applyFolders(_ rows: [ValidatedRemoteFolder], linkedAt: Date? = nil) throws -> SyncApplyResult {
+        guard !rows.isEmpty else { return SyncApplyResult() }
         let context = makeContext()
+        var seen = SeenRows()
         let folders = try context.fetch(FetchDescriptor<WordFolder>())
+        seen.note(folders)
         var byID: [UUID: WordFolder] = [:]
         for folder in folders { byID[folder.id] = folder }
         var adoptable: [String: WordFolder] = [:]
@@ -172,7 +250,11 @@ final class SwiftDataSyncStore {
         }
         var memberships: [FolderMembership]?
         func loadMemberships() throws -> [FolderMembership] {
-            if memberships == nil { memberships = try context.fetch(FetchDescriptor<FolderMembership>()) }
+            if memberships == nil {
+                let loaded = try context.fetch(FetchDescriptor<FolderMembership>())
+                seen.note(loaded)
+                memberships = loaded
+            }
             return memberships ?? []
         }
         var result = SyncApplyResult()
@@ -242,21 +324,31 @@ final class SwiftDataSyncStore {
                 break
             }
         }
-        try save(context)
+        try commit(context, seen: seen)
         result.foldersChanged = result.changedAnything
         return result
     }
 
     func applyWords(_ rows: [ValidatedRemoteWord], linkedAt: Date? = nil) throws -> SyncApplyResult {
+        guard !rows.isEmpty else { return SyncApplyResult() }
         let context = makeContext()
-        let words = try context.fetch(FetchDescriptor<Word>())
+        var seen = SeenRows()
+        // The rows' own words, plus the never-synced ones an insert may adopt.
+        let sentinel = Self.relinkSentinel
+        let unsynced = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate<Word> { (word: Word) -> Bool in
+            word.deletedAt == nil && (word.serverUpdatedAt == nil || word.serverUpdatedAt == sentinel)
+        }))
+        let named = try words(withIDs: Set(rows.map(\.id)), in: context)
+        seen.note(unsynced)
+        seen.note(named)
         var languages: [UUID: (term: String, translation: String)] = [:]
         for workspace in try context.fetch(FetchDescriptor<Workspace>()) {
             languages[workspace.id] = (workspace.termLanguageCode, workspace.translationLanguageCode)
         }
         var byID: [UUID: Word] = [:]
         var adoptable: [String: Word] = [:]
-        for word in words {
+        for word in named { if let id = word.uuid { byID[id] = word } }
+        for word in unsynced {
             if let id = word.uuid { byID[id] = word }
             if word.isActive, Self.isUnsynced(word.serverUpdatedAt) {
                 let key = Self.wordKey(workspaceID: word.effectiveWorkspaceID, pair: word.syncPairKey)
@@ -266,7 +358,11 @@ final class SwiftDataSyncStore {
         Self.adoptionIndexBuilds += 1
         var memberships: [FolderMembership]?
         func loadMemberships() throws -> [FolderMembership] {
-            if memberships == nil { memberships = try context.fetch(FetchDescriptor<FolderMembership>()) }
+            if memberships == nil {
+                let loaded = try context.fetch(FetchDescriptor<FolderMembership>())
+                seen.note(loaded)
+                memberships = loaded
+            }
             return memberships ?? []
         }
         var result = SyncApplyResult()
@@ -320,14 +416,19 @@ final class SwiftDataSyncStore {
                 break
             }
         }
-        try save(context)
+        try commit(context, seen: seen)
         return result
     }
 
     func applyMemberships(_ rows: [ValidatedRemoteMembership], linkedAt: Date? = nil) throws -> SyncApplyResult {
+        guard !rows.isEmpty else { return SyncApplyResult() }
         let context = makeContext()
+        let ids = Array(Set(rows.map(\.id)))
+        let found = try context.fetch(FetchDescriptor<FolderMembership>(predicate: #Predicate { ids.contains($0.id) }))
+        var seen = SeenRows()
+        seen.note(found)
         var byID: [UUID: FolderMembership] = [:]
-        for membership in try context.fetch(FetchDescriptor<FolderMembership>()) where byID[membership.id] == nil {
+        for membership in found where byID[membership.id] == nil {
             byID[membership.id] = membership
         }
         var result = SyncApplyResult()
@@ -358,7 +459,7 @@ final class SwiftDataSyncStore {
                 break
             }
         }
-        try save(context)
+        try commit(context, seen: seen)
         return result
     }
 
@@ -366,9 +467,13 @@ final class SwiftDataSyncStore {
     /// so no side can lose a day. A row stays dirty (and pushes) while the merge holds more than the
     /// server's row. A remote tombstone or revival applies only to a clean (or re-link sentinel) row.
     func applyStudyDays(_ rows: [ValidatedRemoteStudyDay]) throws -> SyncApplyResult {
+        guard !rows.isEmpty else { return SyncApplyResult() }
         let context = makeContext()
+        var seen = SeenRows()
+        let days = try context.fetch(FetchDescriptor<StudyDay>())
+        seen.note(days)
         var byDay: [String: StudyDay] = [:]
-        for row in try context.fetch(FetchDescriptor<StudyDay>()) where byDay[row.day] == nil { byDay[row.day] = row }
+        for row in days where byDay[row.day] == nil { byDay[row.day] = row }
         var result = SyncApplyResult()
         let at = now()
         for remote in rows {
@@ -396,7 +501,7 @@ final class SwiftDataSyncStore {
             }
             if changed { result.updated += 1 }
         }
-        try save(context)
+        try commit(context, seen: seen)
         return result
     }
 
@@ -405,8 +510,11 @@ final class SwiftDataSyncStore {
     @discardableResult
     func mergeStudyDayEcho(_ rows: [ValidatedRemoteStudyDay]) throws -> Bool {
         let context = makeContext()
+        var seen = SeenRows()
+        let days = try context.fetch(FetchDescriptor<StudyDay>())
+        seen.note(days)
         var byDay: [String: StudyDay] = [:]
-        for row in try context.fetch(FetchDescriptor<StudyDay>()) where byDay[row.day] == nil { byDay[row.day] = row }
+        for row in days where byDay[row.day] == nil { byDay[row.day] = row }
         var changed = false
         for remote in rows {
             guard let local = byDay[remote.day.string] else { continue }
@@ -415,7 +523,7 @@ final class SwiftDataSyncStore {
             local.apply(merged)
             changed = true
         }
-        if changed { try save(context) }
+        if changed { try commit(context, seen: seen) }
         return changed
     }
 
@@ -573,7 +681,10 @@ final class SwiftDataSyncStore {
     // MARK: Push
 
     func pendingWorkspaces(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteWorkspaceUpsert> {
-        let workspaces = try makeContext().fetch(FetchDescriptor<Workspace>())
+        // The predicate is a superset of `isSyncDirty` (a clean row has equal times); the filter is exact.
+        let workspaces = try makeContext().fetch(FetchDescriptor<Workspace>(predicate: #Predicate<Workspace> { (row: Workspace) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
+        }))
             .filter { $0.isSyncDirty && !excluding.contains($0.id) }
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         var batch = PendingBatch<RemoteWorkspaceUpsert>()
@@ -599,10 +710,34 @@ final class SwiftDataSyncStore {
         return batch
     }
 
-    func pendingFolders(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteFolderUpsert> {
+    /// Known ids once per push phase: workspaces and folders in full, words only for the dirty
+    /// memberships (the only rows that look words up). Backfills missing word uuids first.
+    func pushPreparation() throws -> KnownRemoteIDs {
         let context = makeContext()
-        let known = try knownIDs()
-        let folders = try context.fetch(FetchDescriptor<WordFolder>())
+        // Duplicate-uuid repair stays at launch; only missing uuids are assigned per cycle.
+        if try context.fetchCount(FetchDescriptor<Word>(predicate: #Predicate { $0.uuid == nil })) > 0 {
+            _ = try WordIdentityBackfill.assignMissing(in: makeContext(), rollbackOnFailure: true)
+        }
+        var known = KnownRemoteIDs()
+        known.workspaceIDs = Set(try context.fetch(FetchDescriptor<Workspace>()).map(\.id))
+        for folder in try context.fetch(FetchDescriptor<WordFolder>()) {
+            known.folders[folder.id] = folder.effectiveWorkspaceID
+        }
+        // shortcut: memberships dirtied after this point are skipped this cycle (unknown_reference) and retried next.
+        let wordIDs = Set(try dirtyMemberships(in: context).map(\.wordID))
+        for word in try words(withIDs: wordIDs, in: context) {
+            if let id = word.uuid { known.words[id] = word.effectiveWorkspaceID }
+        }
+        return known
+    }
+
+    func pendingFolders(ownerID: UUID, now: Date, excluding: Set<UUID>,
+                        known: KnownRemoteIDs? = nil) throws -> PendingBatch<RemoteFolderUpsert> {
+        let context = makeContext()
+        let known = try known ?? knownIDs()
+        let folders = try context.fetch(FetchDescriptor<WordFolder>(predicate: #Predicate<WordFolder> { (row: WordFolder) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
+        }))
             .filter { $0.isSyncDirty && !excluding.contains($0.id) }
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         var batch = PendingBatch<RemoteFolderUpsert>()
@@ -626,16 +761,21 @@ final class SwiftDataSyncStore {
         return batch
     }
 
-    func pendingWords(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteWordUpsert> {
+    func pendingWords(ownerID: UUID, now: Date, excluding: Set<UUID>,
+                      known: KnownRemoteIDs? = nil) throws -> PendingBatch<RemoteWordUpsert> {
         let context = makeContext()
-        _ = try WordIdentityBackfill.assignMissing(in: context, rollbackOnFailure: true)
-        let known = try knownIDs()
+        let known = try known ?? { () throws -> KnownRemoteIDs in
+            _ = try WordIdentityBackfill.assignMissing(in: context, rollbackOnFailure: true)
+            return try knownIDs()
+        }()
         var languages: [UUID: WorkspaceContext] = [:]
         for workspace in try context.fetch(FetchDescriptor<Workspace>()) {
             languages[workspace.id] = WorkspaceContext(id: workspace.id, termCode: workspace.termLanguageCode,
                                                        translationCode: workspace.translationLanguageCode)
         }
-        let words = try context.fetch(FetchDescriptor<Word>())
+        let words = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate<Word> { (row: Word) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
+        }))
             .filter { word in word.uuid.map { word.isSyncDirty && !excluding.contains($0) } ?? false }
             .sorted { ($0.createdAt, $0.uuid?.uuidString ?? "") < ($1.createdAt, $1.uuid?.uuidString ?? "") }
         let latestDue = now.addingTimeInterval(SRSEngine.maxIntervalDays * 86_400)
@@ -692,7 +832,9 @@ final class SwiftDataSyncStore {
     }
 
     func pendingStudyDays(ownerID: UUID, now: Date, excluding: Set<UUID>) throws -> PendingBatch<RemoteStudyDayUpsert> {
-        let days = try makeContext().fetch(FetchDescriptor<StudyDay>())
+        let days = try makeContext().fetch(FetchDescriptor<StudyDay>(predicate: #Predicate<StudyDay> { (row: StudyDay) -> Bool in
+            row.serverUpdatedAt == nil || row.updatedAt == nil || row.serverUpdatedAt != row.updatedAt
+        }))
             .filter { $0.isSyncDirty && !excluding.contains($0.id) }
             .sorted { ($0.day, $0.id.uuidString) < ($1.day, $1.id.uuidString) }
         var batch = PendingBatch<RemoteStudyDayUpsert>()
@@ -744,25 +886,26 @@ final class SwiftDataSyncStore {
 
     /// Dirty memberships. A membership whose word or folder is held, rejected this session or not
     /// yet synced stays dirty and is not sent (the server's foreign key would reject it).
-    func pendingMemberships(ownerID: UUID, now: Date, excluding: Set<UUID>,
-                            rejected: Set<UUID> = []) throws -> PendingBatch<RemoteMembershipUpsert> {
+    func pendingMemberships(ownerID: UUID, now: Date, excluding: Set<UUID>, rejected: Set<UUID> = [],
+                            known: KnownRemoteIDs? = nil) throws -> PendingBatch<RemoteMembershipUpsert> {
         let context = makeContext()
-        let known = try knownIDs()
+        let blocked = excluding.union(rejected)
+        let dirty = try dirtyMemberships(in: context).filter {
+            !blocked.contains($0.wordID) && !blocked.contains($0.folderID) && !blocked.contains($0.id)
+        }
+        guard !dirty.isEmpty else { return PendingBatch<RemoteMembershipUpsert>() }
+        let known = try known ?? knownIDs()
         var syncedWords = Set<UUID>()
-        for word in try context.fetch(FetchDescriptor<Word>()) {
+        for word in try words(withIDs: Set(dirty.map(\.wordID)), in: context) {
             if let id = word.uuid, !Self.isUnsynced(word.serverUpdatedAt) { syncedWords.insert(id) }
         }
         var syncedFolders = Set<UUID>()
-        for folder in try context.fetch(FetchDescriptor<WordFolder>()) where !Self.isUnsynced(folder.serverUpdatedAt) {
+        for folder in try folders(withIDs: Set(dirty.map(\.folderID)), in: context)
+        where !Self.isUnsynced(folder.serverUpdatedAt) {
             syncedFolders.insert(folder.id)
         }
-        let blocked = excluding.union(rejected)
-        let memberships = try context.fetch(FetchDescriptor<FolderMembership>())
-            .filter { membership in
-                membership.isSyncDirty && !blocked.contains(membership.wordID) && !blocked.contains(membership.folderID)
-                    && !blocked.contains(membership.id)
-                    && syncedWords.contains(membership.wordID) && syncedFolders.contains(membership.folderID)
-            }
+        let memberships = dirty
+            .filter { syncedWords.contains($0.wordID) && syncedFolders.contains($0.folderID) }
             .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
         var batch = PendingBatch<RemoteMembershipUpsert>()
         for membership in memberships {
@@ -789,11 +932,16 @@ final class SwiftDataSyncStore {
     func markPushed(_ acks: [RemoteAck], snapshots: [UUID: Date], kind: SyncKind) throws {
         guard !acks.isEmpty else { return }
         let context = makeContext()
+        var seen = SeenRows()
+        let ids = Set(acks.map(\.id))
+        let idList = Array(ids)
         var changed = false
         switch kind {
         case .words:
             var byID: [UUID: Word] = [:]
-            for word in try context.fetch(FetchDescriptor<Word>()) {
+            let words = try words(withIDs: ids, in: context)
+            seen.note(words)
+            for word in words {
                 if let id = word.uuid { byID[id] = word }
             }
             for ack in acks {
@@ -804,7 +952,9 @@ final class SwiftDataSyncStore {
             }
         case .folders:
             var byID: [UUID: WordFolder] = [:]
-            for folder in try context.fetch(FetchDescriptor<WordFolder>()) { byID[folder.id] = folder }
+            let folders = try context.fetch(FetchDescriptor<WordFolder>())
+            seen.note(folders)
+            for folder in folders { byID[folder.id] = folder }
             for ack in acks {
                 guard let folder = byID[ack.id], let snapshot = snapshots[ack.id],
                       folder.lastModifiedAt == snapshot else { continue }
@@ -813,7 +963,9 @@ final class SwiftDataSyncStore {
             }
         case .workspaces:
             var byID: [UUID: Workspace] = [:]
-            for workspace in try context.fetch(FetchDescriptor<Workspace>()) { byID[workspace.id] = workspace }
+            let workspaces = try context.fetch(FetchDescriptor<Workspace>())
+            seen.note(workspaces)
+            for workspace in workspaces { byID[workspace.id] = workspace }
             for ack in acks {
                 guard let workspace = byID[ack.id], let snapshot = snapshots[ack.id],
                       workspace.lastModifiedAt == snapshot else { continue }
@@ -822,7 +974,8 @@ final class SwiftDataSyncStore {
             }
         case .reviewLogs:
             var byID: [UUID: ReviewLogEntry] = [:]
-            for entry in try context.fetch(FetchDescriptor<ReviewLogEntry>()) { byID[entry.id] = entry }
+            let entries = try context.fetch(FetchDescriptor<ReviewLogEntry>(predicate: #Predicate { idList.contains($0.id) }))
+            for entry in entries { byID[entry.id] = entry }
             for ack in acks {
                 guard let entry = byID[ack.id], let snapshot = snapshots[ack.id],
                       entry.reviewedAt == snapshot else { continue }
@@ -831,7 +984,9 @@ final class SwiftDataSyncStore {
             }
         case .studyDays:
             var byID: [UUID: StudyDay] = [:]
-            for day in try context.fetch(FetchDescriptor<StudyDay>()) { byID[day.id] = day }
+            let days = try context.fetch(FetchDescriptor<StudyDay>())
+            seen.note(days)
+            for day in days { byID[day.id] = day }
             for ack in acks {
                 guard let day = byID[ack.id], let snapshot = snapshots[ack.id],
                       day.lastModifiedAt == snapshot else { continue }
@@ -840,7 +995,9 @@ final class SwiftDataSyncStore {
             }
         case .memberships:
             var byID: [UUID: FolderMembership] = [:]
-            for membership in try context.fetch(FetchDescriptor<FolderMembership>()) { byID[membership.id] = membership }
+            let memberships = try context.fetch(FetchDescriptor<FolderMembership>(predicate: #Predicate { idList.contains($0.id) }))
+            seen.note(memberships)
+            for membership in memberships { byID[membership.id] = membership }
             for ack in acks {
                 guard let membership = byID[ack.id], let snapshot = snapshots[ack.id],
                       membership.lastModifiedAt == snapshot else { continue }
@@ -848,7 +1005,7 @@ final class SwiftDataSyncStore {
                 changed = true
             }
         }
-        if changed { try save(context) }
+        if changed { try commit(context, seen: seen) }
     }
 
     static func reason(for error: Error) -> String {

@@ -86,8 +86,8 @@ final class StudyDaySyncTests: XCTestCase {
 
     // MARK: Apply (pull)
 
-    func testPullInsertsACleanRow() throws {
-        let result = try store.applyStudyDays([validated(remoteRecord(values(planDone: true, new: 3, reviewed: 2)))])
+    func testPullInsertsACleanRow() async throws {
+        let result = try await store.applyStudyDays([validated(remoteRecord(values(planDone: true, new: 3, reviewed: 2)))])
         XCTAssertEqual(result.inserted, 1)
         let row = try local()
         XCTAssertEqual(row.values, values(planDone: true, new: 3, reviewed: 2))
@@ -96,30 +96,30 @@ final class StudyDaySyncTests: XCTestCase {
         XCTAssertEqual(row.id, StudyDayID.make(day: dayName))
     }
 
-    func testApplyingTheSameRowTwiceChangesNothing() throws {
+    func testApplyingTheSameRowTwiceChangesNothing() async throws {
         let remote = try validated(remoteRecord(values(new: 3)))
-        _ = try store.applyStudyDays([remote])
-        let second = try store.applyStudyDays([remote])
+        _ = try await store.applyStudyDays([remote])
+        let second = try await store.applyStudyDays([remote])
         XCTAssertFalse(second.changedAnything)
         XCTAssertEqual(try rows().count, 1)
         XCTAssertFalse(try local().isSyncDirty)
     }
 
-    func testDirtyLocalPlanDoneSurvivesAPullOfFalseAndStaysDirtyToPush() throws {
+    func testDirtyLocalPlanDoneSurvivesAPullOfFalseAndStaysDirtyToPush() async throws {
         try insertLocal(values(planDone: true, new: 1))
-        _ = try store.applyStudyDays([validated(remoteRecord(values(planDone: false, new: 4)))])
+        _ = try await store.applyStudyDays([validated(remoteRecord(values(planDone: false, new: 4)))])
         let row = try local()
         XCTAssertEqual(row.values, values(planDone: true, new: 4))
         XCTAssertTrue(row.isSyncDirty, "the merge holds more than the server's row")
-        let batch = try store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
+        let batch = try await store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
         XCTAssertEqual(batch.rows.count, 1)
         XCTAssertEqual(batch.rows.first?.payload.planDone, true)
         XCTAssertEqual(batch.rows.first?.payload.newWords, 4)
     }
 
-    func testRemoteHigherCountersRaiseALocalCleanRowAndKeepItClean() throws {
+    func testRemoteHigherCountersRaiseALocalCleanRowAndKeepItClean() async throws {
         try insertLocal(values(new: 1, reviewed: 1), clean: true)
-        let result = try store.applyStudyDays([validated(remoteRecord(values(planDone: true, new: 5, reviewed: 1),
+        let result = try await store.applyStudyDays([validated(remoteRecord(values(planDone: true, new: 5, reviewed: 1),
                                                                     updatedAt: t0))])
         XCTAssertEqual(result.updated, 1)
         let row = try local()
@@ -128,11 +128,11 @@ final class StudyDaySyncTests: XCTestCase {
         XCTAssertEqual(row.serverUpdatedAt, t0)
     }
 
-    func testRemoteTombstoneAppliesToACleanRowButNotToADirtyOne() throws {
+    func testRemoteTombstoneAppliesToACleanRowButNotToADirtyOne() async throws {
         try insertLocal("2026-12-04", values(new: 1), clean: true)
         try insertLocal("2026-12-03", values(new: 1))
         let deleted = t0
-        _ = try store.applyStudyDays([
+        _ = try await store.applyStudyDays([
             validated(remoteRecord("2026-12-04", values(new: 1), updatedAt: t0, deletedAt: deleted)),
             validated(remoteRecord("2026-12-03", values(new: 1), updatedAt: t0, deletedAt: deleted))])
         XCTAssertEqual(try local("2026-12-04").deletedAt, deleted)
@@ -143,9 +143,9 @@ final class StudyDaySyncTests: XCTestCase {
 
     // MARK: Push
 
-    func testPendingBuildsTheBatchAndMarkPushedStampsOnlyUneditedRows() throws {
+    func testPendingBuildsTheBatchAndMarkPushedStampsOnlyUneditedRows() async throws {
         let id = try insertLocal(values(planDone: true, new: 2, reviewed: 1, games: 1))
-        let batch = try store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
+        let batch = try await store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
         let row = try XCTUnwrap(batch.rows.first)
         XCTAssertEqual(row.id, id)
         XCTAssertEqual(row.payload, RemoteStudyDayUpsert(id: id, userID: owner, day: dayName, planDone: true,
@@ -157,19 +157,20 @@ final class StudyDaySyncTests: XCTestCase {
         live.newWords = 9
         live.updatedAt = t0.addingTimeInterval(5)
         try context.save()
-        try store.markPushed([RemoteAck(id: id, updatedAt: t0)], snapshots: [id: row.snapshot], kind: .studyDays)
+        try await store.markPushed([RemoteAck(id: id, updatedAt: t0)], snapshots: [id: row.snapshot], kind: .studyDays)
         XCTAssertTrue(try local().isSyncDirty)
 
-        let fresh = try store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
+        let fresh = try await store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
         let freshRow = try XCTUnwrap(fresh.rows.first)
-        try store.markPushed([RemoteAck(id: id, updatedAt: t0)], snapshots: [id: freshRow.snapshot], kind: .studyDays)
+        try await store.markPushed([RemoteAck(id: id, updatedAt: t0)], snapshots: [id: freshRow.snapshot], kind: .studyDays)
         XCTAssertFalse(try local().isSyncDirty)
-        XCTAssertTrue(try store.pendingStudyDays(ownerID: owner, now: t0, excluding: []).rows.isEmpty)
+        let pendingDays = try await store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
+        XCTAssertTrue(pendingDays.rows.isEmpty)
     }
 
-    func testOutgoingRowsThatFailValidationStayLocalAndAreCounted() throws {
+    func testOutgoingRowsThatFailValidationStayLocalAndAreCounted() async throws {
         try insertLocal(values(new: 100_001))
-        let batch = try store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
+        let batch = try await store.pendingStudyDays(ownerID: owner, now: t0, excluding: [])
         XCTAssertTrue(batch.rows.isEmpty)
         XCTAssertEqual(batch.invalid, ["invalid_plan": 1])
         XCTAssertTrue(try local().isSyncDirty)

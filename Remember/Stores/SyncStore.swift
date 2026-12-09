@@ -21,7 +21,7 @@ final class SyncStore {
 
     /// Why a cycle started; logged by name.
     enum Trigger: String {
-        case link, account, change, foreground, manual, leaving, followUp = "follow_up"
+        case link, account, change, foreground, manual, leaving, followUp = "follow_up", sessionEnd = "session_end"
     }
 
     private(set) var status: Status
@@ -45,6 +45,9 @@ final class SyncStore {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var debounceTask: Task<Void, Never>?
     @ObservationIgnored private var needsFollowUp = false
+    /// Practice, game and guided screens on screen: change-triggered cycles wait for the last to end.
+    @ObservationIgnored private var activeSessions: Set<UUID> = []
+    @ObservationIgnored private var changedDuringSession = false
     @ObservationIgnored private var lastStart: Date?
     @ObservationIgnored private var lastFailure: String?
     /// Set while an account deletion request runs: no cycle starts, a running one is cancelled.
@@ -167,8 +170,31 @@ final class SyncStore {
         startCycle(.link)
     }
 
+    /// A practice/game/guided screen appeared: local changes only mark sync pending until it ends.
+    func sessionDidBegin(_ token: UUID) {
+        activeSessions.insert(token)
+        if debounceTask != nil {
+            debounceTask?.cancel()
+            debounceTask = nil
+            changedDuringSession = true
+        }
+    }
+
+    /// The last session ended with a pending change: one cycle starts now.
+    func sessionDidEnd(_ token: UUID) {
+        guard activeSessions.remove(token) != nil else { return }
+        if activeSessions.isEmpty, changedDuringSession {
+            changedDuringSession = false
+            startCycle(.sessionEnd)
+        }
+    }
+
     func localDataChanged() {
         guard canRun else { return }
+        if !activeSessions.isEmpty {
+            changedDuringSession = true
+            return
+        }
         debounceTask?.cancel()
         debounceTask = Task { [weak self, debounce] in
             try? await Task.sleep(for: debounce)
@@ -180,6 +206,8 @@ final class SyncStore {
 
     func sceneDidBecomeActive() {
         guard canRun else { return }
+        // Background already flushed; a foreground mid-session starts nothing (AC-1).
+        if !activeSessions.isEmpty { return }
         if let lastStart, now().timeIntervalSince(lastStart) < foregroundInterval { return }
         startCycle(.foreground)
     }
@@ -227,6 +255,7 @@ final class SyncStore {
         cycleTask?.cancel()
         cycleTask = nil
         needsFollowUp = false
+        changedDuringSession = false
         generation += 1
     }
 
@@ -258,9 +287,11 @@ final class SyncStore {
         status = .syncing
         defer { achievements?.endQuietUnlocks(now: now()) }
         do {
+            let started = ContinuousClock.now
             let report = try await engine.run(ownerID: account.userID)
             guard !Task.isCancelled, mine == generation else { return }
-            succeeded(report, trigger: trigger)
+            succeeded(report, trigger: trigger,
+                      durationMs: Int((ContinuousClock.now - started) / .milliseconds(1)))
         } catch {
             guard !Task.isCancelled, mine == generation, !AppLog.isCancellation(error) else {
                 if mine == generation { status = restingStatus() }
@@ -274,7 +305,7 @@ final class SyncStore {
         state.load().lastSyncedAt.map(Status.synced) ?? .idle
     }
 
-    private func succeeded(_ report: SyncReport, trigger: Trigger) {
+    private func succeeded(_ report: SyncReport, trigger: Trigger, durationMs: Int) {
         status = .synced(state.load().lastSyncedAt ?? now())
         lastFailure = nil
         // Workspaces first: loading them re-points the folder store at the active workspace.
@@ -286,7 +317,8 @@ final class SyncStore {
         }
         if report.pulled > 0 || report.pushed > 0 || trigger == .link || trigger == .manual {
             logger.log(.syncCompleted, [.trigger: .name(trigger.rawValue), .pulled: .int(report.pulled),
-                                        .pushed: .int(report.pushed)])
+                                        .pushed: .int(report.pushed),
+                                        .durationMs: .int(durationMs)])
         }
         for (reason, count) in report.skipped.sorted(by: { $0.key < $1.key }) {
             logger.log(.syncRowsSkipped, [.reason: .name(reason), .count: .int(count)])
