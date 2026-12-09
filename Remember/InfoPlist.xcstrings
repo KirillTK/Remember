@@ -22,13 +22,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The microphone is used to dictate Polish words to add to your dictionary."
+            "value" : "The microphone is used to dictate words to add to your dictionary."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Микрофон нужен, чтобы диктовать польские слова для добавления в словарь."
+            "value" : "Микрофон нужен, чтобы диктовать слова для добавления в словарь."
           }
         }
       }
@@ -38,13 +38,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speech recognition is used to enter Polish words by voice. Speech may be processed on Apple servers."
+            "value" : "Speech recognition is used to enter words by voice. Speech may be processed on Apple servers."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Распознавание нужно для ввода польских слов голосом. Речь может обрабатываться на серверах Apple."
+            "value" : "Распознавание нужно для ввода слов голосом. Речь может обрабатываться на серверах Apple."
           }
         }
       }
