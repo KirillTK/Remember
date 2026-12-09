@@ -154,6 +154,17 @@ enum KnowledgeProgressService {
     }
 
     static func similarity(expected: String, submitted: String) -> Double {
+        // "pić / wypić": any one variant counts; full string (spacing-insensitive) too.
+        let variants = expected.split(separator: "/").map(String.init)
+            .filter { !normalized($0).isEmpty }
+        let whole = variants.map(normalized).joined(separator: "/")
+        let submittedWhole = submitted.split(separator: "/").map { normalized(String($0)) }
+            .filter { !$0.isEmpty }.joined(separator: "/")
+        return ([editSimilarity(whole, submittedWhole)] + variants.map { editSimilarity($0, submitted) })
+            .max() ?? 0
+    }
+
+    private static func editSimilarity(_ expected: String, _ submitted: String) -> Double {
         let expectedCharacters = normalized(expected).map(String.init)
         let submittedCharacters = normalized(submitted).map(String.init)
         let denominator = max(expectedCharacters.count, submittedCharacters.count)
