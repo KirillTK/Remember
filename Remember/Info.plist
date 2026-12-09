@@ -30,9 +30,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to scan words and add them to your dictionary.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>The microphone is used to dictate Polish words to add to your dictionary.</string>
+	<string>The microphone is used to dictate words to add to your dictionary.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Speech recognition is used to enter Polish words by voice. Speech may be processed on Apple servers.</string>
+	<string>Speech recognition is used to enter words by voice. Speech may be processed on Apple servers.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
