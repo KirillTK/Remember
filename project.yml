@@ -48,8 +48,8 @@ targets:
           - en
           - ru
         NSCameraUsageDescription: The camera is used to scan words and add them to your dictionary.
-        NSMicrophoneUsageDescription: The microphone is used to dictate Polish words to add to your dictionary.
-        NSSpeechRecognitionUsageDescription: Speech recognition is used to enter Polish words by voice. Speech may be processed on Apple servers.
+        NSMicrophoneUsageDescription: The microphone is used to dictate words to add to your dictionary.
+        NSSpeechRecognitionUsageDescription: Speech recognition is used to enter words by voice. Speech may be processed on Apple servers.
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
