@@ -47,7 +47,7 @@ final class DailyStudyStoreTests: XCTestCase {
         }
     }
 
-    func testPracticeAnswerPersistsConfidenceAndSoftMissesWithoutChangingSRS() throws {
+    func testTypingNearMissPersistsQuartersWithoutChangingSRS() throws {
         try withDefaults { defaults in
             let (container, words) = try makeWords(1)
             let word = words[0]
@@ -60,10 +60,10 @@ final class DailyStudyStoreTests: XCTestCase {
 
             try store.recordPracticeAnswer(word: word,
                                           answer: .typed(expected: "słowo", submitted: "słowx"),
-                                          context: container.mainContext, mode: .flashcards, now: now)
+                                          exercise: .typing, context: container.mainContext, now: now)
 
-            XCTAssertEqual(word.consecutiveSoftMisses, 1)
             XCTAssertEqual(word.knowledgeTier, 3)
+            XCTAssertEqual(word.gameTierQuarters, -1)
             XCTAssertEqual(word.easeFactor, originalEase)
             XCTAssertEqual(word.intervalDays, originalInterval)
             XCTAssertEqual(word.repetitions, originalRepetitions)
@@ -72,12 +72,14 @@ final class DailyStudyStoreTests: XCTestCase {
 
             let reloadedContext = ModelContext(container)
             let reloadedWord = try XCTUnwrap(reloadedContext.fetch(FetchDescriptor<Word>()).first)
-            XCTAssertEqual(reloadedWord.consecutiveSoftMisses, 1)
+            XCTAssertEqual([reloadedWord.knowledgeTier, reloadedWord.gameTierQuarters, reloadedWord.gameTierBase],
+                           [3, -1, 3])
             try store.recordPracticeAnswer(word: reloadedWord,
                                           answer: .typed(expected: "słowo", submitted: "słowx"),
-                                          context: reloadedContext, mode: .flashcards, now: now)
-            XCTAssertEqual(reloadedWord.consecutiveSoftMisses, 0)
-            XCTAssertEqual(reloadedWord.knowledgeTier, 2)
+                                          exercise: .typing, context: reloadedContext, now: now)
+            XCTAssertEqual(reloadedWord.knowledgeTier, 3)
+            XCTAssertEqual(reloadedWord.gameTierQuarters, -2)
+            XCTAssertEqual(SRSState(word: reloadedWord), SRSState(word: word))
         }
     }
 
@@ -405,16 +407,17 @@ final class DailyStudyStoreTests: XCTestCase {
     }
 
     func testDueQuizAndListeningAnswersLogOneEntryThatAffectsTheSchedule() throws {
-        for mode in [PracticeMode.quiz, .listening] {
+        for (choice, typed) in [(PracticeExercise.quiz, PracticeExercise.typing), (.listeningChoice, .dictation)] {
             let (container, words) = try makeWords(2)
             let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
             try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: true),
-                                           context: container.mainContext, mode: mode, now: now)
+                                           exercise: choice, context: container.mainContext, now: now)
             try store.recordPracticeAnswer(word: words[1], answer: .typed(expected: "słowo", submitted: "xyz"),
-                                           context: container.mainContext, mode: mode, now: now)
+                                           exercise: typed, context: container.mainContext, now: now)
             let logged = try entries(container)
-            XCTAssertEqual(logged.count, 2, "\(mode)")
-            XCTAssertTrue(logged.allSatisfy { $0.affectsSchedule && $0.modeRawValue == mode.rawValue })
+            XCTAssertEqual(logged.count, 2, "\(choice)")
+            XCTAssertTrue(logged.allSatisfy(\.affectsSchedule))
+            XCTAssertEqual(logged.map(\.modeRawValue), [choice.mode.rawValue, typed.mode.rawValue])
             XCTAssertEqual(Set(logged.map(\.ratingRawValue)), ["good", "again"])
         }
     }
@@ -430,12 +433,12 @@ final class DailyStudyStoreTests: XCTestCase {
         let softBefore = SRSState(word: soft)
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
         let context = container.mainContext
-        try store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: true), context: context,
-                                       mode: .quiz, now: now)
-        try store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: false), context: context,
-                                       mode: .listening, now: now)
+        try store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: true), exercise: .quiz,
+                                       context: context, now: now)
+        try store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: false), exercise: .listeningChoice,
+                                       context: context, now: now)
         try store.recordPracticeAnswer(word: soft, answer: .typed(expected: "kotek", submitted: "kotex"),
-                                       context: context, mode: .listening, now: now)
+                                       exercise: .typing, context: context, now: now)
 
         XCTAssertEqual(SRSState(word: notDue), before)
         XCTAssertEqual(SRSState(word: soft), softBefore)
@@ -461,17 +464,17 @@ final class DailyStudyStoreTests: XCTestCase {
         XCTAssertTrue(try entries(container).isEmpty)
         XCTAssertEqual(words[0].repetitions, 1)
         try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: true),
-                                       context: container.mainContext, mode: .quiz, now: now)
+                                       exercise: .quiz, context: container.mainContext, now: now)
         XCTAssertTrue(try entries(container).isEmpty)
     }
 
     // MARK: Reinforcement answers (affectsPlan: false)
 
     private func answerOnly(_ store: DailyStudyStore, _ word: Word, _ answer: KnowledgeAnswer,
-                            container: ModelContainer, mode: PracticeMode = .quiz,
+                            container: ModelContainer, exercise: PracticeExercise = .quiz,
                             at date: Date? = nil) throws {
-        try store.recordPracticeAnswer(word: word, answer: answer, context: container.mainContext,
-                                       mode: mode, affectsPlan: false, now: date ?? now)
+        try store.recordPracticeAnswer(word: word, answer: answer, exercise: exercise,
+                                       context: container.mainContext, affectsPlan: false, now: date ?? now)
     }
 
     func testAnswerOnlyKeepsACompletedWordCompletedAndNotPending() throws {
@@ -502,31 +505,86 @@ final class DailyStudyStoreTests: XCTestCase {
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
 
         try answerOnly(store, word, .choice(isCorrect: false), container: container)
-        try answerOnly(store, word, .choice(isCorrect: true), container: container, mode: .listening)
+        try answerOnly(store, word, .choice(isCorrect: true), container: container, exercise: .listeningChoice)
 
         XCTAssertEqual(SRSState(word: word), before)
         XCTAssertEqual(word.lapseCount, 2)
         XCTAssertEqual(store.reviewWords(for: [word], now: now).count, 1, "still due and not pending")
     }
 
-    func testAnswerOnlyLeavesTierSoftMissesAndUpdatedAtAlone() throws {
-        let (container, words) = try makeWords(3)
-        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
-        let answers: [KnowledgeAnswer] = [.choice(isCorrect: true), .choice(isCorrect: false),
-                                          .typed(expected: "kotek", submitted: "kotex")]
-        for (word, answer) in zip(words, answers) {
-            word.knowledgeTier = 2
-            word.consecutiveSoftMisses = 1
-            let updatedAt = word.updatedAt
-            let assessment = try store.recordPracticeAnswer(word: word, answer: answer,
-                                                            context: container.mainContext, mode: .listening,
-                                                            affectsPlan: false, now: now)
-            XCTAssertEqual(word.knowledgeTier, 2)
-            XCTAssertEqual(word.consecutiveSoftMisses, 1)
-            XCTAssertEqual(word.updatedAt, updatedAt)
-            XCTAssertEqual(assessment.tier, 2)
-            XCTAssertFalse(assessment.tierChanged)
+    func testReinforcementMovesKnowledgeLikeAPlanAnswer() throws {
+        let answers: [(PracticeExercise, KnowledgeAnswer)] = [
+            (.quiz, .choice(isCorrect: true)), (.quiz, .choice(isCorrect: false)),
+            (.listeningChoice, .choice(isCorrect: true)), (.listeningChoice, .choice(isCorrect: false)),
+            (.dictation, .typed(expected: "kotek", submitted: "kotek")),
+            (.dictation, .typed(expected: "kotek", submitted: "kotex")),
+            (.dictation, .typed(expected: "kotek", submitted: "xyz")),
+            (.typing, .typed(expected: "kotek", submitted: "kotek")),
+            (.typing, .typed(expected: "kotek", submitted: "kotex")),
+            (.typing, .typed(expected: "kotek", submitted: "xyz")),
+        ]
+        for (exercise, answer) in answers {
+            let (container, words) = try makeWords(2)
+            let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
+            var results: [KnowledgeProgressService.Assessment] = []
+            for (word, affectsPlan) in zip(words, [true, false]) {
+                word.dueDate = now.addingTimeInterval(86_400)
+                word.knowledgeTier = 2
+                word.consecutiveSoftMisses = 1
+                results.append(try store.recordPracticeAnswer(word: word, answer: answer, exercise: exercise,
+                                                              context: container.mainContext,
+                                                              affectsPlan: affectsPlan, now: now))
+            }
+            let label = "\(exercise) \(answer)"
+            XCTAssertEqual(results[0], results[1], label)
+            XCTAssertEqual(words[0].knowledgeTier, words[1].knowledgeTier, label)
+            XCTAssertEqual(words[0].gameTierQuarters, words[1].gameTierQuarters, label)
+            XCTAssertEqual(words[0].gameTierBase, words[1].gameTierBase, label)
+            XCTAssertEqual(words[1].updatedAt, now, label)
+            XCTAssertEqual(words[1].consecutiveSoftMisses, 1, label)
         }
+    }
+
+    func testGuidedReinforcementCanReachTierThreeTheSameDayWithoutMovingThePlan() throws {
+        let (container, words) = try makeWords(1)
+        let word = words[0]
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, calendar: calendar, now: now)
+        try store.review(.good, to: word, context: container.mainContext, now: now)
+        XCTAssertEqual(word.knowledgeTier, 2)
+        let afterCard = try XCTUnwrap(repository.stored)
+        let progress = store.progress(for: words, now: now)
+
+        try answerOnly(store, word, .choice(isCorrect: true), container: container)
+        try answerOnly(store, word, .typed(expected: "słowo", submitted: "słowo"), container: container,
+                       exercise: .dictation)
+
+        XCTAssertTrue(KnowledgeProgressService.isLearned(word))
+        let after = try XCTUnwrap(repository.stored)
+        XCTAssertEqual(after.completedIDs, afterCard.completedIDs)
+        XCTAssertEqual(after.pendingIDs, afterCard.pendingIDs)
+        XCTAssertEqual(after.introducedIDs, afterCard.introducedIDs)
+        XCTAssertEqual(after.dueTodayAnsweredIDs, afterCard.dueTodayAnsweredIDs)
+        XCTAssertEqual(store.progress(for: words, now: now).fraction, progress.fraction)
+    }
+
+    func testAWrongReinforcementAnswerAfterGoodLowersTheTierButKeepsTheWordDone() throws {
+        let (container, words) = try makeWords(1)
+        let word = words[0]
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, calendar: calendar, now: now)
+        try store.review(.good, to: word, context: container.mainContext, now: now)
+        word.dueDate = now   // due again within the day; reinforcement must still not schedule
+        let state = SRSState(word: word)
+        let completed = try XCTUnwrap(repository.stored).completedIDs
+        let later = now
+        try answerOnly(store, word, .typed(expected: "słowo", submitted: "xyz"), container: container,
+                       exercise: .dictation, at: later)
+
+        XCTAssertEqual(word.knowledgeTier, 1)
+        XCTAssertEqual(try XCTUnwrap(repository.stored).completedIDs, completed)
+        XCTAssertTrue(try XCTUnwrap(repository.stored).pendingIDs.isEmpty)
+        XCTAssertEqual(SRSState(word: word), state)
     }
 
     func testAnswerOnlyLogsAnEntryThatDoesNotAffectTheScheduleAndCountsTheAnswer() throws {
@@ -534,7 +592,7 @@ final class DailyStudyStoreTests: XCTestCase {
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
         try answerOnly(store, words[0], .choice(isCorrect: true), container: container)
         try answerOnly(store, words[1], .typed(expected: "słowo", submitted: "xyz"), container: container,
-                       mode: .listening)
+                       exercise: .dictation)
 
         let logged = try entries(container)
         XCTAssertEqual(logged.count, 2)
@@ -575,12 +633,17 @@ final class DailyStudyStoreTests: XCTestCase {
             configurations: ModelConfiguration(url: url, allowsSave: false, cloudKitDatabase: .none))
         let context = container.mainContext
         let word = try XCTUnwrap(context.fetch(FetchDescriptor<Word>()).first)
+        word.knowledgeTier = 1
+        let updatedAt = word.updatedAt
         let repository = InMemoryDailyActivityRepository()
         let store = DailyStudyStore(repository: repository, calendar: calendar, now: now)
 
         XCTAssertThrowsError(try store.recordPracticeAnswer(
-            word: word, answer: .choice(isCorrect: true), context: context, mode: .quiz,
+            word: word, answer: .choice(isCorrect: true), exercise: .quiz, context: context,
             affectsPlan: false, now: now))
+
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters, word.gameTierBase], [1, 0, nil])
+        XCTAssertEqual(word.updatedAt, updatedAt)
 
         XCTAssertNil(repository.stored, "no activity is published when the save fails")
         XCTAssertEqual(store.answerTotals(for: [word], now: now), .init(correct: 0, incorrect: 0))
@@ -659,7 +722,7 @@ final class DailyStudyStoreTests: XCTestCase {
             let store = DailyStudyStore(defaults: defaults, calendar: calendar, now: now)
             try store.review(.good, to: words[0], context: container.mainContext, now: later)
             try store.recordPracticeAnswer(word: words[1], answer: .typed(expected: "słowo", submitted: "słowo"),
-                                           context: container.mainContext, mode: .flashcards, now: later)
+                                           exercise: .typing, context: container.mainContext, now: later)
             let fresh = try ModelContext(container).fetch(FetchDescriptor<Word>())
             XCTAssertEqual(fresh.count, 2)
             XCTAssertTrue(fresh.allSatisfy { $0.updatedAt == later })
@@ -669,29 +732,29 @@ final class DailyStudyStoreTests: XCTestCase {
     /// Review finding: quiz completion is derived from the mode, so a caller cannot log
     /// mode=quiz without recording quiz completion (or the reverse).
     func testQuizCompletionFollowsPracticeMode() throws {
-        let (container, words) = try makeWords(3)
+        let (container, words) = try makeWords(2)
         let repository = InMemoryDailyActivityRepository()
         let store = DailyStudyStore(repository: repository, now: now)
-        for (word, mode) in zip(words, [PracticeMode.quiz, .listening, .flashcards]) {
+        for (word, exercise) in zip(words, [PracticeExercise.quiz, .listeningChoice]) {
             try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true),
-                                           context: container.mainContext, mode: mode, now: now)
+                                           exercise: exercise, context: container.mainContext, now: now)
         }
-        XCTAssertEqual(repository.stored?.quizCompletedIDs, words.prefix(2).map(\.persistentModelID))
+        XCTAssertEqual(repository.stored?.quizCompletedIDs, words.map(\.persistentModelID))
     }
 
     // MARK: Practice answers schedule due words
 
     func testChoiceAndTypedAnswersOnADueWordScheduleInBothPracticeModes() throws {
-        for mode in [PracticeMode.quiz, .listening] {
+        for (choice, typed) in [(PracticeExercise.quiz, PracticeExercise.typing), (.listeningChoice, .dictation)] {
             let (container, words) = try makeWords(5)
             let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
             let context = container.mainContext
             try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: true),
-                                           context: context, mode: mode, now: now)
+                                           exercise: choice, context: context, now: now)
             try store.recordPracticeAnswer(word: words[1], answer: .typed(expected: "słowo", submitted: "słowo"),
-                                           context: context, mode: mode, now: now)
+                                           exercise: typed, context: context, now: now)
             for word in words.prefix(2) {
-                XCTAssertEqual(word.repetitions, 1, "\(mode)")
+                XCTAssertEqual(word.repetitions, 1, "\(choice)")
                 XCTAssertEqual(word.dueDate, now.addingTimeInterval(2 * 86_400))
                 XCTAssertEqual(word.lastReviewGradeRawValue, ReviewGrade.good.rawValue)
             }
@@ -699,9 +762,9 @@ final class DailyStudyStoreTests: XCTestCase {
             words[2].repetitions = 2
             words[2].intervalDays = 3
             try store.recordPracticeAnswer(word: words[2], answer: .choice(isCorrect: false),
-                                           context: context, mode: mode, now: now)
+                                           exercise: choice, context: context, now: now)
             try store.recordPracticeAnswer(word: words[3], answer: .typed(expected: "słowo", submitted: "xyz"),
-                                           context: context, mode: mode, now: now)
+                                           exercise: typed, context: context, now: now)
             XCTAssertEqual(words[2].dueDate, now.addingTimeInterval(600))
             XCTAssertEqual(words[2].lapseCount, 1)
             XCTAssertEqual(words[2].repetitions, 0)
@@ -710,7 +773,7 @@ final class DailyStudyStoreTests: XCTestCase {
             // A typed soft miss leaves the schedule alone.
             let before = SRSState(word: words[4])
             try store.recordPracticeAnswer(word: words[4], answer: .typed(expected: "słowo", submitted: "słowx"),
-                                           context: context, mode: mode, now: now)
+                                           exercise: typed, context: context, now: now)
             XCTAssertEqual(SRSState(word: words[4]), before)
         }
     }
@@ -724,10 +787,10 @@ final class DailyStudyStoreTests: XCTestCase {
         let before = SRSState(word: word)
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
         try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true),
-                                       context: container.mainContext, mode: .quiz, now: now)
+                                       exercise: .quiz, context: container.mainContext, now: now)
         XCTAssertEqual(SRSState(word: word), before)
         try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: false),
-                                       context: container.mainContext, mode: .listening, now: now)
+                                       exercise: .listeningChoice, context: container.mainContext, now: now)
         XCTAssertEqual(SRSState(word: word), before)
         XCTAssertEqual(store.reviewWords(for: words, now: now).map(\.persistentModelID), [word.persistentModelID],
                        "a wrong answer still makes the word pending today")
@@ -738,14 +801,14 @@ final class DailyStudyStoreTests: XCTestCase {
         let before = SRSState(word: words[0])
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
         try store.recordPracticeAnswer(word: words[0], answer: .typed(expected: "kotek", submitted: "kotex"),
-                                       context: container.mainContext, mode: .listening, now: now)
+                                       exercise: .typing, context: container.mainContext, now: now)
         XCTAssertEqual(SRSState(word: words[0]), before)
     }
 
     private func quiz(_ store: DailyStudyStore, _ word: Word, correct: Bool, container: ModelContainer,
                       now: Date? = nil) throws {
         try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: correct),
-                                       context: container.mainContext, mode: .quiz, now: now ?? self.now)
+                                       exercise: .quiz, context: container.mainContext, now: now ?? self.now)
     }
 
     func testTodayCountsSplitIntroducedFromReanswered() throws {
@@ -804,13 +867,13 @@ final class DailyStudyStoreTests: XCTestCase {
         try store.review(.good, to: words[0], context: container.mainContext, now: now)
         XCTAssertEqual(fired, 1)
         try store.recordPracticeAnswer(word: words[1], answer: .choice(isCorrect: true),
-                                       context: container.mainContext, mode: .quiz, now: now)
+                                       exercise: .quiz, context: container.mainContext, now: now)
         XCTAssertEqual(fired, 2)
 
         repository.prepareError = RepositoryFakeError.forced
         XCTAssertThrowsError(try store.review(.easy, to: words[0], context: container.mainContext, now: now))
         XCTAssertThrowsError(try store.recordPracticeAnswer(word: words[1], answer: .choice(isCorrect: true),
-                                                            context: container.mainContext, mode: .quiz, now: now))
+                                                            exercise: .quiz, context: container.mainContext, now: now))
         XCTAssertEqual(fired, 2, "failures never notify")
     }
 }

@@ -36,10 +36,11 @@ final class GuidedSessionFlowTests: E2ETestCase {
 
     /// One workout through all four stages and the summary (about 12 taps; typing is covered here
     /// rather than in a separate test to stay inside the step budget, hence the runtime above 30 s).
-    /// The wrong dictation waits for Next, the correct spelling answer moves on by itself after its
-    /// feedback, so neither step races a timer.
+    /// The correct dictation and spelling answers move on by themselves after their feedback (no Next
+    /// tap). Good on the card, a correct quiz answer and a correct dictation take the word to tier 3,
+    /// which the Progress card shows after the session.
     @MainActor
-    func testCardsThenQuizListeningAndSpellingKeepTodayDone() {
+    func testGuidedAnswersMakeTheWordLearnedAndKeepTodayDone() {
         launch(.guidedSession)
         waitForToday()
         waitForHittable(todayTab)
@@ -52,20 +53,17 @@ final class GuidedSessionFlowTests: E2ETestCase {
         let prompt = element("quizPrompt")
         waitForHittable(prompt)
         XCTAssertTrue(["kot", "кот"].contains(prompt.label), "The quiz asks about the graded word: '\(prompt.label)'")
-        let option = element("quizOption-0")
+        let translation = prompt.label == "kot" ? "кот" : "kot"
+        let option = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'quizOption-' AND label BEGINSWITH %@", translation)).firstMatch
         waitForHittable(option)
         option.tap()
 
         waitForStep("Шаг 3 из 4 · На слух")
-        type("x")
+        type("kot")
         let check = element("listeningCheckButton")
         waitForEnabled(check)
         check.tap()
-        waitFor(element("listeningFeedback"), "label BEGINSWITH 'Правильный ответ: kot — кот'",
-                "The wrong answer shows the word with its translation")
-        let next = element("listeningNextButton")
-        waitForHittable(next)
-        next.tap()
 
         waitForStep("Шаг 4 из 4 · Написание")
         type("kot")
@@ -85,6 +83,8 @@ final class GuidedSessionFlowTests: E2ETestCase {
 
         waitForValue(element("todayProgress"), equals: "1 из 1. Осталось: 0")
         waitForLabel(element("todayStatus"), equals: "Выполнен")
+        scrollTo(element("studyProgressSummary"))
+        waitForValue(element("studyProgressSummary"), equals: "выучено 1, учу 3, новые 0 из 4")
     }
 
     /// A catalog word learned during the cards is practised in the quiz although the screen's own

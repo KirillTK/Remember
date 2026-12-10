@@ -113,6 +113,61 @@ final class DailyStudyGameTests: XCTestCase {
          "\(String(describing: word.lastReviewGradeRawValue))"]
     }
 
+    // MARK: Green credit from practice answers
+
+    private func exactKot() -> KnowledgeAnswer { .typed(expected: "kot", submitted: "kot") }
+
+    func testAPracticeAnswerReachingTierThreeEarnsTheGreenCredit() throws {
+        addDue(2)
+        let learned = addLearned(1)[0]
+        addNew(2)
+        try pin()
+        try store.recordGameMisses([learned], now: now)
+        try store.recordPracticeAnswer(word: learned, answer: exactKot(), exercise: .typing, context: context, now: now)
+        XCTAssertEqual(learned.knowledgeTier, 3)
+        XCTAssertEqual(repository.stored?.gameMasteredIDs, [learned.persistentModelID])
+        XCTAssertNil(repository.stored?.gameMissedIDs)
+        XCTAssertEqual(status().progress.completed, 1)
+    }
+
+    func testAReinforcementAnswerReachingTierThreeEarnsTheGreenCredit() throws {
+        addDue(2)
+        let learned = addLearned(1)[0]
+        addNew(2)
+        try pin()
+        let before = repository.stored
+        try store.recordPracticeAnswer(word: learned, answer: exactKot(), exercise: .typing, context: context,
+                                       affectsPlan: false, now: now)
+        XCTAssertEqual(repository.stored?.gameMasteredIDs, [learned.persistentModelID])
+        XCTAssertEqual(repository.stored?.completedIDs, before?.completedIDs)
+        XCTAssertEqual(repository.stored?.pendingIDs, before?.pendingIDs)
+        XCTAssertEqual(status().progress.completed, 1)
+    }
+
+    func testAWordAlreadyCountedBySlotGainsNoExtraCreditFromPractice() throws {
+        addDue(1)
+        let word = addNew(1)[0]
+        addNew(3, prefix: "m")
+        try pin()
+        try store.review(.good, to: word, context: context, now: now)
+        let counted = status().progress.completed
+        try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true), exercise: .quiz, context: context,
+                                       affectsPlan: false, now: now)
+        try store.recordPracticeAnswer(word: word, answer: exactKot(), exercise: .dictation, context: context,
+                                       affectsPlan: false, now: now)
+        XCTAssertEqual(word.knowledgeTier, 3)
+        XCTAssertEqual(repository.stored?.gameMasteredIDs, [word.persistentModelID])
+        XCTAssertEqual(status().progress.completed, counted)
+    }
+
+    func testAnAnswerAlreadyAtTierThreeAddsNoCredit() throws {
+        let word = addLearned(1)[0]
+        word.knowledgeTier = 3
+        try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true), exercise: .quiz, context: context,
+                                       now: now)
+        XCTAssertNil(repository.stored?.gameMasteredIDs)
+    }
+
     // MARK: recordGameRound
 
     func testRoundChangesOnlyKnowledgeFieldsAndLeavesTheScheduleAlone() throws {
@@ -235,8 +290,8 @@ final class DailyStudyGameTests: XCTestCase {
         XCTAssertEqual(status().progress.completed, 2)
 
         // Loses tier 3 and turns pending.
-        try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: false), context: context,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: words[0], answer: .typed(expected: "kot", submitted: "x"),
+                                       exercise: .dictation, context: context, now: now)
         XCTAssertLessThan(words[0].knowledgeTier ?? 3, 3)
         XCTAssertEqual(status().progress.completed, 2, "pending no longer counts by slot, the credit stays")
 
@@ -262,8 +317,8 @@ final class DailyStudyGameTests: XCTestCase {
         addNew(3)
         try pin()
         let word = words[0]
-        try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: false), context: context,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: false), exercise: .quiz,
+                                       context: context, now: now)
         primeGreen(word)
         try green([word])
         XCTAssertEqual(status().progress.completed, 1)
@@ -357,8 +412,8 @@ final class DailyStudyGameTests: XCTestCase {
         // The least overdue words would not be in the first ten without the lead.
         let missed = [words[1], words[0], words[2]]
         // One missed word is also pending: it must appear once.
-        try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: false), context: context,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: false), exercise: .quiz,
+                                       context: context, now: now)
         try store.recordGameMisses(missed, now: now)
         let plan = batch(goal: 30)
         XCTAssertEqual(plan.words.count, 10)
@@ -397,16 +452,16 @@ final class DailyStudyGameTests: XCTestCase {
         try store.recordGameMisses(list, now: now)
         try store.review(.good, to: list[0], context: context, now: now)
         XCTAssertEqual(repository.stored?.gameMissedIDs?.count, 3)
-        try store.recordPracticeAnswer(word: list[1], answer: .choice(isCorrect: true), context: context,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: list[1], answer: .choice(isCorrect: true), exercise: .quiz,
+                                       context: context, now: now)
         XCTAssertEqual(repository.stored?.gameMissedIDs?.count, 2)
-        try store.recordPracticeAnswer(word: list[2], answer: .choice(isCorrect: true), context: context,
-                                       mode: .quiz, affectsPlan: false, now: now)
+        try store.recordPracticeAnswer(word: list[2], answer: .choice(isCorrect: true), exercise: .quiz,
+                                       context: context, affectsPlan: false, now: now)
         XCTAssertEqual(repository.stored?.gameMissedIDs?.count, 2, "reinforcement leaves the list alone")
-        try store.recordPracticeAnswer(word: list[2], answer: .choice(isCorrect: false), context: context,
-                                       mode: .listening, now: now)
-        try store.recordPracticeAnswer(word: list[3], answer: .choice(isCorrect: false), context: context,
-                                       mode: .listening, now: now)
+        try store.recordPracticeAnswer(word: list[2], answer: .choice(isCorrect: false), exercise: .listeningChoice,
+                                       context: context, now: now)
+        try store.recordPracticeAnswer(word: list[3], answer: .choice(isCorrect: false), exercise: .listeningChoice,
+                                       context: context, now: now)
         XCTAssertNil(repository.stored?.gameMissedIDs, "an emptied list is stored as nil")
     }
 

@@ -198,7 +198,7 @@ struct QuizView: View {
         }
         do {
             try dailyStudy.recordPracticeAnswer(word: word, answer: .choice(isCorrect: isCorrect),
-                                                context: modelContext, mode: .quiz,
+                                                exercise: .quiz, context: modelContext,
                                                 affectsPlan: run == nil)
         } catch {
             answerError = error.localizedDescription

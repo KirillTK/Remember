@@ -143,11 +143,11 @@ final class DailyPlanSlotsTests: XCTestCase {
         let notDue = addReviews(1, due: now.addingTimeInterval(5 * 86_400), prefix: "far")
         try ensure()
         XCTAssertEqual(shown(status()), [0, 2])
-        try store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: true), context: container.mainContext,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: true), exercise: .quiz,
+                                       context: container.mainContext, now: now)
         XCTAssertEqual(shown(status()), [1, 2])
         try store.recordPracticeAnswer(word: notDue[0], answer: .choice(isCorrect: true),
-                                       context: container.mainContext, mode: .quiz, now: now)
+                                       exercise: .quiz, context: container.mainContext, now: now)
         XCTAssertEqual(shown(status()), [1, 2])
     }
 
@@ -168,12 +168,12 @@ final class DailyPlanSlotsTests: XCTestCase {
         try ensure()
         for word in [due[0], due[1], new[0]] {
             try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true),
-                                           context: container.mainContext, mode: .quiz, affectsPlan: false, now: now)
+                                           exercise: .quiz, context: container.mainContext, affectsPlan: false, now: now)
         }
         XCTAssertEqual(shown(status()), [0, 3])
         try good(due[0])
-        try store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: false), context: container.mainContext,
-                                       mode: .quiz, affectsPlan: false, now: now)
+        try store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: false), exercise: .quiz,
+                                       context: container.mainContext, affectsPlan: false, now: now)
         XCTAssertEqual(shown(status()), [1, 3], "a reinforcement miss does not reopen the slot")
     }
 

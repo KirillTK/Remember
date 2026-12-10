@@ -336,7 +336,7 @@ struct ListeningPracticeView: View {
         let isCorrect = KnowledgeProgressService.isCorrect(knowledgeAnswer)
         do {
             try dailyStudy.recordPracticeAnswer(word: word, answer: knowledgeAnswer,
-                                                context: modelContext, mode: .listening,
+                                                exercise: question.mode.exercise, context: modelContext,
                                                 affectsPlan: run == nil)
         } catch {
             answerError = error.localizedDescription

@@ -5,13 +5,43 @@ enum KnowledgeAnswer {
     case typed(expected: String, submitted: String)
 }
 
+/// Ring movement of one answer, in quarter tiers (4 = one tier).
+struct KnowledgeSteps: Equatable {
+    let correct: Int
+    /// Wrong typed answer with similarity > `KnowledgeProgressService.nearMissSimilarity`.
+    let nearMiss: Int
+    let miss: Int
+}
+
+/// A practice that grades single answers. Adding one = a case plus its row in `steps`.
+enum PracticeExercise: Equatable {
+    case quiz, listeningChoice, dictation, typing
+
+    /// The one coefficient table (D2 of knowledge-scoring-service.md), in quarters.
+    var steps: KnowledgeSteps {
+        switch self {
+        case .quiz:            KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2) // +0.5 / -0.5 / -0.5
+        case .listeningChoice: KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2) // +0.5 / -0.5 / -0.5
+        case .dictation:       KnowledgeSteps(correct: 4, nearMiss: -2, miss: -4) // +1 / -0.5 / -1
+        case .typing:          KnowledgeSteps(correct: 4, nearMiss: -1, miss: -2) // +1 / -0.25 / -0.5
+        }
+    }
+
+    /// Persisted in the review log and logged; only the quiz is `.quiz`.
+    var mode: PracticeMode { self == .quiz ? .quiz : .listening }
+}
+
 enum KnowledgeProgressService {
     static let minimumTier = 0
     static let maximumTier = 3
+    /// FSRS typo tolerance only (`SRSEngine.practiceGrade`/`wouldBeGrade`); the ring uses `nearMissSimilarity`.
     static let softMatchThreshold = 0.7
-    static let softMissesBeforeDrop = 2
-    /// Word games move the tier in quarters: this many same-direction steps make one tier.
-    static let gameStepsPerTier = 4
+    /// A wrong typed answer above this, strictly, is a near miss.
+    static let nearMissSimilarity = 0.5
+    /// Quarters in one tier.
+    static let quartersPerTier = 4
+    /// One net word-game step, +-0.25 tier.
+    static let gameStepQuarters = 1
 
     struct Assessment: Equatable {
         let isCorrect: Bool
@@ -29,78 +59,53 @@ enum KnowledgeProgressService {
         return word.easeFactor > 2.5 ? 3 : 2
     }
 
-    /// One word-game quarter step (-1 or +1; other values are clamped). The quarters accumulate in
-    /// `gameTierQuarters` on top of `gameTierBase`; a base that no longer matches the tier is stale
-    /// and restarts from 0. A step past a bound is dropped. Four quarters in one direction change the
-    /// tier by one and reset the accumulator. Never touches the schedule.
+    /// One word-game quarter step (-1 or +1; other values are clamped) through the shared mover.
     @discardableResult
     static func applyGameStep(_ quarters: Int, to word: Word) -> (tier: Int, tierChanged: Bool) {
-        let step = min(max(quarters, -1), 1)
+        move(min(max(quarters, -1), 1) * gameStepQuarters, on: word)
+    }
+
+    /// Moves the ring by `quarters` (4 = one tier) on the shared accumulator. A base that no
+    /// longer matches the tier is stale and restarts from 0. Whole tiers move the ring, the
+    /// signed remainder carries; quarters past 0 or 3 are dropped. Never touches the schedule.
+    @discardableResult
+    private static func move(_ quarters: Int, on word: Word) -> (tier: Int, tierChanged: Bool) {
         let current = tier(for: word)
         if word.gameTierBase != current {
             word.gameTierQuarters = 0
             word.gameTierBase = current
         }
-        guard step != 0, !(step > 0 && current == maximumTier), !(step < 0 && current == minimumTier) else {
-            return (current, false)
-        }
-        word.gameTierQuarters += step
-        if abs(word.gameTierQuarters) >= gameStepsPerTier {
-            let newTier = bounded(current + step)
-            word.knowledgeTier = newTier
-            word.gameTierQuarters = 0
-            word.gameTierBase = newTier
-            word.consecutiveSoftMisses = 0
-            return (newTier, newTier != current)
-        }
-        if word.knowledgeTier == nil { word.knowledgeTier = current }
-        return (current, false)
+        let total = word.gameTierQuarters + quarters
+        var newTier = current + total / quartersPerTier   // truncates toward zero
+        var rest = total % quartersPerTier                // sign of `total`
+        newTier = bounded(newTier)
+        if newTier == maximumTier { rest = min(rest, 0) }
+        if newTier == minimumTier { rest = max(rest, 0) }
+        word.knowledgeTier = newTier
+        word.gameTierQuarters = rest
+        word.gameTierBase = newTier
+        return (newTier, newTier != current)
     }
 
+    /// Every practice answer moves the ring by the exercise's row in `PracticeExercise.steps`.
     @discardableResult
-    static func apply(_ answer: KnowledgeAnswer, to word: Word) -> Assessment {
-        let previousTier = tier(for: word)
-        word.knowledgeTier = previousTier
-        defer {
-            if tier(for: word) != previousTier {
-                word.gameTierQuarters = 0
-                word.gameTierBase = nil
-            }
-        }
-
+    static func apply(_ answer: KnowledgeAnswer, exercise: PracticeExercise, to word: Word) -> Assessment {
+        let similarity: Double?
+        let correct: Bool
         switch answer {
         case .choice(let isCorrect):
-            word.consecutiveSoftMisses = 0
-            let newTier = bounded(previousTier + (isCorrect ? 1 : -1))
-            word.knowledgeTier = newTier
-            return Assessment(isCorrect: isCorrect, similarity: nil, tier: newTier,
-                             tierChanged: newTier != previousTier)
-
+            similarity = nil
+            correct = isCorrect
         case .typed(let expected, let submitted):
-            let score = similarity(expected: expected, submitted: submitted)
-            if score == 1 {
-                word.consecutiveSoftMisses = 0
-                let newTier = bounded(previousTier + 1)
-                word.knowledgeTier = newTier
-                return Assessment(isCorrect: true, similarity: score, tier: newTier,
-                                 tierChanged: newTier != previousTier)
-            }
-
-            var newTier = previousTier
-            if score >= softMatchThreshold {
-                word.consecutiveSoftMisses += 1
-                if word.consecutiveSoftMisses >= softMissesBeforeDrop {
-                    newTier = bounded(previousTier - 1)
-                    word.consecutiveSoftMisses = 0
-                }
-            } else {
-                newTier = bounded(previousTier - 1)
-                word.consecutiveSoftMisses = 0
-            }
-            word.knowledgeTier = newTier
-            return Assessment(isCorrect: false, similarity: score, tier: newTier,
-                             tierChanged: newTier != previousTier)
+            let score = Self.similarity(expected: expected, submitted: submitted)
+            similarity = score
+            correct = score == 1
         }
+        let steps = exercise.steps
+        let quarters = correct ? steps.correct : ((similarity ?? 0) > nearMissSimilarity ? steps.nearMiss : steps.miss)
+        let moved = move(quarters, on: word)
+        return Assessment(isCorrect: correct, similarity: similarity, tier: moved.tier,
+                          tierChanged: moved.tierChanged)
     }
 
     static func isCorrect(_ answer: KnowledgeAnswer) -> Bool {
@@ -119,7 +124,6 @@ enum KnowledgeProgressService {
     /// Catalog "I already know this": straight to the top tier.
     static func markKnown(_ word: Word) {
         word.knowledgeTier = maximumTier
-        word.consecutiveSoftMisses = 0
         word.gameTierQuarters = 0
         word.gameTierBase = nil
     }
@@ -128,14 +132,13 @@ enum KnowledgeProgressService {
         let previousTier = tier(for: word)
         let target = ringTarget(for: grade, current: previousTier)
         word.knowledgeTier = target
-        word.consecutiveSoftMisses = 0
         if target != previousTier {
             word.gameTierQuarters = 0
             word.gameTierBase = nil
         }
     }
 
-    /// Flashcards: "Good"/"Easy" climb one step (below 2 -> 2, 2 or 3 -> 3), so tier 3 needs two answers.
+    /// Flashcards are not in the coefficient table: the grade sets the ring. "Good"/"Easy" climb one step (below 2 -> 2, 2 or 3 -> 3), so tier 3 needs two answers.
     private static func ringTarget(for grade: ReviewGrade, current: Int) -> Int {
         return switch grade {
         case .again: 0

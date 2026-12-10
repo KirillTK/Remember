@@ -63,7 +63,7 @@ The user's answers, given 2026-11-30:
 - **D4: reinforcement answers change nothing on the word.** No FSRS change, and no
   `knowledgeTier`, `consecutiveSoftMisses` or `updatedAt` change. They only add to the daily
   answer totals, achievements (`.answer`) and the review log (`affectsSchedule = false`).
-  Recommendation accepted.
+  Recommendation accepted. Superseded 2026-12-10 by knowledge-scoring-service.md D3/D5/D6: reinforcement moves knowledge (and can earn the green credit); plan sets and FSRS stay untouched.
 - **D5: practices.** "вариант 1 + ввод вручную слова", i.e. quiz, listening, plus manual typing of
   the word.
   - The order is Викторина → Написание → На слух. The reasoning is in "Reinforcement stages".
@@ -116,7 +116,7 @@ In guided Listening the format is forced to audio, so it never repeats the typin
 - tier ≥ 2: dictation.
 
 The tier is never changed by reinforcement (D4), so the format depends only on the flashcard
-grade.
+grade. Superseded 2026-12-10 by knowledge-scoring-service.md D3/D5/D6: reinforcement moves knowledge (and can earn the green credit); plan sets and FSRS stay untouched. The На слух format may change after a quiz answer.
 
 ## Constraints (user instructions, verbatim)
 
@@ -342,7 +342,7 @@ extension and `SRSEngine.preview`. The grade buttons were their only production 
   `reviewLimit: session == .today ? DailyPlan.sessionReviewLimit(goalMinutes:) : nil`. This also
   applies in folder scope (`includesCatalog == false`). Free practice is detected as before.
 - `recordPracticeAnswer(word:answer:context:mode:affectsPlan: Bool = true, now:)`. When
-  `affectsPlan == false` (D4):
+  `affectsPlan == false` (D4): Superseded 2026-12-10 by knowledge-scoring-service.md D3/D5/D6: reinforcement moves knowledge (and can earn the green credit); plan sets and FSRS stay untouched.
   - no `KnowledgeProgressService.apply`, no `practiceGrade`, no word field or `updatedAt` change;
   - insert only the log entry (`SRSEngine.observation`, `wouldBeGrade`, `affectsSchedule: false`);
   - build the activity with a private `answerOnlyActivity(wordID:isCorrect:now:)`, which copies

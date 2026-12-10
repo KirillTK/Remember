@@ -29,24 +29,61 @@ struct TodayView: View {
     @ScaledMetric(relativeTo: .body) private var setTileWidth: CGFloat = 128
 
     private var words: [Word] { FolderStore.words(allWords, in: selectedFolderID, memberships: memberships) }
+    /// True while a pushed screen or another tab covers Today. Every practice answer changes the words and
+    /// today's activity, and `dayStatus` is O(words × today's IDs) (IDs are never hashed), so recomputing the
+    /// hidden dashboard on each answer froze the session; it keeps the last values and refreshes on return.
+    @State private var isCovered = false
+    @State private var lastDashboard = DashboardCache()
+
+    private struct Dashboard {
+        let status: DailyStudyStore.DayStatus
+        let batch: DailyPlan.BatchKind
+        let action: DailyPlan.HeroAction
+        let sets: [CatalogSetSummary]
+        let breakdown: StudyProgress.Breakdown
+        let forecast: StudyProgress.Forecast
+        let hardWordCount: Int
+        let wordCount: Int
+        let games: GamesEntryStatus
+    }
+
+    private final class DashboardCache {
+        var value: Dashboard?
+    }
+
+    private func dashboard(now: Date) -> Dashboard {
+        if isCovered, let cached = lastDashboard.value { return cached }
+        let words = words
+        // The hero is always the whole workspace's plan; a folder only narrows the session.
+        let status = dailyStudy.dayStatus(workspaces: workspaces, catalog: catalog,
+                                          storedWords: storedAllWords, now: now)
+        let scopePlan = DailyStudyStore.scopePlan(status.plan, includesCatalog: selectedFolderID == nil)
+        let batch = dailyStudy.batchKind(scopeWords: words, workspaceWords: allWords, scopePlan: scopePlan,
+                                         slots: status.slots, includesCatalog: selectedFolderID == nil,
+                                         catalogEntries: catalogEntries, now: now)
+        let value = Dashboard(
+            status: status, batch: batch,
+            action: DailyPlan.heroAction(planDone: status.progress.remaining == 0,
+                                         completedToday: status.progress.completed, batch: batch),
+            sets: workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedAllWords) } ?? [],
+            breakdown: StudyProgress.breakdown(words),
+            forecast: StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent),
+            hardWordCount: StudyProgress.hardWords(words).count,
+            wordCount: words.count,
+            games: GamesEntryStatus.make(pool: games.pool(for: allWords),
+                                         lastResult: workspaces.activeID.flatMap { games.lastResult(workspaceID: $0) }))
+        lastDashboard.value = value
+        return value
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
-                // The hero is always the whole workspace's plan; a folder only narrows the session.
-                let status = dailyStudy.dayStatus(workspaces: workspaces, catalog: catalog,
-                                                  storedWords: storedAllWords, now: now)
-                let scopePlan = DailyStudyStore.scopePlan(status.plan, includesCatalog: selectedFolderID == nil)
-                let batch = dailyStudy.batchKind(scopeWords: words, workspaceWords: allWords, scopePlan: scopePlan,
-                                                 slots: status.slots, includesCatalog: selectedFolderID == nil,
-                                                 catalogEntries: catalogEntries, now: now)
-                let action = DailyPlan.heroAction(planDone: status.progress.remaining == 0,
-                                                  completedToday: status.progress.completed, batch: batch)
-                let sets = workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedAllWords) } ?? []
-                let breakdown = StudyProgress.breakdown(words)
-                let forecast = StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent)
-                let hardWordCount = StudyProgress.hardWords(words).count
+                let dashboard = dashboard(now: now)
+                let status = dashboard.status
+                let batch = dashboard.batch
+                let sets = dashboard.sets
                 ScrollView {
                     VStack(alignment: .leading, spacing: AppSpacing.l) {
                         Text("Today")
@@ -67,19 +104,19 @@ struct TodayView: View {
                                              progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) },
                                              sets: sets, openSet: { path.append(CatalogRoute.set($0)) })
                             }
-                            todayHero(progress: status.progress, split: status.split, action: action,
-                                      canPractice: batch != .none || !words.isEmpty, now: now)
+                            todayHero(progress: status.progress, split: status.split, action: dashboard.action,
+                                      canPractice: batch != .none || dashboard.wordCount > 0, now: now)
                             if selectedFolderID == nil, !sets.isEmpty { setsSection(sets) }
                             TodayActionRow(icon: "text.viewfinder", title: "Point the camera at text",
                                            subtitle: "Sign, menu, book page — words straight into the dictionary",
                                            identifier: "todayCameraCard") { openScanner() }
                             if !allWords.isEmpty {
-                                gamesCard
-                                if !words.isEmpty {
-                                    StudyProgressCard(breakdown: breakdown, forecast: forecast,
-                                                      hardWordCount: hardWordCount, folderID: selectedFolderID)
+                                GamesEntryCard(status: dashboard.games) { path.append(GameRoute.picker) }
+                                if dashboard.wordCount > 0 {
+                                    StudyProgressCard(breakdown: dashboard.breakdown, forecast: dashboard.forecast,
+                                                      hardWordCount: dashboard.hardWordCount, folderID: selectedFolderID)
                                 }
-                                modeList
+                                modeList(wordCount: dashboard.wordCount)
                             }
                         }
                         achievementsRow(now: now)
@@ -110,7 +147,11 @@ struct TodayView: View {
             }
             .onChange(of: workspaces.active?.goalMinutes) { ensureDayPlan() }
             .onChange(of: allWords.count) { ensureDayPlan() }
-            .onAppear { refreshClock() }
+            .onAppear {
+                isCovered = false
+                refreshClock()
+            }
+            .onDisappear { isCovered = true }
             .onChange(of: scenePhase) {
                 if scenePhase == .active { refreshClock() }
             }
@@ -127,13 +168,6 @@ struct TodayView: View {
         refreshDate = .now
         dailyStudy.refresh(now: refreshDate)
         ensureDayPlan()
-    }
-
-    /// The warm-up card: the pool is always the whole workspace, whatever folder is selected.
-    private var gamesCard: some View {
-        let status = GamesEntryStatus.make(pool: games.pool(for: allWords),
-                                           lastResult: workspaces.activeID.flatMap { games.lastResult(workspaceID: $0) })
-        return GamesEntryCard(status: status) { path.append(GameRoute.picker) }
     }
 
     private func catalogEntries(limit: Int) -> [CatalogEntry] {
@@ -385,7 +419,7 @@ struct TodayView: View {
 
     // MARK: Modes
 
-    private var modeList: some View {
+    private func modeList(wordCount: Int) -> some View {
         let isAX = dynamicTypeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: AppSpacing.xs) {
             sectionHeader("Other practice")
@@ -395,16 +429,16 @@ struct TodayView: View {
                 } label: {
                     ModeRow(title: "Flashcards", subtitle: "Recall the translation", icon: "rectangle.on.rectangle")
                 }
-                .disabled(words.isEmpty)
+                .disabled(wordCount == 0)
                 .accessibilityIdentifier("flashcardsModeRow")
                 modeDivider(isAX: isAX)
                 NavigationLink {
                     QuizView(folderID: selectedFolderID)
                 } label: {
-                    ModeRow(title: "Quiz", subtitle: words.count >= 4 ? "Choose the correct answer" : "At least 4 words needed",
+                    ModeRow(title: "Quiz", subtitle: wordCount >= 4 ? "Choose the correct answer" : "At least 4 words needed",
                             icon: "checklist")
                 }
-                .disabled(words.count < 4)
+                .disabled(wordCount < 4)
                 .accessibilityIdentifier("quizModeRow")
                 modeDivider(isAX: isAX)
                 NavigationLink {
@@ -412,7 +446,7 @@ struct TodayView: View {
                 } label: {
                     ModeRow(title: "Listening", subtitle: "Listen and write \(workspaces.pair.term.names.adverb)", icon: "ear")
                 }
-                .disabled(words.isEmpty)
+                .disabled(wordCount == 0)
                 .accessibilityIdentifier("listeningModeRow")
             }
             .buttonStyle(TileButtonStyle())

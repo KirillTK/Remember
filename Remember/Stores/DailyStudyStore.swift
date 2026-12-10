@@ -290,7 +290,7 @@ final class DailyStudyStore {
         return SlotCounts(reviewsDone: reviewsDone, newDone: newDone, introduced: introduced)
     }
 
-    /// Today's green game credits: words that reached tier 3 through a game today (`gameMasteredIDs`), minus
+    /// Today's green game credits: words that reached tier 3 through a practice answer or a game today (`gameMasteredIDs`), minus
     /// the words the slot progress currently counts (completed, not pending, introduced or answered while
     /// due). Sticky: no tier, pending or free-practice check, so progress never goes backwards and a word
     /// is never counted by both a slot and a credit.
@@ -645,27 +645,42 @@ final class DailyStudyStore {
         return AnswerTotals(correct: correct, incorrect: answers.count - correct)
     }
 
+    /// Every answer moves the ring through `KnowledgeProgressService.apply`. `affectsPlan == false`
+    /// (guided reinforcement): FSRS and today's plan sets stay as they are; only knowledge, answer
+    /// totals and a non-scheduling log entry change (D5 of knowledge-scoring-service.md).
     @discardableResult
-    func recordPracticeAnswer(word: Word, answer: KnowledgeAnswer, context: ModelContext,
-                              mode: PracticeMode, affectsPlan: Bool = true,
+    func recordPracticeAnswer(word: Word, answer: KnowledgeAnswer, exercise: PracticeExercise,
+                              context: ModelContext, affectsPlan: Bool = true,
                               now: Date = .now) throws -> KnowledgeProgressService.Assessment {
-        if !affectsPlan {
-            return try recordAnswerOnly(word: word, answer: answer, context: context, mode: mode, now: now)
-        }
-        // Quiz and listening count toward quiz completion; derived so the two cannot disagree.
-        let isQuiz = mode != .flashcards
+        let mode = exercise.mode
         let isCorrect = KnowledgeProgressService.isCorrect(answer)
-        let next = nextActivity(wordID: word.persistentModelID, isCorrect: isCorrect, isQuiz: isQuiz,
-                                wasNew: DailyPlan.isNew(word), wasDueToday: isPlanDue(word, now: now), now: now)
-        let commit = try repository.prepareSave(next)
-        let previous = (word.knowledgeTier, word.consecutiveSoftMisses)
-        let previousGame = (word.gameTierQuarters, word.gameTierBase)
+        let previous = (tier: word.knowledgeTier, quarters: word.gameTierQuarters, base: word.gameTierBase)
         let previousSRS = SRSState(word: word)
         let previousUpdatedAt = word.updatedAt
+        func restore() {
+            (word.knowledgeTier, word.gameTierQuarters, word.gameTierBase) = previous
+            previousSRS.write(to: word)
+            word.updatedAt = previousUpdatedAt
+        }
         let isDue = word.dueDate <= now
-        let assessment = KnowledgeProgressService.apply(answer, to: word)
+        let wasLearned = KnowledgeProgressService.isLearned(word)
+        let wasNew = DailyPlan.isNew(word)
+        let wasDueToday = isPlanDue(word, now: now)
+        let assessment = KnowledgeProgressService.apply(answer, exercise: exercise, to: word)
+        var next = affectsPlan
+            ? nextActivity(wordID: word.persistentModelID, isCorrect: isCorrect, isQuiz: true,
+                           wasNew: wasNew, wasDueToday: wasDueToday, now: now)
+            : answerOnlyActivity(wordID: word.persistentModelID, isCorrect: isCorrect, now: now)
+        if !wasLearned, KnowledgeProgressService.isLearned(word) { creditGreen(word.persistentModelID, in: &next) }
+        let commit: () -> Void
+        do {
+            commit = try repository.prepareSave(next)
+        } catch {
+            restore()
+            throw error
+        }
         let entry: ReviewLogEntry?
-        if let grade = SRSEngine.practiceGrade(for: answer, isDue: isDue) {
+        if affectsPlan, let grade = SRSEngine.practiceGrade(for: answer, isDue: isDue) {
             let transition = SRSEngine.transition(grade, from: previousSRS, now: now)
             transition.after.write(to: word)
             entry = makeLogEntry(for: word, mode: mode, transition: transition, rating: grade,
@@ -680,10 +695,7 @@ final class DailyStudyStore {
         do {
             try logger.logged("word_progress.save") { try context.save() }
         } catch {
-            (word.knowledgeTier, word.consecutiveSoftMisses) = previous
-            (word.gameTierQuarters, word.gameTierBase) = previousGame
-            previousSRS.write(to: word)
-            word.updatedAt = previousUpdatedAt
+            restore()
             if let entry { discard(entry, in: context) }
             throw error
         }
@@ -692,6 +704,15 @@ final class DailyStudyStore {
         logAnswer(mode, isCorrect: isCorrect)
         changeSignal?.notify()
         return assessment
+    }
+
+    /// Green credit: a word that reached tier 3 today leads no batch as a miss and counts once.
+    private func creditGreen(_ id: PersistentIdentifier, in next: inout DailyActivity) {
+        var mastered = next.gameMasteredIDs ?? []
+        if !mastered.contains(id) { mastered.append(id) }
+        next.gameMasteredIDs = mastered
+        next.gameMissedIDs?.removeAll { $0 == id }
+        if next.gameMissedIDs?.isEmpty == true { next.gameMissedIDs = nil }
     }
 
     // MARK: Word games
@@ -721,7 +742,6 @@ final class DailyStudyStore {
         struct Snapshot {
             let word: Word
             let tier: Int?
-            let softMisses: Int
             let quarters: Int
             let base: Int?
             let updatedAt: Date?
@@ -734,7 +754,7 @@ final class DailyStudyStore {
         for step in steps where step.word.isActive && !seen.contains(step.word.persistentModelID) {
             let word = step.word
             seen.append(word.persistentModelID)
-            let snapshot = Snapshot(word: word, tier: word.knowledgeTier, softMisses: word.consecutiveSoftMisses,
+            let snapshot = Snapshot(word: word, tier: word.knowledgeTier,
                                     quarters: word.gameTierQuarters, base: word.gameTierBase,
                                     updatedAt: word.updatedAt)
             let wasLearned = KnowledgeProgressService.isLearned(word)
@@ -752,21 +772,15 @@ final class DailyStudyStore {
 
         var next = activity
         var missedIDs = next.gameMissedIDs ?? []
-        var masteredIDs = next.gameMasteredIDs ?? []
         for word in missed where word.isActive {
             let id = word.persistentModelID
             if !missedIDs.contains(id) { missedIDs.append(id) }
         }
-        for id in newlyGreen {
-            if !masteredIDs.contains(id) { masteredIDs.append(id) }
-            missedIDs.removeAll { $0 == id }
-        }
         next.gameMissedIDs = missedIDs.isEmpty ? nil : missedIDs
-        next.gameMasteredIDs = masteredIDs.isEmpty ? nil : masteredIDs
+        for id in newlyGreen { creditGreen(id, in: &next) }
         func restore() {
             for snapshot in snapshots {
                 snapshot.word.knowledgeTier = snapshot.tier
-                snapshot.word.consecutiveSoftMisses = snapshot.softMisses
                 snapshot.word.gameTierQuarters = snapshot.quarters
                 snapshot.word.gameTierBase = snapshot.base
                 snapshot.word.updatedAt = snapshot.updatedAt
@@ -802,36 +816,6 @@ final class DailyStudyStore {
         commit()
     }
 
-    /// Reinforcement (guided session): the answer is logged and counted, nothing else changes. The
-    /// word, its schedule and tier, and today's completed/pending/introduced sets stay as they are.
-    private func recordAnswerOnly(word: Word, answer: KnowledgeAnswer, context: ModelContext,
-                                  mode: PracticeMode, now: Date) throws -> KnowledgeProgressService.Assessment {
-        let isCorrect = KnowledgeProgressService.isCorrect(answer)
-        let next = answerOnlyActivity(wordID: word.persistentModelID, isCorrect: isCorrect, now: now)
-        let commit = try repository.prepareSave(next)
-        let state = SRSState(word: word)
-        let entry = makeLogEntry(for: word, mode: mode, transition: SRSEngine.observation(state, now: now),
-                                 rating: SRSEngine.wouldBeGrade(for: answer), affectsSchedule: false, now: now)
-        if let entry { context.insert(entry) }
-        do {
-            try logger.logged("word_progress.save") { try context.save() }
-        } catch {
-            if let entry { discard(entry, in: context) }
-            throw error
-        }
-        activity = next
-        commit()
-        logAnswer(mode, isCorrect: isCorrect)
-        changeSignal?.notify()
-        var similarity: Double?
-        if case .typed(let expected, let submitted) = answer {
-            similarity = KnowledgeProgressService.similarity(expected: expected, submitted: submitted)
-        }
-        return KnowledgeProgressService.Assessment(isCorrect: isCorrect, similarity: similarity,
-                                                   tier: KnowledgeProgressService.tier(for: word),
-                                                   tierChanged: false)
-    }
-
     /// Today's activity with only one more answer; every other set is copied unchanged.
     private func answerOnlyActivity(wordID: PersistentIdentifier, isCorrect: Bool, now: Date) -> DailyActivity {
         var next = calendar.isDate(activity.day, inSameDayAs: now) ? activity : DailyActivity(day: now)
@@ -857,7 +841,7 @@ final class DailyStudyStore {
                                 wasNew: DailyPlan.isNew(word), wasDueToday: isPlanDue(word, now: now), now: now)
         let commit = try repository.prepareSave(next)
         let previous = SRSState(word: word)
-        let previousKnowledge = (word.knowledgeTier, word.consecutiveSoftMisses)
+        let previousKnowledge = word.knowledgeTier
         let previousGame = (word.gameTierQuarters, word.gameTierBase)
         let previousUpdatedAt = word.updatedAt
         KnowledgeProgressService.setTier(from: grade, on: word)
@@ -871,7 +855,7 @@ final class DailyStudyStore {
             try logger.logged("word_progress.save") { try context.save() }
         } catch {
             previous.write(to: word)
-            (word.knowledgeTier, word.consecutiveSoftMisses) = previousKnowledge
+            word.knowledgeTier = previousKnowledge
             (word.gameTierQuarters, word.gameTierBase) = previousGame
             word.updatedAt = previousUpdatedAt
             if let entry { discard(entry, in: context) }

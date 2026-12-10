@@ -36,8 +36,11 @@ final class Word {
     var dueDate: Date
     var lastReviewGradeRawValue: String? = nil
     var knowledgeTier: Int? = nil
+    /// Legacy soft-miss streak; no longer read or written (see KnowledgeProgressService). Kept for
+    /// stored data and sync.
     var consecutiveSoftMisses: Int = 0
-    /// Net word-game quarter steps (-3...3) since the last full knowledge-tier change; synced.
+    /// Net quarter steps (-3...3) since the last full knowledge-tier change, from practice answers
+    /// and word games; synced.
     var gameTierQuarters: Int = 0
     /// The tier those quarters were collected on; a mismatch with the current tier means they are
     /// stale (the tier changed elsewhere) and read as 0. nil = none.

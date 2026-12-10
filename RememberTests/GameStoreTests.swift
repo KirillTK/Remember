@@ -148,8 +148,8 @@ final class GameStoreTests: XCTestCase {
     func testAPendingWordTurningGreenCreditsOne() throws {
         try dailyStudy.ensureDayPlan(workspaceID: workspace, goalMinutes: 5, workspaceWords: words,
                                      includesCatalog: false, catalogEntries: { _ in [] }, now: now)
-        try dailyStudy.recordPracticeAnswer(word: ryba, answer: .choice(isCorrect: false), context: context,
-                                            mode: .quiz, now: now)
+        try dailyStudy.recordPracticeAnswer(word: ryba, answer: .choice(isCorrect: false), exercise: .quiz,
+                                            context: context, now: now)
         ryba.knowledgeTier = 2
         ryba.gameTierQuarters = 3
         ryba.gameTierBase = 2

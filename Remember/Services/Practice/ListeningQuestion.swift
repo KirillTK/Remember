@@ -5,6 +5,14 @@ enum ListeningAnswerMode: Equatable {
     case choices
     case translation
     case dictation
+
+    var exercise: PracticeExercise {
+        switch self {
+        case .choices: .listeningChoice
+        case .translation: .typing
+        case .dictation: .dictation
+        }
+    }
 }
 
 /// How a question is asked. `.adaptive` follows the word's tier; the guided session forces

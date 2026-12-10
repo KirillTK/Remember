@@ -109,11 +109,11 @@ final class StoreLoggingTests: XCTestCase {
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now, logger: spy)
 
         try store.review(.again, to: word, context: context, now: now)
-        try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true), context: context,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true), exercise: .quiz,
+                                       context: context, now: now)
         // Review finding: listening counts toward quiz completion (isQuiz) but logs its own mode.
         try store.recordPracticeAnswer(word: word, answer: .typed(expected: "kot", submitted: "kot"),
-                                       context: context, mode: .listening, now: now)
+                                       exercise: .typing, context: context, now: now)
         XCTAssertEqual(spy.events, [.practiceAnswered, .practiceAnswered, .practiceAnswered])
         XCTAssertEqual(spy.entries[0].properties, [.mode: .name("flashcards"), .grade: .name("again"), .correct: .bool(false)])
         XCTAssertEqual(spy.entries[1].properties, [.mode: .name("quiz"), .correct: .bool(true)])
@@ -133,7 +133,7 @@ final class StoreLoggingTests: XCTestCase {
         try container.mainContext.save()
 
         try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: false),
-                                       context: container.mainContext, mode: .quiz, now: now)
+                                       exercise: .quiz, context: container.mainContext, now: now)
         try store.record(wordID: word.persistentModelID, grade: .easy, now: now)
         XCTAssertEqual(spy.entries.map(\.properties[.mode]), [.name("quiz"), .name("flashcards")])
 
@@ -141,10 +141,16 @@ final class StoreLoggingTests: XCTestCase {
         XCTAssertThrowsError(try store.review(.good, to: word, context: container.mainContext, now: now))
         let beforeSRS = SRSState(word: word)
         let beforeTier = word.knowledgeTier
+        let beforeQuarters = word.gameTierQuarters
+        let beforeBase = word.gameTierBase
+        let beforeUpdatedAt = word.updatedAt
         XCTAssertThrowsError(try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true),
-                                                            context: container.mainContext, mode: .quiz, now: now))
+                                                            exercise: .quiz, context: container.mainContext, now: now))
         XCTAssertEqual(SRSState(word: word), beforeSRS, "a failed activity encode must not touch the schedule")
         XCTAssertEqual(word.knowledgeTier, beforeTier)
+        XCTAssertEqual(word.gameTierQuarters, beforeQuarters)
+        XCTAssertEqual(word.gameTierBase, beforeBase)
+        XCTAssertEqual(word.updatedAt, beforeUpdatedAt)
         XCTAssertEqual(spy.events.suffix(2), [.storageFailed, .storageFailed])
         XCTAssertEqual(spy.entries.last?.properties[.operation], .name("daily_activity.prepare_save"))
     }
