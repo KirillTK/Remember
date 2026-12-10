@@ -175,7 +175,8 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         XCTAssertTrue(KnowledgeProgressService.isCorrect(.typed(expected: "pić / wypić", submitted: "wypić")))
         let word = makeWord(tier: 1)
 
-        let result = KnowledgeProgressService.apply(.typed(expected: "pić / wypić", submitted: "pić"), to: word)
+        let result = KnowledgeProgressService.apply(.typed(expected: "pić / wypić", submitted: "pić"),
+                                                    exercise: .typing, to: word)
 
         XCTAssertTrue(result.isCorrect)
         XCTAssertEqual(result.tier, 2)
