@@ -63,6 +63,11 @@ begin
         raise exception 'FAIL: client set created_at';
     exception when insufficient_privilege then null;
     end;
+    begin
+        update public.feedback set done = true where id = '11111111-1111-4111-8111-111111111111';
+        raise exception 'FAIL: client set done';
+    exception when insufficient_privilege then null;
+    end;
 
     begin
         insert into public.feedback (id, category, message) values (gen_random_uuid(), 'bug', repeat('x', 2001));
@@ -269,6 +274,13 @@ begin
 end $$;
 
 reset role;
+
+-- The developer marks feedback done (dashboard role) without tripping the completion trigger.
+update public.feedback set done = true where id = '11111111-1111-4111-8111-111111111111';
+do $$
+begin
+    assert (select done from public.feedback where id = '11111111-1111-4111-8111-111111111111'), 'done set';
+end $$;
 
 select 'feedback: all assertions passed' as result;
 

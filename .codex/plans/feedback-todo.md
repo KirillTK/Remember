@@ -50,7 +50,7 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
          yellow circle, studied-only = dot under the number; compact one-line legend (dot vs circle);
          AX = list of marked days):
          [streak-calendar/mockups.html](streak-calendar/mockups.html); plan: [streak-calendar.md](streak-calendar.md);
-         branch `feature/streak-calendar`. After merge: apply migration `20261205120000_study_days` + advisors
+         branch `feature/streak-calendar`, merged PR #45. Migration `20261205120000_study_days` on Supabase (checked 2026-12-05: RLS + 3 policies, both triggers, no anon grant); advisors: nothing new
 4. [ ] **Closed beta via TestFlight** (setup): paid Apple Developer Program, App Store Connect record, release
        build points at the production Supabase project, Apple/Google sign-in configured for the bundle id,
        `ITSAppUsesNonExemptEncryption = NO`; external group with a public link; collect feedback (TestFlight

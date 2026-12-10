@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Tiles Mockups</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--sec:#F0ECE1;
+  --accent:#FFD43B;--onaccent:#1C1B17;--accentText:#8A6A00;--strong:#1C1B17;--soft:#FFF3BF;
+  --mastery:#25704C;--masterySurf:#E3F1E8;--error:#B3261E;--errorSurf:#FCE8E6;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--sec:#2A2823;
+  --accentText:#FFD43B;--strong:#FFD43B;--soft:#3A3318;--mastery:#8BD3A8;--masterySurf:#1C3125;--error:#FF8A80;--errorSurf:#3B1D1A;}}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--sec:#2A2823;
+  --accentText:#FFD43B;--strong:#FFD43B;--soft:#3A3318;--mastery:#8BD3A8;--masterySurf:#1C3125;--error:#FF8A80;--errorSurf:#3B1D1A;}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d5ca;font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#1C1B17;padding:16px}
+:root[data-theme="dark"] body{background:#000}
+h1{font-size:22px;margin:0 0 4px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.top button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #888;background:#fff;cursor:pointer}
+.dir{margin:28px 0 8px}
+.dir h2{font-size:18px;margin:0}
+.dir p{margin:4px 0 0;max-width:820px;color:#444}
+:root[data-theme="dark"] .dir p,:root[data-theme="dark"] h1,:root[data-theme="dark"] .dir h2{color:#ddd}
+.row{display:flex;gap:20px;overflow-x:auto;padding-bottom:8px}
+.phone{flex:0 0 340px;height:700px;background:var(--bg);color:var(--ink);border-radius:44px;border:10px solid #111;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.cap{font-size:12px;text-align:center;color:#555;margin-top:6px}
+.nav{padding:44px 20px 6px;text-align:center;font-weight:600}
+.step{padding:4px 20px 8px}
+.caps{display:flex;gap:4px;margin-bottom:8px}
+.caps i{flex:1;height:5px;border-radius:3px;background:var(--sec)}
+.caps i.on{background:var(--strong)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle)}
+.content{padding:8px 20px 20px;display:flex;flex-direction:column;gap:20px;flex:1}
+.prog{height:6px;border-radius:3px;background:var(--sec)}
+.prog b{display:block;height:100%;border-radius:3px;background:var(--strong)}
+.prompt{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.prompt .t{font-size:14px;font-weight:500;color:var(--subtle)}
+.prompt .w{font-size:30px;font-weight:700}
+.spk{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:18px}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.slot{width:34px;height:44px;border-radius:10px;border:1.5px dashed var(--subtle);display:grid;place-items:center;font-size:22px;font-weight:700;background:transparent}
+.slot.f{border:1.5px solid var(--border);background:var(--card)}
+.slot.fixed{border:none;background:transparent;color:var(--subtle)}
+.slot.cur{border:2px solid var(--strong)}
+.slot.ok{background:var(--masterySurf);border-color:var(--mastery);color:var(--mastery)}
+.slot.bad{background:var(--errorSurf);border-color:var(--error);color:var(--error)}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tile{min-width:46px;height:50px;padding:0 10px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:22px;font-weight:600;box-shadow:0 2px 0 var(--border)}
+.tile.used{opacity:.25;box-shadow:none}
+.btn{height:50px;border-radius:16px;background:var(--accent);color:var(--onaccent);font-weight:700;display:grid;place-items:center}
+.btn.dis{opacity:.4}
+.link{color:var(--accentText);font-weight:600;text-align:center;font-size:15px}
+.fb{border-radius:12px;padding:12px;text-align:center;font-size:14px;font-weight:600}
+.fb.ok{background:var(--masterySurf);color:var(--mastery)}
+.fb.bad{background:var(--errorSurf);color:var(--error)}
+.fb small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.spacer{flex:1}
+.list{background:var(--card);border:1px solid var(--border);border-radius:18px}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px 16px}
+.mrow+.mrow{border-top:1px solid var(--border);margin-left:60px;padding-left:0}
+.ti{width:32px;height:32px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:16px}
+.mrow h4{margin:0;font-size:16px}.mrow span{font-size:13px;color:var(--subtle)}
+.mrow .ch{margin-left:auto;color:var(--subtle)}
+.mrow.new{background:var(--soft);border-radius:0}
+.hdr{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:0 4px 8px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>Новый шаг: «Собери слово»</h1><div>Remember · после «Аудио», до «Правописания» · и в Other practice</div></div>
+  <button onclick="document.documentElement.dataset.theme='light'">Light</button>
+  <button onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+</div>
+
+<!-- ============ A ============ -->
+<div class="dir"><h2>A. Собери всё слово из перемешанных букв (рекомендую)</h2>
+<p>Перевод сверху, пустые ячейки по числу букв. Внизу — все буквы слова вперемешку + 2–3 лишние, подобранные «опасными» польскими парами (a/ą, e/ę, z/ż/ź, l/ł, o/ó, s/ś, c/ć, n/ń). Тап по плитке — буква встаёт в следующую ячейку; тап по заполненной ячейке — возвращает букву. Когда все ячейки заполнены — «Проверить». Самая простая модель: ответ = собранная строка, проверка той же функцией, что и при вводе с клавиатуры.</p></div>
+<div class="row">
+  <div><div class="phone">
+    <div class="nav">‹ &nbsp;&nbsp;&nbsp;&nbsp;Сегодня</div>
+    <div class="step"><div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="kicker">Шаг 4 из 5 · Собери слово</div></div>
+    <div class="content">
+      <div class="prog"><b style="width:30%"></b></div>
+      <div class="prompt"><div class="t">Собери слово по-польски</div><div class="w">яблоко</div><div class="spk">🔊</div></div>
+      <div class="slots"><div class="slot f">j</div><div class="slot f">a</div><div class="slot cur"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+      <div class="tiles"><div class="tile">ł</div><div class="tile used">a</div><div class="tile">k</div><div class="tile">b</div><div class="tile used">j</div><div class="tile">o</div><div class="tile">ą</div><div class="tile">ł</div><div class="tile">l</div><div class="tile">o</div></div>
+      <div class="spacer"></div>
+      <div class="link">Стереть</div>
+      <div class="btn dis">Проверить</div>
+    </div>
+  </div><div class="cap">A1 · в процессе</div></div>
+
+  <div><div class="phone">
+    <div class="nav">‹ &nbsp;&nbsp;&nbsp;&nbsp;Сегодня</div>
+    <div class="step"><div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="kicker">Шаг 4 из 5 · Собери слово</div></div>
+    <div class="content">
+      <div class="prog"><b style="width:40%"></b></div>
+      <div class="prompt"><div class="t">Собери слово по-польски</div><div class="w">яблоко</div><div class="spk">🔊</div></div>
+      <div class="slots"><div class="slot ok">j</div><div class="slot ok">a</div><div class="slot ok">b</div><div class="slot bad">l</div><div class="slot ok">k</div><div class="slot ok">o</div></div>
+      <div class="fb bad">✕ Правильный ответ: jabłko — яблоко<small>Ваш ответ: jablko</small></div>
+      <div class="spacer"></div>
+      <div class="btn">Следующий вопрос</div>
+    </div>
+  </div><div class="cap">A2 · ошибка: неверные буквы помечены ✕ цветом + текстом</div></div>
+
+  <div><div class="phone">
+    <div class="nav">‹ &nbsp;&nbsp;&nbsp;&nbsp;Сегодня</div>
+    <div class="step"><div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="kicker">Шаг 4 из 5 · Собери слово</div></div>
+    <div class="content">
+      <div class="prog"><b style="width:50%"></b></div>
+      <div class="prompt"><div class="t">Собери слово по-польски</div><div class="w">дом</div><div class="spk">🔊</div></div>
+      <div class="slots"><div class="slot ok">d</div><div class="slot ok">o</div><div class="slot ok">m</div></div>
+      <div class="fb ok">✓ Верно!<small>dom — дом</small></div>
+      <div class="spacer"></div>
+      <div class="btn">Следующий вопрос</div>
+    </div>
+  </div><div class="cap">A3 · верно (автопереход через 4 с, как в аудио)</div></div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="dir"><h2>B. Заполни пропуски (часть букв уже стоит)</h2>
+<p>Слово показано частично: ~половина букв (всегда с диакритикой — ą, ł, ż…) скрыта. Плитки — только скрытые буквы + их «пары-обманки». Легче A, сильнее учит именно трудным буквам. Ступенька к полному вводу. Минус: на коротких словах (2–3 буквы) почти нечего скрывать.</p></div>
+<div class="row">
+  <div><div class="phone">
+    <div class="nav">‹ &nbsp;&nbsp;&nbsp;&nbsp;Сегодня</div>
+    <div class="step"><div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="kicker">Шаг 4 из 5 · Собери слово</div></div>
+    <div class="content">
+      <div class="prog"><b style="width:30%"></b></div>
+      <div class="prompt"><div class="t">Вставь пропущенные буквы</div><div class="w">яблоко</div><div class="spk">🔊</div></div>
+      <div class="slots"><div class="slot fixed">j</div><div class="slot cur"></div><div class="slot fixed">b</div><div class="slot"></div><div class="slot fixed">k</div><div class="slot"></div></div>
+      <div class="tiles"><div class="tile">a</div><div class="tile">ą</div><div class="tile">l</div><div class="tile">ł</div><div class="tile">o</div><div class="tile">ó</div></div>
+      <div class="spacer"></div>
+      <div class="btn dis">Проверить</div>
+    </div>
+  </div><div class="cap">B1 · в процессе</div></div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="dir"><h2>C. Собери из кусочков (слоги / блоки по 2–3 буквы)</h2>
+<p>Как A, но плитки — куски слова (ja · bł · ko) + 1–2 обманки (bl, ką). Быстрее для длинных слов и фраз, меньше тапов. Минус: деление на слоги — отдельная логика, для фраз и коротких слов слабее.</p></div>
+<div class="row">
+  <div><div class="phone">
+    <div class="nav">‹ &nbsp;&nbsp;&nbsp;&nbsp;Сегодня</div>
+    <div class="step"><div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="kicker">Шаг 4 из 5 · Собери слово</div></div>
+    <div class="content">
+      <div class="prog"><b style="width:30%"></b></div>
+      <div class="prompt"><div class="t">Собери слово по-польски</div><div class="w">яблоко</div><div class="spk">🔊</div></div>
+      <div class="slots"><div class="slot f" style="width:auto;padding:0 10px">ja</div><div class="slot cur" style="width:48px"></div><div class="slot" style="width:48px"></div></div>
+      <div class="tiles"><div class="tile">ko</div><div class="tile">bl</div><div class="tile used">ja</div><div class="tile">bł</div><div class="tile">ką</div></div>
+      <div class="spacer"></div>
+      <div class="btn dis">Проверить</div>
+    </div>
+  </div><div class="cap">C1 · в процессе</div></div>
+</div>
+
+<!-- ============ Other practice ============ -->
+<div class="dir"><h2>Other practice: новая строка (для любого варианта)</h2>
+<p>Строка между «Квиз» и «Аудирование». Без отдельного экрана результатов — переиспользует экран итогов аудирования (N из M, «Попробовать снова»).</p></div>
+<div class="row">
+  <div><div class="phone">
+    <div class="nav" style="text-align:left;font-size:28px;font-weight:800">Сегодня</div>
+    <div class="content">
+      <div class="hdr">Other practice</div>
+      <div class="list">
+        <div class="mrow"><div class="ti">▭</div><div><h4>Карточки</h4><span>Вспомни перевод</span></div><div class="ch">›</div></div>
+        <div class="mrow"><div class="ti">☑</div><div><h4>Квиз</h4><span>Выбери правильный ответ</span></div><div class="ch">›</div></div>
+        <div class="mrow"><div class="ti">Aa</div><div><h4>Собери слово</h4><span>Составь слово из букв</span></div><div class="ch">›</div></div>
+        <div class="mrow"><div class="ti">👂</div><div><h4>Аудирование</h4><span>Слушай и пиши по-польски</span></div><div class="ch">›</div></div>
+      </div>
+    </div>
+  </div><div class="cap">Other practice</div></div>
+</div>
+</body>
+</html>

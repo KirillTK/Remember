@@ -154,6 +154,33 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         XCTAssertEqual(KnowledgeProgressService.similarity(expected: "woda", submitted: ""), 0)
     }
 
+    func testSimilarityAcceptsAnyOneSlashVariantOrTheWholeString() {
+        let expected = "pić / wypić"
+        for submitted in ["pić", "wypić", " WYPIĆ ", "pić / wypić", "pić/wypić"] {
+            XCTAssertEqual(KnowledgeProgressService.similarity(expected: expected, submitted: submitted), 1, submitted)
+        }
+        XCTAssertEqual(KnowledgeProgressService.similarity(expected: expected, submitted: "wypic"), 0.8, accuracy: 0.0001)
+    }
+
+    func testSimilarityIgnoresEmptySlashSegments() {
+        XCTAssertEqual(KnowledgeProgressService.similarity(expected: "pić //", submitted: "pić"), 1)
+        XCTAssertEqual(KnowledgeProgressService.similarity(expected: "/ pić", submitted: "pić"), 1)
+        XCTAssertEqual(KnowledgeProgressService.similarity(expected: "pić/", submitted: "pić"), 1)
+        XCTAssertEqual(KnowledgeProgressService.similarity(expected: "pić / wypić", submitted: ""), 0)
+        XCTAssertLessThan(KnowledgeProgressService.similarity(expected: "pić / wypić", submitted: "/"), 1)
+        XCTAssertEqual(KnowledgeProgressService.similarity(expected: "/", submitted: "/"), 0)
+    }
+
+    func testTypedSlashVariantIsCorrectAndRaisesTier() {
+        XCTAssertTrue(KnowledgeProgressService.isCorrect(.typed(expected: "pić / wypić", submitted: "wypić")))
+        let word = makeWord(tier: 1)
+
+        let result = KnowledgeProgressService.apply(.typed(expected: "pić / wypić", submitted: "pić"), to: word)
+
+        XCTAssertTrue(result.isCorrect)
+        XCTAssertEqual(result.tier, 2)
+    }
+
     private func makeWord(tier: Int?, softMisses: Int = 0) -> Word {
         let word = Word(russian: "вода", polish: "woda", side: .term)
         word.knowledgeTier = tier
