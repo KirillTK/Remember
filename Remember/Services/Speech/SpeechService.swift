@@ -9,16 +9,17 @@ final class SpeechService {
 
     private init() {}
 
+    // Sync so a speak queued earlier can't play after stop, and callers can reconfigure the session right after.
     func stop() {
-        synthesizer.stopSpeaking(at: .immediate)
+        queue.sync { _ = synthesizer.stopSpeaking(at: .immediate) }
     }
 
     func speak(_ text: String, language: Language) {
-        stop()
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: language.speechCode)
         utterance.rate = 0.45
         queue.async { [synthesizer] in
+            synthesizer.stopSpeaking(at: .immediate)
             // Capture changes the shared category; restore silent-mode playback each time.
             try? AVAudioSession.sharedInstance().setCategory(.playback, options: .duckOthers)
             try? AVAudioSession.sharedInstance().setActive(true)
