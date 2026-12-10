@@ -55,8 +55,8 @@ final class SoftDeleteExclusionTests: XCTestCase {
         let store = DailyStudyStore(defaults: defaults, calendar: calendar, now: now)
         second.repetitions = 2
         second.intervalDays = 3
-        try store.recordPracticeAnswer(word: second, answer: .choice(isCorrect: false), context: context,
-                                       mode: .quiz, now: now)
+        try store.recordPracticeAnswer(word: second, answer: .choice(isCorrect: false), exercise: .quiz,
+                                       context: context, now: now)
         let secondSRS = SRSState(word: second)
         XCTAssertEqual(second.lapseCount, 1)
         second.markDeleted(now: now)

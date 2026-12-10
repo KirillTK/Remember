@@ -118,18 +118,20 @@ A horizontal category/count strip filters the dictionary alongside text search.
 explicitly save the same `Word` → record daily activity. The saved card grade
 selects the listening practice format from the shared confidence tier: tiers 0–1
 play a Polish word for four-choice recognition, tier 2 asks for Polish spelling
-from a Russian prompt, and tier 3 plays the Polish word for dictation. Exact typed
-answers raise one tier; normalized Levenshtein similarity of at least 70% counts
-as a soft miss and lowers a tier after two consecutive misses, while lower scores
-lower a tier immediately. Choice answers move one tier up or down; flashcard
-self-ratings set the tier directly. Existing records derive an initial tier from
+from a Russian prompt, and tier 3 plays the Polish word for dictation. Every
+quiz/listening/typing answer moves the ring through `KnowledgeProgressService.apply(_:exercise:to:)`
+by the coefficient table `PracticeExercise.steps` (quarters of a tier on
+`gameTierQuarters`/`gameTierBase`, the remainder carries across kinds and games, bounded
+0…3): quiz and listening choices ±0.5; dictation +1, −0.5 for a wrong answer with similarity
+> 50 %, else −1; typing (the translation task) +1, −0.25 / −0.5. A new practice adds one
+`PracticeExercise` case and its row. Flashcard self-ratings set the tier directly. Existing records derive an initial tier from
 their saved card grade or SRS state. `DailyStudyStore.review`
 restores only that word's prior SRS fields if saving fails; the screen reports the
 failure and does not advance. Each quiz question carries its source word's stable
 identifier. Quiz/listening answers update confidence and daily activity together.
 They also schedule due words (`SRSEngine.practiceGrade`): a correct answer on a due
 word schedules like Good, a wrong one like Again (with the FSRS lapse rule), a typed soft
-miss changes nothing, and a not-due word's schedule and `lapseCount` are never changed
+miss changes nothing (typo tolerance `softMatchThreshold` 0.7, FSRS only), and a not-due word's schedule and `lapseCount` are never changed
 (a wrong answer still makes it pending, so the flashcard self-grade decides). A failed
 save restores the word's prior confidence, FSRS/SRS and lapse state and leaves no log entry. Selecting an answer persists activity before local feedback;
 Back retains accepted answers even in an unfinished quiz.
@@ -146,9 +148,11 @@ at any point. The reinforcement words are the distinct words graded in the cards
 worst grade, at most 10). They run through `PracticeRun` (`wordIDs`, `format`, `finish`). Написание is the
 forced `ListeningFormat.typing` (the translation task); На слух is `.audio` (four choices at tiers 0–1,
 else dictation), so the two never repeat each other. Reinforcement answers use
-`recordPracticeAnswer(affectsPlan: false)`: only the review log (`affectsSchedule = false`), the daily
-answer totals and achievements `.answer` change. No FSRS state, tier, soft misses, `updatedAt`, completed,
-pending or introduced set, and no `Word` write. `QuizQuestion` lives in `Services/Practice`. The summary adds a «Сегодня» card (`DayProgressCard`): the `MarkerProgressBar` of the whole workspace plan (`dayStatus`) from the value at session start to the value at the end (`DailyPlan.dayCard`; no animation with Reduce Motion). Practice screens (guided session, flashcards, quiz, listening) hide the tab bar with `.toolbar(.hidden, for: .tabBar)`. Listening feedback shows `term — translation` after every answer (`ListeningQuestion.answerWithTranslation`).
+`recordPracticeAnswer(affectsPlan: false)`: they move the knowledge ring exactly like standalone
+practice (same table, `updatedAt` bumps), and add to the review log (`affectsSchedule = false`), the daily
+answer totals and achievements `.answer`. No FSRS change and no completed, pending, quiz-completed,
+introduced, due-today or game-list change, so the hero counts come from the cards only. A word can reach
+tier 3 within one session. `QuizQuestion` lives in `Services/Practice`. The summary adds a «Сегодня» card (`DayProgressCard`): the `MarkerProgressBar` of the whole workspace plan (`dayStatus`) from the value at session start to the value at the end (`DailyPlan.dayCard`; no animation with Reduce Motion). Practice screens (guided session, flashcards, quiz, listening) hide the tab bar with `.toolbar(.hidden, for: .tabBar)`. Listening feedback shows `term — translation` after every answer (`ListeningQuestion.answerWithTranslation`).
 
 **Study progress:** `Services/Practice/StudyProgress.swift` (pure) turns a scoped word list into
 the Today «Прогресс» card: learned (`KnowledgeProgressService.isLearned`: knowledge ring at tier 3, the one "learned" measure) / learning /
@@ -200,9 +204,9 @@ separately reports unique words and total answers.
   `nextBatch` leads with them (`DailyPlan.leadingGameMisses`, at most 10 words, `.none` becomes `.offPlan`); it is a
   separate list on purpose (not `pendingIDs`: that would change completion and slots). In the whole-workspace scope
   every miss leads, in a folder scope only that folder's misses (the rest lead once the filter is cleared). A
-  plan-affecting answer (flashcards, quiz, listening) takes the word off the list; reinforcement does not.
+  plan-affecting answer (flashcards, quiz, listening) takes the word off the list; reinforcement does not, but reaching tier 3 (credit) also takes the word off the list.
 - `DailyActivity.gameMasteredIDs` (optional, day-scoped) is the live green credit: words that reached knowledge tier 3
-  through a game today. `dayStatus` adds the credits not already counted by a slot to the slot progress, capped at M
+  through any practice answer (quiz, listening, dictation, typing; standalone or guided reinforcement) or a game (`creditGreen`, shared by `recordPracticeAnswer` and `recordGameRound`). `dayStatus` adds the credits not already counted by a slot to the slot progress, capped at M
   (`DailyPlan.creditedProgress`); the excess is `DayStatus.gameBeyondPlan`. The credit is sticky until midnight (losing
   tier 3, turning pending or free practice does not remove it; a word is never counted by both a slot and a credit).
   A credited, non-pending word is skipped by today's batches but keeps its FSRS due date.
@@ -226,12 +230,13 @@ separately reports unique words and total answers.
   interval or lapses. `DailyStudyStore.recordGameRound` is the only write: one net quarter step per word per round
   (wrong or timeout wins), the miss list and the green credit, one change signal per round, full rollback on a failed save.
   Memory gives no misses and no knowledge change.
-- **Knowledge steps:** each net step is ±0.25 tier (`KnowledgeProgressService.applyGameStep`, bounded 0…3, a step past
-  a bound is dropped). The accumulator is `Word.gameTierQuarters` with `gameTierBase`; any full tier change (quiz,
-  flashcard grade, game, sync pull) resets it, and a base that no longer matches the tier reads as stale (0), which also
+- **Knowledge steps:** each net step is ±0.25 tier (`gameStepQuarters`, `KnowledgeProgressService.applyGameStep`)
+  through the same mover as practice answers (bounded 0…3, a step past a bound is dropped). The accumulator is
+  `Word.gameTierQuarters` with `gameTierBase`, shared with quiz/listening/typing (their remainders carry);
+  flashcard grades, `markKnown` and sync pulls set the tier directly, and a base that no longer matches the tier reads as stale (0), which also
   neutralizes older clients that change the tier without the counter. A changed tier or counter bumps `updatedAt` once.
   Both fields sync with the word (last-write-wins).
-- **"Green" in games** means knowledge tier 3 (the ring), the same as the Progress card's «выучено» (`isLearned`). Flashcard Good/Easy move the ring one step (below 2 -> 2, 2 or 3 -> 3), so tier 3 takes two answers; quiz, listening and game steps are unchanged.
+- **"Green" in games** means knowledge tier 3 (the ring), the same as the Progress card's «выучено» (`isLearned`). Flashcard Good/Easy move the ring one step (below 2 -> 2, 2 or 3 -> 3), so tier 3 takes two answers; quiz, listening, typing and game moves follow the coefficient table.
 - **Future hooks:** `GamePool.make(targets:filler:)` for a guided stage or weak-word decks, `GameConfig.startLevel` for
   workouts, `recordGameRound` for any host. A finished game counts as a study day for the streak.
 
@@ -387,8 +392,8 @@ existing duplicate behaviour and is accepted; neither word is deleted.
 
 `public.words.lapse_count` (migration `20261122120000_words_lapse_count.sql`, defaulted, CHECK >= 0)
 syncs `Word.lapseCount`.
-`public.words.game_tier_quarters` / `game_tier_base` (migration `20261202120000_words_game_tier.sql`, defaulted, CHECK ranges) sync the word-game
-accumulator with the word (last-write-wins). `RemoteRecordValidator.validGameTier` never rejects a row: an out-of-range or inconsistent
+`public.words.game_tier_quarters` / `game_tier_base` (migration `20261202120000_words_game_tier.sql`, defaulted, CHECK ranges) sync the knowledge quarter accumulator (practice answers and games)
+with the word (last-write-wins). `RemoteRecordValidator.validGameTier` never rejects a row: an out-of-range or inconsistent
 counter becomes the defaults `(0, nil)`; push sends the validated values, pull sets tier and counter from the same row.
 
 `public.words.fsrs_state/stability/difficulty/learning_step/last_review` (migration

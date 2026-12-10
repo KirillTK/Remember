@@ -88,7 +88,7 @@ final class SaveFailureRestoreTests: XCTestCase {
         let store = DailyStudyStore(repository: repository, now: t0)
 
         XCTAssertThrowsError(try store.recordPracticeAnswer(
-            word: word, answer: .choice(isCorrect: false), context: container.mainContext, mode: .quiz,
+            word: word, answer: .choice(isCorrect: false), exercise: .quiz, context: container.mainContext,
             now: t0.addingTimeInterval(60)))
 
         XCTAssertEqual(SRSState(word: word), before)
@@ -125,14 +125,14 @@ final class SaveFailureRestoreTests: XCTestCase {
         assertNoPendingLogEntry(in: context, container: container)
 
         XCTAssertThrowsError(try store.recordPracticeAnswer(
-            word: word, answer: .choice(isCorrect: false), context: context, mode: .quiz,
+            word: word, answer: .choice(isCorrect: false), exercise: .quiz, context: context,
             now: t0.addingTimeInterval(60)))
         XCTAssertEqual(SRSState(word: word), before)
         assertNoPendingLogEntry(in: context, container: container)
         // A non-scheduling answer that fails to save leaves no entry either.
         word.dueDate = t0.addingTimeInterval(86_400)
         XCTAssertThrowsError(try store.recordPracticeAnswer(
-            word: word, answer: .choice(isCorrect: true), context: context, mode: .quiz,
+            word: word, answer: .choice(isCorrect: true), exercise: .quiz, context: context,
             now: t0.addingTimeInterval(60)))
         assertNoPendingLogEntry(in: context, container: container)
     }
@@ -172,12 +172,30 @@ final class SaveFailureRestoreTests: XCTestCase {
         let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: t0)
 
         XCTAssertThrowsError(try store.recordPracticeAnswer(
-            word: word, answer: .choice(isCorrect: true), context: container.mainContext, mode: .quiz,
+            word: word, answer: .choice(isCorrect: true), exercise: .quiz, context: container.mainContext,
             now: t0.addingTimeInterval(60)))
 
         XCTAssertEqual(word.knowledgeTier, 2)
-        XCTAssertEqual(word.gameTierQuarters, 3, "apply reset the counter; a failed save must put it back")
+        XCTAssertEqual(word.gameTierQuarters, 3, "apply moved the counter; a failed save must put it back")
         XCTAssertEqual(word.gameTierBase, 2)
+    }
+
+    func testAFailedPracticeSaveRollsTheCreditBack() throws {
+        let container = try readOnlyContainer()
+        let word = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Word>()).first)
+        word.knowledgeTier = 2
+        let updatedAt = word.updatedAt
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, now: t0)
+
+        for affectsPlan in [true, false] {
+            XCTAssertThrowsError(try store.recordPracticeAnswer(
+                word: word, answer: .typed(expected: "woda", submitted: "woda"), exercise: .typing,
+                context: container.mainContext, affectsPlan: affectsPlan, now: t0.addingTimeInterval(60)))
+            XCTAssertEqual(word.knowledgeTier, 2)
+            XCTAssertEqual(word.updatedAt, updatedAt)
+            XCTAssertNil(repository.stored?.gameMasteredIDs)
+        }
     }
 
     func testReviewRestoresTheGameCounterWhenSaveFails() throws {

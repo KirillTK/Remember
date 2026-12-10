@@ -198,4 +198,10 @@ final class ListeningQuestionTests: XCTestCase {
         word.translation = "  "
         XCTAssertEqual(ListeningQuestion.question(for: word, among: [word]).answerWithTranslation, "sześć")
     }
+
+    func testAnswerModeMapsToItsExercise() {
+        XCTAssertEqual(ListeningAnswerMode.choices.exercise, .listeningChoice)
+        XCTAssertEqual(ListeningAnswerMode.translation.exercise, .typing)
+        XCTAssertEqual(ListeningAnswerMode.dictation.exercise, .dictation)
+    }
 }

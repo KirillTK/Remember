@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 
 /// The guided Today session: flashcards, then a quiz, listening and spelling with the words just
-/// graded, as one workout under a persistent step header. Reinforcement answers never change a
-/// word or today's plan (`PracticeRun`); stage rules live in `GuidedSession`.
+/// graded, as one workout under a persistent step header. Reinforcement answers
+/// (`PracticeRun`) change only the word's knowledge, never today's plan; stage rules live in
+/// `GuidedSession`.
 struct TodaySessionView: View {
     let folderID: UUID?
     let session: FlashcardSession

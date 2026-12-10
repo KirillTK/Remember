@@ -77,11 +77,11 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 0, remaining: 0))
         for word in all.prefix(2) {
             _ = try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true),
-                                               context: container.mainContext, mode: .quiz, now: now)
+                                               exercise: .quiz, context: container.mainContext, now: now)
         }
         for word in all.dropFirst(2) {
             _ = try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: false),
-                                               context: container.mainContext, mode: .quiz, now: now)
+                                               exercise: .quiz, context: container.mainContext, now: now)
         }
         XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 2, remaining: 3))
     }

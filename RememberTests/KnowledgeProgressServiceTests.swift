@@ -2,66 +2,136 @@ import XCTest
 @testable import Remember
 
 final class KnowledgeProgressServiceTests: XCTestCase {
-    func testTypedExactAnswerRaisesTierAndClearsSoftMisses() {
+    func testTypingExactAnswerRaisesTierAndLeavesSoftMisses() {
         let word = makeWord(tier: 2, softMisses: 1)
 
-        let result = KnowledgeProgressService.apply(.typed(expected: "łódź", submitted: " ŁÓDŹ "), to: word)
+        let result = KnowledgeProgressService.apply(.typed(expected: "łódź", submitted: " ŁÓDŹ "),
+                                                    exercise: .typing, to: word)
 
         XCTAssertTrue(result.isCorrect)
         XCTAssertEqual(result.tier, 3)
-        XCTAssertEqual(word.consecutiveSoftMisses, 0)
-    }
-
-    func testSeventyPercentNearMissDropsTierOnlyAfterTwoConsecutiveMisses() {
-        let word = makeWord(tier: 3)
-        let expected = "abcdefghij"
-        let seventyPercentMatch = "abcdeXgXYj"
-
-        let first = KnowledgeProgressService.apply(.typed(expected: expected, submitted: seventyPercentMatch), to: word)
-        XCTAssertEqual(first.similarity ?? -1, 0.7, accuracy: 0.0001)
-        XCTAssertEqual(first.tier, 3)
         XCTAssertEqual(word.consecutiveSoftMisses, 1)
-
-        let second = KnowledgeProgressService.apply(.typed(expected: expected, submitted: seventyPercentMatch), to: word)
-        XCTAssertEqual(second.tier, 2)
-        XCTAssertEqual(word.consecutiveSoftMisses, 0)
     }
 
-    func testBelowSeventyPercentDropsTierImmediately() {
-        let word = makeWord(tier: 3)
-
-        let result = KnowledgeProgressService.apply(.typed(expected: "abcdefghij", submitted: "abcdXXXXXX"), to: word)
-
-        XCTAssertEqual(result.similarity ?? -1, 0.4, accuracy: 0.0001)
-        XCTAssertEqual(result.tier, 2)
-        XCTAssertEqual(word.consecutiveSoftMisses, 0)
+    func testCoefficientTableMatchesTheSpec() {
+        XCTAssertEqual(PracticeExercise.quiz.steps, KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2))
+        XCTAssertEqual(PracticeExercise.listeningChoice.steps, KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2))
+        XCTAssertEqual(PracticeExercise.dictation.steps, KnowledgeSteps(correct: 4, nearMiss: -2, miss: -4))
+        XCTAssertEqual(PracticeExercise.typing.steps, KnowledgeSteps(correct: 4, nearMiss: -1, miss: -2))
     }
 
-    func testCorrectTypedAnswerClearsSoftMissStreak() {
-        let word = makeWord(tier: 3, softMisses: 1)
+    private let expected = "abcdefghij"
+    private let near = "abcdefXXXX"      // 0.6
+    private let boundary = "abcdeXXXXX"  // 0.5
+    private let far = "aXXXXXXXXX"       // 0.1
 
-        _ = KnowledgeProgressService.apply(.typed(expected: "woda", submitted: "woda"), to: word)
-
-        XCTAssertEqual(word.consecutiveSoftMisses, 0)
-        XCTAssertEqual(word.knowledgeTier, 3)
+    func testEveryTableRow() {
+        let typed = { (submitted: String) in KnowledgeAnswer.typed(expected: self.expected, submitted: submitted) }
+        let rows: [(PracticeExercise, KnowledgeAnswer, Bool, Double?, Int, Int, Bool)] = [
+            (.quiz, .choice(isCorrect: true), true, nil, 1, 2, false),
+            (.quiz, .choice(isCorrect: false), false, nil, 1, -2, false),
+            (.listeningChoice, .choice(isCorrect: true), true, nil, 1, 2, false),
+            (.listeningChoice, .choice(isCorrect: false), false, nil, 1, -2, false),
+            (.dictation, typed(expected), true, 1, 2, 0, true),
+            (.dictation, typed(near), false, 0.6, 1, -2, false),
+            (.dictation, typed(boundary), false, 0.5, 0, 0, true),
+            (.dictation, typed(far), false, 0.1, 0, 0, true),
+            (.typing, typed(expected), true, 1, 2, 0, true),
+            (.typing, typed(near), false, 0.6, 1, -1, false),
+            (.typing, typed(boundary), false, 0.5, 1, -2, false),
+            (.typing, typed(far), false, 0.1, 1, -2, false),
+        ]
+        for (exercise, answer, isCorrect, similarity, tier, quarters, changed) in rows {
+            let word = gameWord(tier: 1, quarters: 0, base: 1)
+            let result = KnowledgeProgressService.apply(answer, exercise: exercise, to: word)
+            let label = "\(exercise) \(answer)"
+            XCTAssertEqual(result.isCorrect, isCorrect, label)
+            XCTAssertEqual(result.similarity ?? -1, similarity ?? -1, accuracy: 0.0001, label)
+            XCTAssertEqual(result.tier, tier, label)
+            XCTAssertEqual(word.gameTierQuarters, quarters, label)
+            XCTAssertEqual(result.tierChanged, changed, label)
+        }
     }
 
-    func testChoiceAnswersMoveOneTierAndStayWithinBounds() {
-        let word = makeWord(tier: 0)
-        XCTAssertEqual(KnowledgeProgressService.apply(.choice(isCorrect: false), to: word).tier, 0)
-        XCTAssertEqual(KnowledgeProgressService.apply(.choice(isCorrect: true), to: word).tier, 1)
-        word.knowledgeTier = 3
-        XCTAssertEqual(KnowledgeProgressService.apply(.choice(isCorrect: true), to: word).tier, 3)
-        XCTAssertEqual(KnowledgeProgressService.apply(.choice(isCorrect: false), to: word).tier, 2)
+    func testSimilarityExactlyHalfIsAMissNotANearMiss() {
+        for (exercise, miss, nearMiss) in [(PracticeExercise.dictation, -2, -2 + 0), (.typing, -2, -1)] {
+            let half = gameWord(tier: 2, quarters: 0, base: 2)
+            KnowledgeProgressService.apply(.typed(expected: expected, submitted: boundary), exercise: exercise, to: half)
+            let sixty = gameWord(tier: 2, quarters: 0, base: 2)
+            KnowledgeProgressService.apply(.typed(expected: expected, submitted: near), exercise: exercise, to: sixty)
+            if exercise == .dictation {
+                XCTAssertEqual(half.knowledgeTier, 1)       // miss -4
+                XCTAssertEqual(sixty.gameTierQuarters, -2)  // near -2
+            } else {
+                XCTAssertEqual(half.gameTierQuarters, miss)
+                XCTAssertEqual(sixty.gameTierQuarters, nearMiss)
+            }
+        }
     }
 
-    func testFlashcardGradeSetsTierDirectlyAndResetsSoftMisses() {
+    func testBoundsAtZeroAndThree() {
+        func run(_ tier: Int, _ quarters: Int, _ exercise: PracticeExercise, _ answer: KnowledgeAnswer)
+            -> (Int, Int, Bool) {
+            let word = gameWord(tier: tier, quarters: quarters, base: tier)
+            let result = KnowledgeProgressService.apply(answer, exercise: exercise, to: word)
+            return (word.knowledgeTier ?? -1, word.gameTierQuarters, result.tierChanged)
+        }
+        let exact = KnowledgeAnswer.typed(expected: expected, submitted: expected)
+        let wrong = KnowledgeAnswer.typed(expected: expected, submitted: far)
+        XCTAssertTrue(run(3, 0, .dictation, exact) == (3, 0, false))
+        XCTAssertTrue(run(3, -1, .quiz, .choice(isCorrect: true)) == (3, 0, false))
+        XCTAssertTrue(run(2, 3, .typing, exact) == (3, 0, true))
+        XCTAssertTrue(run(0, 0, .dictation, wrong) == (0, 0, false))
+        XCTAssertTrue(run(0, 1, .dictation, wrong) == (0, 0, false))
+        XCTAssertTrue(run(1, -3, .dictation, wrong) == (0, 0, true))
+    }
+
+    func testQuartersCarryAcrossPracticeKindsAndGames() {
+        let word = gameWord(tier: 1, quarters: 3, base: 1)
+        KnowledgeProgressService.apply(.choice(isCorrect: true), exercise: .quiz, to: word)
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters, word.gameTierBase], [2, 1, 2])
+        for _ in 0..<3 { KnowledgeProgressService.applyGameStep(1, to: word) }
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters], [3, 0])
+        KnowledgeProgressService.apply(.typed(expected: expected, submitted: near), exercise: .typing, to: word)
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters], [3, -1])
+        for _ in 0..<3 { KnowledgeProgressService.applyGameStep(-1, to: word) }
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters], [2, 0])
+        let low = gameWord(tier: 2, quarters: -3, base: 2)
+        KnowledgeProgressService.apply(.typed(expected: expected, submitted: far), exercise: .typing, to: low)
+        XCTAssertEqual([low.knowledgeTier, low.gameTierQuarters], [1, -1])
+    }
+
+    func testOneDayToTierThreeWithoutCap() {
+        let word = gameWord(tier: 0)
+        let choice = KnowledgeAnswer.choice(isCorrect: true)
+        KnowledgeProgressService.apply(choice, exercise: .listeningChoice, to: word)
+        KnowledgeProgressService.apply(choice, exercise: .listeningChoice, to: word)
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters], [1, 0])
+        let exact = KnowledgeAnswer.typed(expected: "kot", submitted: "kot")
+        KnowledgeProgressService.apply(exact, exercise: .typing, to: word)
+        XCTAssertEqual(word.knowledgeTier, 2)
+        KnowledgeProgressService.apply(exact, exercise: .dictation, to: word)
+        XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters], [3, 0])
+    }
+
+    func testPracticeAnswersNeverTouchSoftMisses() {
+        let word = gameWord(tier: 2)
+        word.consecutiveSoftMisses = 1
+        for exercise in [PracticeExercise.quiz, .listeningChoice, .dictation, .typing] {
+            KnowledgeProgressService.apply(.choice(isCorrect: false), exercise: exercise, to: word)
+            KnowledgeProgressService.apply(.typed(expected: expected, submitted: near), exercise: exercise, to: word)
+            KnowledgeProgressService.apply(.typed(expected: expected, submitted: expected), exercise: exercise, to: word)
+        }
+        XCTAssertEqual(word.consecutiveSoftMisses, 1)
+    }
+
+    func testFlashcardGradeSetsTierDirectlyAndLeavesSoftMisses() {
         let word = makeWord(tier: 3, softMisses: 1)
 
         KnowledgeProgressService.setTier(from: .hard, on: word)
 
         XCTAssertEqual(word.knowledgeTier, 1)
-        XCTAssertEqual(word.consecutiveSoftMisses, 0)
+        XCTAssertEqual(word.consecutiveSoftMisses, 1)
     }
 
     func testLegacyWordsDeriveTierFromSavedGradeOrExistingSRS() {
@@ -112,7 +182,7 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         XCTAssertEqual(word.knowledgeTier, 3)
         XCTAssertEqual(word.gameTierQuarters, 0)
         XCTAssertEqual(word.gameTierBase, 3)
-        XCTAssertEqual(word.consecutiveSoftMisses, 0)
+        XCTAssertEqual(word.consecutiveSoftMisses, 1)
     }
 
     func testOppositeStepsCancelAndFourNegativeStepsLowerTheTier() {
@@ -164,19 +234,6 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         XCTAssertEqual(word.gameTierQuarters, 1)
     }
 
-    func testAQuizStepWithPendingQuartersIsExactlyOneTierAndResetsThem() {
-        let word = gameWord(tier: 1, quarters: 3, base: 1)
-        let result = KnowledgeProgressService.apply(.choice(isCorrect: true), to: word)
-        XCTAssertEqual(result.tier, 2)
-        XCTAssertEqual(word.gameTierQuarters, 0)
-        XCTAssertNil(word.gameTierBase)
-        // A typed exact answer resets too.
-        let typed = gameWord(tier: 1, quarters: -2, base: 1)
-        KnowledgeProgressService.apply(.typed(expected: "a", submitted: "a"), to: typed)
-        XCTAssertEqual(typed.gameTierQuarters, 0)
-        XCTAssertNil(typed.gameTierBase)
-    }
-
     func testSetTierFromAGradeResetsTheQuartersOnlyWhenTheTierChanges() {
         let word = gameWord(tier: 1, quarters: 3, base: 1)
         KnowledgeProgressService.setTier(from: .good, on: word)
@@ -220,16 +277,6 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         KnowledgeProgressService.markKnown(fresh)
         XCTAssertEqual(fresh.knowledgeTier, 3)
         XCTAssertTrue(KnowledgeProgressService.isLearned(fresh))
-    }
-
-    func testAnUnchangedTierSoftMissKeepsTheQuarters() {
-        let word = gameWord(tier: 3, quarters: 0, base: 3)
-        word.gameTierQuarters = -2
-        KnowledgeProgressService.apply(.typed(expected: "abcdefghij", submitted: "abcdeXgXYj"), to: word)
-        XCTAssertEqual(word.knowledgeTier, 3)
-        XCTAssertEqual(word.consecutiveSoftMisses, 1)
-        XCTAssertEqual(word.gameTierQuarters, -2)
-        XCTAssertEqual(word.gameTierBase, 3)
     }
 
     func testStepsOutsidePlusMinusOneAreClamped() {
