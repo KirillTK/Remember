@@ -29,7 +29,7 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
          applied 2026-12-03 (history version aligned; advisors: nothing new; no-token smoke test → 401)
        - [~] `PrivacyInfo.xcprivacy` (PR #36); privacy policy + support pages on GitHub Pages (PR #37;
          Pages enabled 2026-12-04 from `main` /docs: https://kirilltk.github.io/Remember/, `privacy.html`, `support.html`);
-         - [x] **support email** (rememberflashcardapp@gmail.com): replaced the `CONTACT_EMAIL` placeholder in `docs/support.html`,
+         - [x] **support email** (rememberflashcardapp@gmail.com, PR #62): replaced the `CONTACT_EMAIL` placeholder in `docs/support.html`,
            `docs/privacy.html`, `docs/ru/support.html`, `docs/ru/privacy.html` (before the URLs go to App Store Connect);
          [x] app icon: variant B "yellow background" approved 2026-12-05 ([app-icon/stack-variants.html](app-icon/stack-variants.html)),
            light/dark/tinted in `AppIcon.appiconset`, branch `feature/app-icon`;
