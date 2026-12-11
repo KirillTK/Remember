@@ -253,6 +253,10 @@ extension AccountView {
                     .padding(.vertical, AppSpacing.xxs)
                     .background(Color.appMastery, in: Capsule())
                     .foregroundStyle(Color.appMasterySurface)
+            } else if isDownloadingPack {
+                Label { Text("Downloading…") } icon: { ProgressView() }
+                    .font(.footnote)
+                    .foregroundStyle(Color.subtleText)
             } else {
                 Button("Download") {
                     guard let configuration = AppleTranslationAvailability.downloadConfiguration(from: pair.term, to: pair.translation) else { return }
@@ -264,7 +268,6 @@ extension AccountView {
                 .controlSize(.small)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
-                .disabled(isDownloadingPack)
                 .accessibilityIdentifier("offlinePackDownload")
             }
         }

@@ -57,15 +57,6 @@ struct WorkspaceWizardView: View {
             stepView(steps[0], pushed: false)
                 .navigationDestination(for: WizardStep.self) { step in
                     stepView(step, pushed: true)
-                        .navigationBarBackButtonHidden()
-                        .toolbar {
-                            ToolbarItem(placement: .topBarLeading) {
-                                Button { goBack() } label: {
-                                    Label("Back", systemImage: "chevron.backward")
-                                }
-                                .tint(Color.appAccentText)
-                            }
-                        }
                         .accessibilityAction(.escape) { goBack() }
                 }
         }
@@ -182,20 +173,26 @@ struct WorkspaceWizardView: View {
             offlinePackCard
         }, action: {
             VStack(spacing: AppSpacing.m) {
-                Button("Download") { downloadPack() }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .accessibilityIdentifier("wizardOfflinePackDownload")
-                Button {
-                    continueAfterTranslation()
-                } label: {
-                    Text("Skip")
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                if isDownloadingPack {
+                    // iOS keeps downloading in the background; the wizard need not wait.
+                    Button("Next") { continueAfterTranslation() }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("wizardOfflinePackNext")
+                } else {
+                    Button("Download") { downloadPack() }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("wizardOfflinePackDownload")
+                    Button {
+                        continueAfterTranslation()
+                    } label: {
+                        Text("Skip")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .tint(Color.appAccentText)
+                    .accessibilityIdentifier("wizardOfflinePackSkip")
                 }
-                .tint(Color.appAccentText)
-                .accessibilityIdentifier("wizardOfflinePackSkip")
             }
-            .disabled(isDownloadingPack)
         })
         // The system dialog must be presented from the wizard itself, not the root host.
         .translationTask(packConfiguration) { session in
@@ -219,10 +216,6 @@ struct WorkspaceWizardView: View {
                 .background(Color.appMastery)
                 .foregroundStyle(Color.appMasterySurface)
             VStack(alignment: .center, spacing: AppSpacing.s) {
-                Image(systemName: "arrow.down.circle")
-                    .font(.largeTitle)
-                    .foregroundStyle(Color.appAccentText)
-                    .accessibilityHidden(true)
                 if let translation {
                     Text(verbatim: "\(studied.flag) \(studied.localizedName) ← \(translation.flag) \(translation.localizedName)")
                         .font(.body.weight(.semibold))
@@ -233,9 +226,16 @@ struct WorkspaceWizardView: View {
                     packCheck("Works offline")
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                Text("About 100–200 MB. iOS will show the download dialog.")
-                    .font(.footnote)
-                    .foregroundStyle(Color.subtleText)
+                .frame(maxWidth: .infinity)
+                if isDownloadingPack {
+                    Label { Text("Downloading…") } icon: { ProgressView() }
+                        .font(.footnote)
+                        .foregroundStyle(Color.subtleText)
+                } else {
+                    Text("About 100–200 MB. iOS will show the download dialog.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.subtleText)
+                }
             }
             .multilineTextAlignment(.center)
             .padding(AppSpacing.m)

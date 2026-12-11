@@ -185,6 +185,7 @@ Manual (physical device, iOS 18+ and 26; simulator has no Translation):
 - The `#if canImport(Translation)` guards in `AppleTranslator.swift` are removed (iOS 18 target).
 - The Account "Download" button is a small bordered accent button (`.bordered`, `.controlSize(.small)`, `.tint(Color.appAccentText)`).
 - Wizard step uses variant A·2 (mockups.html section 1b).
+- 2026-12-11 device feedback: Downloading… state, wizard can continue during download.
 
 ## Open decisions
 

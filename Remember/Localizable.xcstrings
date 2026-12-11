@@ -3264,6 +3264,22 @@
         }
       }
     },
+    "Downloading…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачивается…"
+          }
+        }
+      }
+    },
     "Each language gets its own dictionary, folders and practice." : {
       "localizations" : {
         "en" : {
