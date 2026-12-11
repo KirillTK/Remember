@@ -66,9 +66,30 @@ final class AddWordDraft {
         translatedText = option.text
     }
 
+    static let maxTextLength = 55
+
     func setSource(_ text: String) {
-        sourceText = text
-        scheduleTranslation()
+        let clamped = String(text.prefix(Self.maxTextLength))
+        // Typing past the limit must not reset the translation; identical dictation still re-translates.
+        let ignoredOverflow = clamped.count < text.count && clamped == sourceText
+        sourceText = clamped
+        if !ignoredOverflow { scheduleTranslation() }
+        resyncField(\.sourceText, raw: text, clamped: clamped)
+    }
+
+    // The field only re-reads the model on a real change: show the raw text for one turn, then the clamped one.
+    private func resyncField(_ key: ReferenceWritableKeyPath<AddWordDraft, String>, raw: String, clamped: String) {
+        guard raw != clamped, self[keyPath: key] == clamped else { return }
+        self[keyPath: key] = raw
+        Task { @MainActor [weak self] in
+            if self?[keyPath: key] == raw { self?[keyPath: key] = clamped }
+        }
+    }
+
+    func setTranslation(_ text: String) {
+        let clamped = String(text.prefix(Self.maxTextLength))
+        translatedText = clamped
+        resyncField(\.translatedText, raw: text, clamped: clamped)
     }
 
     func beginDictation() {

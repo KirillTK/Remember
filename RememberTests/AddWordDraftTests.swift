@@ -417,4 +417,42 @@ final class AddWordDraftTests: XCTestCase {
         await settle()
         XCTAssertEqual(draft.translatedText, "house")
     }
+
+    func testSourceAndTranslationInputAreClampedTo55Characters() async {
+        let stub = TranslatorStub()
+        let draft = makeDraft(translate: stub.translate)
+        let long = String(repeating: "a", count: 60)
+        draft.setSource(long)
+        await settle() // the field resync holds the raw text for one turn
+        XCTAssertEqual(draft.sourceText, String(long.prefix(55)))
+        draft.commitDictation(long)
+        await settle()
+        XCTAssertEqual(draft.sourceText.count, 55)
+        draft.setTranslation(long)
+        await settle()
+        XCTAssertEqual(draft.translatedText, String(long.prefix(55)))
+        draft.setTranslation("short")
+        XCTAssertEqual(draft.translatedText, "short")
+    }
+
+    func testTypingPastLimitKeepsTranslationAndDoesNotRefetch() async {
+        let stub = TranslatorStub()
+        let draft = makeDraft(translate: stub.translate)
+        let full = String(repeating: "a", count: 55)
+        draft.setSource(full)
+        await waitForRequests(1, in: stub)
+        stub.requests[0].resume(returning: "tr")
+        await settle()
+        draft.setSource(full + "b")
+        await settle()
+        XCTAssertEqual(draft.translatedText, "tr")
+        XCTAssertEqual(stub.texts.count, 1)
+    }
+
+    func testMultiScalarCharactersCountAsOne() async {
+        let draft = makeDraft(translate: { _, _ in "" })
+        draft.setSource(String(repeating: "👨‍👩‍👧", count: 60))
+        await settle()
+        XCTAssertEqual(draft.sourceText.count, 55)
+    }
 }
