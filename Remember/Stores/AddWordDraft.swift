@@ -53,7 +53,7 @@ final class AddWordDraft {
         guard !alternatives.isEmpty else { return [] }
         var options: [TranslationAlternative] = []
         if let primaryTranslation {
-            options.append(TranslationAlternative(text: primaryTranslation, partOfSpeech: nil))
+            options.append(TranslationAlternative(text: primaryTranslation))
         }
         return options + alternatives
     }

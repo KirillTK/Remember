@@ -9,7 +9,6 @@ import Translation
 // and the AppleTranslationHost modifier (attached to the root view) performs the translation.
 
 #if canImport(Translation)
-@available(iOS 18.0, *)
 @MainActor
 final class AppleTranslationModel: ObservableObject {
     static let shared = AppleTranslationModel()
@@ -63,7 +62,6 @@ final class AppleTranslationModel: ObservableObject {
     }
 }
 
-@available(iOS 18.0, *)
 enum AppleTranslationAvailability {
     /// Only an installed pack is used: for a missing one the framework presents its own download
     /// sheet from the root host, which crashes with an `_setSheetConfiguration:` NSInvalidArgumentException
@@ -81,7 +79,6 @@ enum AppleTranslationAvailability {
     }
 }
 
-@available(iOS 18.0, *)
 private struct AppleTranslationHost18: ViewModifier {
     @StateObject private var model = AppleTranslationModel.shared
 
@@ -93,15 +90,11 @@ private struct AppleTranslationHost18: ViewModifier {
 }
 #endif
 
-/// Attached to the root view; does nothing on iOS < 18.
+/// Attached to the root view; hosts the Apple translation session.
 struct AppleTranslationHost: ViewModifier {
     func body(content: Content) -> some View {
         #if canImport(Translation)
-        if #available(iOS 18.0, *) {
-            content.modifier(AppleTranslationHost18())
-        } else {
-            content
-        }
+        content.modifier(AppleTranslationHost18())
         #else
         content
         #endif

@@ -22,51 +22,66 @@ final class TranslatorLoggingTests: XCTestCase {
 
     private struct ProviderDown: Error {}
 
-    private func fallback(primary: @escaping () async throws -> String,
-                          fallback: @escaping () async throws -> String) async throws -> String {
-        try await Translator.webFallback(from: .russian, to: .polish, primary: primary, fallback: fallback)
+    private final class Calls: @unchecked Sendable { var order: [Int] = [] }
+
+    private struct FakeProvider: TranslationService {
+        let id: Int
+        let calls: Calls
+        let result: @Sendable () throws -> String
+        func translate(_ text: String, from source: Language, to target: Language) async throws -> String {
+            calls.order.append(id)
+            return try result()
+        }
     }
 
-    func testPrimarySuccessLogsNothing() async throws {
-        let result = try await fallback(primary: { "kot" }, fallback: { XCTFail("unused"); return "" })
+    private func run(_ calls: Calls, from: Language = .russian, to: Language = .polish,
+                     _ results: [@Sendable () throws -> String]) async throws -> String {
+        let chain: [any TranslationService] = results.enumerated().map { FakeProvider(id: $0.offset, calls: calls, result: $0.element) }
+        return try await Translator.translate("x", from: from, to: to, chain: chain)
+    }
+
+    func testFirstSuccessSkipsRestAndLogsNothing() async throws {
+        let calls = Calls()
+        let result = try await run(calls, [{ "kot" }, { "unused" }])
         XCTAssertEqual(result, "kot")
+        XCTAssertEqual(calls.order, [0])
         XCTAssertTrue(spy.entries.isEmpty)
     }
 
-    func testFallbackSuccessLogsNothing() async throws {
-        let result = try await fallback(primary: { throw ProviderDown() }, fallback: { "kot" })
+    func testFallsBackToNextProviderWithoutLogging() async throws {
+        let calls = Calls()
+        let result = try await run(calls, [{ throw ProviderDown() }, { "kot" }])
         XCTAssertEqual(result, "kot")
+        XCTAssertEqual(calls.order, [0, 1])
         XCTAssertTrue(spy.entries.isEmpty)
     }
 
-    func testBothProvidersFailingLogsLanguagesAndCodeOnly() async {
+    func testAllFailingLogsLanguagesAndCodeOnceAndRethrowsLast() async {
+        let calls = Calls()
         do {
-            _ = try await fallback(primary: { throw ProviderDown() },
-                                   fallback: { throw UserTextError(text: "кот") })
+            _ = try await run(calls, [{ throw ProviderDown() }, { throw UserTextError(text: "кот") }])
             XCTFail("expected an error")
-        } catch {}
+        } catch { XCTAssertTrue(error is UserTextError) }
         XCTAssertEqual(spy.events, [.translationFailed])
         XCTAssertEqual(spy.entries[0].properties[.language], .name("ru"))
-        // Review finding: the target language has its own key, not an ad-hoc "to_pl" operation.
         XCTAssertEqual(spy.entries[0].properties[.targetLanguage], .name("pl"))
         XCTAssertNil(spy.entries[0].properties[.operation])
         XCTAssertFalse(spy.loggedNames.contains { $0.contains("кот") })
     }
 
     func testLogsLanguageCodesOfAnyPair() async {
-        do {
-            _ = try await Translator.webFallback(from: .german, to: .ukrainian,
-                                                 primary: { throw ProviderDown() },
-                                                 fallback: { throw ProviderDown() })
-            XCTFail("expected an error")
-        } catch {}
+        _ = try? await run(Calls(), from: .german, to: .ukrainian, [{ throw ProviderDown() }])
         XCTAssertEqual(spy.entries[0].properties[.language], .name("de"))
         XCTAssertEqual(spy.entries[0].properties[.targetLanguage], .name("uk"))
     }
 
-    func testCancelledRequestsAreNotLogged() async {
-        _ = try? await fallback(primary: { throw URLError(.cancelled) }, fallback: { throw URLError(.cancelled) })
-        _ = try? await fallback(primary: { throw CancellationError() }, fallback: { "unused" })
+    func testCancellationPropagatesWithoutFallbackOrLog() async {
+        let calls = Calls()
+        do {
+            _ = try await run(calls, [{ throw CancellationError() }, { "unused" }])
+            XCTFail("expected cancellation")
+        } catch { XCTAssertTrue(error is CancellationError) }
+        XCTAssertEqual(calls.order, [0])
         XCTAssertTrue(spy.entries.isEmpty)
     }
 }

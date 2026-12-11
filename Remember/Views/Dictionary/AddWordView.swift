@@ -309,11 +309,6 @@ struct AddWordView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(selected ? Color.appOnAccent : Color.appInk)
                     .lineLimit(2)
-                if let pos = option.partOfSpeech {
-                    Text(pos)
-                        .font(.caption2)
-                        .foregroundStyle(selected ? Color.appOnAccent : Color.subtleText)
-                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -323,7 +318,7 @@ struct AddWordView: View {
         }
         .buttonStyle(.plain)
         .disabled(speech.isBusy)
-        .accessibilityLabel(option.text + (option.partOfSpeech.map { ", \($0)" } ?? ""))
+        .accessibilityLabel(option.text)
         .accessibilityIdentifier("translationOption-\(option.text)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

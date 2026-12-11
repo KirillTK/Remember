@@ -44,8 +44,8 @@ final class AddWordDraftTests: XCTestCase {
         XCTFail("Alternatives did not start")
     }
 
-    private func alt(_ text: String, _ pos: String? = nil) -> TranslationAlternative {
-        TranslationAlternative(text: text, partOfSpeech: pos)
+    private func alt(_ text: String) -> TranslationAlternative {
+        TranslationAlternative(text: text)
     }
 
     private func waitForRequests(_ count: Int, in stub: TranslatorStub) async {
@@ -180,9 +180,9 @@ final class AddWordDraftTests: XCTestCase {
         await settle()
         XCTAssertEqual(draft.translatedText, "замок")
         XCTAssertTrue(draft.translationOptions.isEmpty)
-        alts.requests[0].resume(returning: [[alt("замок"), alt("застёжка", "сущ."), alt("zamek")]])
+        alts.requests[0].resume(returning: [[alt("замок"), alt("застёжка"), alt("zamek")]])
         await settle()
-        XCTAssertEqual(draft.translationOptions, [alt("замок"), alt("застёжка", "сущ.")])
+        XCTAssertEqual(draft.translationOptions, [alt("замок"), alt("застёжка")])
     }
 
     func testSelectingAlternativeUpdatesTranslationWithoutRetranslating() async {

@@ -10,43 +10,8 @@ final class TranslationAlternativesTests: XCTestCase {
     private var pl_en: TranslationPair { TranslationPair(source: .polish, target: english) }
 
     private func data(_ s: String) -> Data { Data(s.utf8) }
-    private func alt(_ text: String, _ pos: String? = nil) -> TranslationAlternative {
-        TranslationAlternative(text: text, partOfSpeech: pos)
-    }
-
-    // Google gtx fixture. Live capture was blocked by Google throttling (HTML "Sorry..." page)
-    // from the dev network, so this follows the documented gtx shape: t, bd (index 1), at (index 5).
-    private let googleZamek = """
-    [[["замок","zamek",null,null,10]],
-     [["существительное",["замок","застёжка","молния"],[["замок",["zamek"],null,0.5]],"zamek",1],
-      ["глагол",["закрыть"],null,"zamek",1]],
-     "pl",null,null,
-     [["zamek",null,[["замок",1000,true,false,[10]],["застёжка",500,true,false,[10]]],[[0,5]],"zamek",0,0]],
-     1,null,[["pl"],null,[1],["pl"]]]
-    """
-
-    func testParseGoogleReadsTranslationDictionaryAndAlternatives() {
-        let result = TranslationAlternatives.parseGoogle(data(googleZamek))
-        XCTAssertEqual(result, [
-            alt("замок"),
-            alt("замок", "существительное"), alt("застёжка", "существительное"), alt("молния", "существительное"),
-            alt("закрыть", "глагол"),
-            alt("замок"), alt("застёжка"),
-        ])
-    }
-
-    func testParseGoogleSkipsMultiSegmentAlternativesAndHandlesNullDictionary() {
-        let multi = """
-        [[["Dzień dobry","x"]],null,"pl",null,null,
-         [["a",null,[["ignored",1]]],["b",null,[["ignored2",1]]]]]
-        """
-        XCTAssertEqual(TranslationAlternatives.parseGoogle(data(multi)), [alt("Dzień dobry")])
-    }
-
-    func testParseGoogleReturnsEmptyForHtmlAndMalformedInput() {
-        for body in ["<html><title>Sorry...</title></html>", "{}", "[]", "[null]"] {
-            XCTAssertTrue(TranslationAlternatives.parseGoogle(data(body)).isEmpty, body)
-        }
+    private func alt(_ text: String) -> TranslationAlternative {
+        TranslationAlternative(text: text)
     }
 
     // Real zamek pl->ru response shape from api.mymemory.translated.net (trimmed).
@@ -103,12 +68,12 @@ final class TranslationAlternativesTests: XCTestCase {
 
     func testMergeDedupesCaseInsensitivelyExcludesPrimaryAndSourceAndCaps() {
         let groups = [
-            [alt("Замок"), alt("замок", "сущ."), alt("застёжка"), alt("zamek"), alt("Замок PFP"), alt("")],
-            [alt("ЗАСТЁЖКА", "сущ."), alt("а"), alt("б"), alt("в"), alt("г"), alt("д"), alt("е"), alt("ж")],
+            [alt("Замок"), alt("замок"), alt("застёжка"), alt("zamek"), alt("Замок PFP"), alt("")],
+            [alt("ЗАСТЁЖКА"), alt("а"), alt("б"), alt("в"), alt("г"), alt("д"), alt("е"), alt("ж")],
         ]
         let result = TranslationAlternatives.merge(primary: "замок", groups: groups, sourceText: "zamek", pair: pl_ru)
         XCTAssertEqual(result.count, 6)
-        XCTAssertEqual(result.first, alt("застёжка", "сущ."))
+        XCTAssertEqual(result.first, alt("застёжка"))
         XCTAssertEqual(result.map(\.text), ["застёжка", "а", "б", "в", "г", "д"])
     }
 
@@ -139,20 +104,6 @@ final class TranslationAlternativesTests: XCTestCase {
         XCTAssertFalse(TranslationAlternatives.shouldFetch("   "))
     }
 
-    func testGoogleURLUsesDescriptorCodesAndInterfaceLanguage() {
-        let url = GoogleWebTranslator.url(for: "a+b", pair: de_ru, dt: ["t", "bd", "at"], interfaceLanguage: "ru")
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!
-        XCTAssertEqual(items.first { $0.name == "sl" }?.value, "de")
-        XCTAssertEqual(items.first { $0.name == "tl" }?.value, "ru")
-        XCTAssertEqual(items.first { $0.name == "hl" }?.value, "ru")
-        XCTAssertEqual(items.filter { $0.name == "dt" }.map(\.value), ["t", "bd", "at"])
-        XCTAssertTrue(url.absoluteString.contains("q=a%2Bb"))
-
-        let primary = GoogleWebTranslator.url(for: "kot", pair: pl_ru, dt: ["t"])
-        XCTAssertEqual(primary.absoluteString,
-                       "https://translate.googleapis.com/translate_a/single?client=gtx&sl=pl&tl=ru&dt=t&q=kot")
-    }
-
     func testMyMemoryURLUsesDescriptorCodes() {
         let url = MyMemoryTranslator.url(for: "Schloss", pair: de_ru, contactEmail: "me@example.com")
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!
@@ -165,7 +116,6 @@ final class TranslationAlternativesTests: XCTestCase {
     func testEveryLanguageBuildsPairsWithItsCodes() {
         for language in Language.all {
             let pair = TranslationPair(source: language, target: .russian)
-            XCTAssertEqual(pair.source.googleCode, language.code)
             XCTAssertEqual(pair.source.myMemoryCode, language.code)
         }
     }

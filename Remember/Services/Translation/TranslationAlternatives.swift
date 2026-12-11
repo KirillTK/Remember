@@ -2,7 +2,6 @@ import Foundation
 
 struct TranslationAlternative: Equatable, Hashable, Sendable {
     let text: String
-    let partOfSpeech: String?
 }
 
 /// Shared lenient MyMemory payload (used by MyMemoryTranslator and alternatives).
@@ -81,42 +80,6 @@ enum TranslationAlternatives {
         return hasTargetLetter || !hasLetter
     }
 
-    /// Google gtx response: `t` segments, then `bd` dictionary terms, then `at` alternatives.
-    static func parseGoogle(_ data: Data) -> [TranslationAlternative] {
-        guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return [] }
-        var result: [TranslationAlternative] = []
-
-        let segments = root.first as? [Any]
-        if let segments {
-            let joined = segments
-                .compactMap { ($0 as? [Any])?.first as? String }
-                .joined()
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            if !joined.isEmpty { result.append(TranslationAlternative(text: joined, partOfSpeech: nil)) }
-        }
-
-        if root.count > 1, let entries = root[1] as? [Any] {
-            for entry in entries {
-                guard let parts = entry as? [Any], let terms = parts.count > 1 ? parts[1] as? [Any] : nil else { continue }
-                let pos = (parts.first as? String).flatMap { $0.isEmpty ? nil : $0 }
-                for case let term as String in terms {
-                    result.append(TranslationAlternative(text: term, partOfSpeech: pos))
-                }
-            }
-        }
-
-        if root.count > 5, let at = root[5] as? [Any], at.count == 1,
-           let segment = at[0] as? [Any], segment.count > 2,
-           let alts = segment[2] as? [Any] {
-            for alt in alts {
-                if let text = (alt as? [Any])?.first as? String {
-                    result.append(TranslationAlternative(text: text, partOfSpeech: nil))
-                }
-            }
-        }
-        return result
-    }
-
     static func parseMyMemory(_ data: Data, sourceText: String) -> [TranslationAlternative] {
         guard let payload = try? JSONDecoder().decode(MyMemoryPayload.self, from: data),
               payload.responseStatus == 200 else { return [] }
@@ -124,7 +87,7 @@ enum TranslationAlternatives {
 
         if let main = payload.responseData?.translatedText.map(unescape),
            !main.uppercased().hasPrefix(myMemoryWarningPrefix) {
-            result.append(TranslationAlternative(text: main, partOfSpeech: nil))
+            result.append(TranslationAlternative(text: main))
         }
 
         let key = normalized(sourceText)
@@ -134,7 +97,7 @@ enum TranslationAlternatives {
         for match in exact {
             let text = unescape(match.translation)
             if text.uppercased().hasPrefix(myMemoryWarningPrefix) { continue }
-            result.append(TranslationAlternative(text: text, partOfSpeech: nil))
+            result.append(TranslationAlternative(text: text))
         }
         return result
     }
@@ -142,7 +105,7 @@ enum TranslationAlternatives {
     static func merge(primary: String?, groups: [[TranslationAlternative]],
                       sourceText: String, pair: TranslationPair) -> [TranslationAlternative] {
         var all: [TranslationAlternative] = []
-        if let primary { all.append(TranslationAlternative(text: primary, partOfSpeech: nil)) }
+        if let primary { all.append(TranslationAlternative(text: primary)) }
         all += groups.flatMap { $0 }
 
         var kept: [TranslationAlternative] = []
@@ -151,13 +114,9 @@ enum TranslationAlternatives {
             let text = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard isValid(text, sourceText: sourceText, pair: pair) else { continue }
             let key = normalized(text)
-            if let index = indexByKey[key] {
-                if kept[index].partOfSpeech == nil, let pos = item.partOfSpeech {
-                    kept[index] = TranslationAlternative(text: kept[index].text, partOfSpeech: pos)
-                }
-            } else {
+            if indexByKey[key] == nil {
                 indexByKey[key] = kept.count
-                kept.append(TranslationAlternative(text: text, partOfSpeech: item.partOfSpeech))
+                kept.append(TranslationAlternative(text: text))
             }
         }
 
@@ -170,9 +129,6 @@ enum TranslationAlternatives {
 }
 
 enum TranslationAlternativesService {
-    /// Google `hl`: language of part-of-speech labels. App UI copy is Russian.
-    static let interfaceLanguage = "ru"
-
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 5
@@ -180,20 +136,16 @@ enum TranslationAlternativesService {
         return URLSession(configuration: configuration)
     }()
 
-    /// Returns [googleCandidates, myMemoryCandidates]; never throws, [] per failed source.
+    /// Returns [myMemoryCandidates]; never throws, [] on failure.
     static func fetch(_ text: String, pair: TranslationPair) async -> [[TranslationAlternative]] {
         #if DEBUG
         if UITestLaunchConfiguration.current != nil {
             return UITestTranslationStub.alternatives(text, pair: pair)
         }
         #endif
-        async let google = load(
-            GoogleWebTranslator.url(for: text, pair: pair, dt: ["t", "bd", "at"], interfaceLanguage: interfaceLanguage)
-        ) { TranslationAlternatives.parseGoogle($0) }
-        async let myMemory = load(
+        return [await load(
             MyMemoryTranslator.url(for: text, pair: pair, contactEmail: MyMemoryTranslator().contactEmail)
-        ) { TranslationAlternatives.parseMyMemory($0, sourceText: text) }
-        return await [google, myMemory]
+        ) { TranslationAlternatives.parseMyMemory($0, sourceText: text) }]
     }
 
     private static func load(_ url: URL, parse: (Data) -> [TranslationAlternative]) async -> [TranslationAlternative] {
