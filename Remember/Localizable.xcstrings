@@ -6844,6 +6844,22 @@
         }
       }
     },
+    "Sign in with the same Apple ID this account uses, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with the same Apple ID this account uses, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите с тем же Apple ID, который привязан к этому аккаунту, и попробуйте снова."
+          }
+        }
+      }
+    },
     "Sign out" : {
       "localizations" : {
         "en" : {

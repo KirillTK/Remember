@@ -30,6 +30,8 @@ final class AuthStore {
     /// Calm Russian message for the account screen; never contains server/error text.
     private(set) var errorMessage: String?
 
+    /// The account being deleted: foreign accounts the Apple re-auth publishes meanwhile are ignored.
+    @ObservationIgnored private var deletingUserID: UUID?
     @ObservationIgnored private let backend: any AuthBackend
     @ObservationIgnored private let logger: any AppLogging
     @ObservationIgnored private var observation: Task<Void, Never>?
@@ -76,6 +78,7 @@ final class AuthStore {
                     if self.state == .unknown { self.startRestoreTimer() }
                     continue
                 case .account(let value):
+                    if self.isDeletingAccount, let value, value.userID != self.deletingUserID { continue }
                     account = value
                     self.restoreTimer?.cancel()
                     self.restoreTimer = nil
@@ -84,7 +87,8 @@ final class AuthStore {
                 let newState = account.map(State.signedIn) ?? .signedOut
                 // Token refreshes repeat the same account: no write, so no view invalidation.
                 guard newState != self.state else { continue }
-                self.errorMessage = nil
+                // A mismatch message set during deletion must survive the account events.
+                if !self.isDeletingAccount { self.errorMessage = nil }
                 self.showsAccountDeletedNotice = false
                 self.state = newState
                 self.onAccountChange?(account)
@@ -151,10 +155,25 @@ final class AuthStore {
         guard !isBusy, let account else { return }
         errorMessage = nil
         isDeletingAccount = true
-        defer { isDeletingAccount = false }
+        deletingUserID = account.userID
+        defer { isDeletingAccount = false; deletingUserID = nil }
         beforeAccountDeletion?()
         do {
             try await backend.deleteAccount()
+        } catch where backend.isCancellation(error) {
+            afterAccountDeletion?(false)
+            logger.log(.authSignInCancelled,
+                       [.provider: .name(AuthProvider.apple), .operation: .name("delete_account")])
+            return
+        } catch let mismatch as AppleAccountMismatch {
+            if state != .signedOut {
+                state = .signedOut
+                onAccountChange?(nil)
+            }
+            afterAccountDeletion?(false)
+            errorMessage = String(localized: "Sign in with the same Apple ID this account uses, then try again.")
+            logger.log(.authFailed, error: mismatch, [.operation: .name("delete_account")])
+            return
         } catch {
             afterAccountDeletion?(false)
             errorMessage = String(localized: "Couldn’t delete the account. Check the connection and try again. If it keeps failing, sign out and sign in again.")

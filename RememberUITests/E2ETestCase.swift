@@ -11,7 +11,7 @@ class E2ETestCase: XCTestCase {
 
     /// Mirrors the app-side `UITestAuthState` (a network-free auth backend).
     enum AuthState: String {
-        case signedOut, signedIn, failing, deleteFailing
+        case signedOut, signedIn, failing, deleteFailing, deleteReauthCancelled
     }
 
     /// Mirrors the app-side `UITestSyncState` (a network-free sync server model).

@@ -34,8 +34,7 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
          [x] app icon: variant B "yellow background" approved 2026-12-05 ([app-icon/stack-variants.html](app-icon/stack-variants.html)),
            light/dark/tinted in `AppIcon.appiconset`, branch `feature/app-icon`;
          decision on the unofficial Google Translate endpoint (guideline 5.2.2 risk)
-       - **release blocker: Sign in with Apple token revocation on deletion** (needs the Apple `.p8` key, REST
-       `/auth/revoke`; App Review may reject account deletion for Apple accounts without it), `PrivacyInfo.xcprivacy`
+       - [x] Sign in with Apple token revocation on deletion (implemented, plan [apple-token-revoke-on-delete.md](apple-token-revoke-on-delete.md); needs the manual `.p8` secrets setup + deploy), `PrivacyInfo.xcprivacy`
        + App Privacy labels (entered/scanned text goes to external translation services; signed-in users send
        content-free diagnostics), privacy policy and support URLs. Needed for App Store, not for TestFlight
 2. [x] **Feedback form** (small) · branch `feature/feedback-form` · plan [feedback-form.md](feedback-form.md) · merged PR #42: Account › «Обратная связь» — text + category, sent to a Supabase table with

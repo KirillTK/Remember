@@ -39,9 +39,25 @@ final class SupabaseAuthBackend: AuthBackend {
 
     /// Calls the `delete-account` Edge Function; the client adds the session's bearer token (after
     /// refreshing it). The function deletes the auth user, every synced row goes by cascade.
+    /// An Apple-identity account first re-runs the Apple web sign-in: its provider refresh token goes
+    /// to the function, which revokes it at Apple. A cancelled sheet propagates (see `isCancellation`);
+    /// a different Apple ID signs out locally and throws `AppleAccountMismatch`.
     func deleteAccount() async throws {
+        let auth = provider.client.auth
         do {
-            try await provider.client.functions.invoke("delete-account")
+            let current = try await auth.user()
+            guard current.identities?.contains(where: { $0.provider == "apple" }) == true else {
+                try await provider.client.functions.invoke("delete-account")
+                return
+            }
+            let fresh = try await auth.signInWithOAuth(provider: .apple)
+            guard fresh.user.id == current.id else {
+                try? await auth.signOut(scope: .local)
+                throw AppleAccountMismatch()
+            }
+            guard let token = fresh.providerRefreshToken else { throw AccountDeletionFailure(errorCode: 0) }
+            try await provider.client.functions.invoke(
+                "delete-account", options: FunctionInvokeOptions(body: ["apple_refresh_token": token]))
         } catch {
             throw Self.deletionError(error)
         }

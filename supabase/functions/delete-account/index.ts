@@ -1,15 +1,20 @@
 // Deletes the calling user's account: hard-deletes the auth.users row, and every public table's
 // `user_id ... on delete cascade` removes the user's synced rows (see supabase/tests/account_deletion.sql).
 //
-// - POST only; the user id comes solely from the validated bearer token (no request body is read).
+// - POST only; the user id comes solely from the validated bearer token. The body is read only for
+//   Apple-identity users: `apple_refresh_token` (from the app's fresh Apple re-auth).
 // - The service-role key is injected by Supabase into hosted functions and read only from the
 //   environment here; nothing is committed or set by hand.
 // - Logs carry status codes only: no user id, email or token.
 // - Feedback attachments (private Storage bucket `feedback`, folder <user id>/<feedback id>/) are not removed by the
 //   cascade, so they are deleted first. Any Storage error answers 500 and the user is NOT deleted; a retry is safe
 //   (an empty folder is a no-op). Only counts are logged.
+// - Apple identities: the token is revoked at Apple first (secrets APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_CLIENT_ID
+//   = the Services ID, APPLE_PRIVATE_KEY = the .p8 contents). A failed revoke answers 502 and nothing is
+//   deleted; the retry re-authenticates in the app, so it carries a fresh token.
 // - Idempotent: a token of an already-deleted user answers 200, so a retry after a lost response works.
 import { createClient } from "jsr:@supabase/supabase-js@2.120.0";
+import { revokeAppleToken } from "./apple.ts";
 
 function json(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
@@ -70,6 +75,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return error?.code === "user_not_found"
       ? json(200, { deleted: true })
       : json(401, { error: "unauthorized" });
+  }
+
+  if (data.user.identities?.some((i) => i.provider === "apple")) {
+    const body = await req.json().catch(() => null);
+    const appleToken = body?.apple_refresh_token;
+    if (typeof appleToken !== "string" || appleToken.length < 1 || appleToken.length > 4096) {
+      return json(400, { error: "apple_reauth_required" });
+    }
+    const teamId = Deno.env.get("APPLE_TEAM_ID");
+    const keyId = Deno.env.get("APPLE_KEY_ID");
+    const clientId = Deno.env.get("APPLE_CLIENT_ID");
+    const privateKeyPem = Deno.env.get("APPLE_PRIVATE_KEY");
+    if (!teamId || !keyId || !clientId || !privateKeyPem) return json(500, { error: "misconfigured" });
+    const status = await revokeAppleToken(appleToken, { teamId, keyId, clientId, privateKeyPem });
+    if (status !== 200) {
+      console.error("apple_revoke_failed", status);
+      return json(502, { error: "apple_revoke_failed" });
+    }
+    console.log("apple_revoked");
   }
 
   try {
