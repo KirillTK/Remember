@@ -1,4 +1,5 @@
 import SwiftUI
+import Translation
 
 /// Account sheet: sign in with Apple or Google (supabase-swift OAuth), or the signed-in account
 /// with sign-out. A successful sign-in closes the sheet. Signing out never touches local words.
@@ -12,6 +13,9 @@ struct AccountView: View {
     @State private var showingFeedback = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
     @State private var announceNextResult = false
+    @State private var offlinePack: OfflinePackState = .hidden
+    @State private var packConfiguration: TranslationSession.Configuration?
+    @State private var isDownloadingPack = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -195,6 +199,14 @@ extension AccountView {
                                      value: WorkspaceLabels.topicsValue(active.catalogTopics),
                                      identifier: "studyPlanTopics")
                     }
+                    if offlinePack != .hidden {
+                        Rectangle()
+                            .fill(Color.appBorder)
+                            .frame(height: 1)
+                            .padding(.leading, AppSpacing.m)
+                            .accessibilityHidden(true)
+                        offlinePackRow(pair)
+                    }
                 }
                 .cardStyle()
                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
@@ -206,7 +218,60 @@ extension AccountView {
                 .font(.footnote)
                 .foregroundStyle(Color.subtleText)
             }
+            .task(id: active.id) {
+                offlinePack = .hidden
+                offlinePack = await AppleTranslationAvailability.packState(from: pair.term, to: pair.translation)
+            }
+            // The system dialog must be presented from this sheet, not the root host.
+            .translationTask(packConfiguration) { session in
+                offlinePack = await AppleTranslationAvailability.download(with: session, from: pair.term, to: pair.translation)
+                packConfiguration = nil
+                isDownloadingPack = false
+            }
         }
+    }
+
+    /// "Offline translation": the Apple language pack status of the active pair, with a download button.
+    private func offlinePackRow(_ pair: LanguagePair) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.xs))
+        return layout {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text("Offline translation")
+                    .font(.body)
+                    .foregroundStyle(Color.appInk)
+                Text(offlinePack == .downloaded ? "Works without internet" : "Not downloaded")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.subtleText)
+            }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppSpacing.xs) }
+            if offlinePack == .downloaded {
+                Label("Downloaded", systemImage: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .padding(.horizontal, AppSpacing.xs)
+                    .padding(.vertical, AppSpacing.xxs)
+                    .background(Color.appMastery, in: Capsule())
+                    .foregroundStyle(Color.appMasterySurface)
+            } else {
+                Button("Download") {
+                    guard let configuration = AppleTranslationAvailability.downloadConfiguration(from: pair.term, to: pair.translation) else { return }
+                    isDownloadingPack = true
+                    packConfiguration = configuration
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.appAccentText)
+                .controlSize(.small)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                .disabled(isDownloadingPack)
+                .accessibilityIdentifier("offlinePackDownload")
+            }
+        }
+        .padding(AppSpacing.m)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("offlineTranslationRow")
     }
 
     private var studyPlanSectionVisible: Bool { workspaces.active != nil }

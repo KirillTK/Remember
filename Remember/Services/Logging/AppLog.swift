@@ -29,6 +29,7 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
     case authAccountDeleted = "auth.account_deleted"
     case storageFailed = "storage.failed"
     case translationFailed = "translation.failed"
+    case translationPackDownload = "translation.pack_download"
     case syncCompleted = "sync.completed"
     case syncFailed = "sync.failed"
     case syncRowsSkipped = "sync.rows_skipped"
@@ -55,6 +56,7 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
 enum LogKey: String, CaseIterable, Sendable {
     case source, language, category, mode, correct, grade, provider, achievement, operation, count
     case minutes
+    case status
     case trigger, pulled, pushed, skipped, reason, relink
     case inFolder = "in_folder"
     case durationMs = "duration_ms"

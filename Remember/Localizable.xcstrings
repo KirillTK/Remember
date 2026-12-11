@@ -1297,6 +1297,22 @@
         }
       }
     },
+    "About 100–200 MB. iOS will show the download dialog." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 100–200 MB. iOS will show the download dialog."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Около 100–200 МБ. iOS покажет окно загрузки."
+          }
+        }
+      }
+    },
     "Account" : {
       "localizations" : {
         "en" : {
@@ -1919,6 +1935,22 @@
         }
       },
       "comment" : "VoiceOver value of a game card; the argument is the score text"
+    },
+    "Better translation quality" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Better translation quality"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Качественнее перевод"
+          }
+        }
+      }
     },
     "Bug" : {
       "comment" : "Feedback topic chip",
@@ -3180,6 +3212,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дважды коснитесь, чтобы скрыть"
+          }
+        }
+      }
+    },
+    "Download" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать"
+          }
+        }
+      }
+    },
+    "Download the official Apple translation?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the official Apple translation?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать официальный перевод Apple?"
+          }
+        }
+      }
+    },
+    "Downloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачан"
           }
         }
       }
@@ -5202,6 +5282,22 @@
         }
       }
     },
+    "Not downloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not downloaded"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не скачан"
+          }
+        }
+      }
+    },
     "Not enough different words for this game yet" : {
       "localizations" : {
         "en" : {
@@ -5298,6 +5394,22 @@
         }
       },
       "comment" : "Set screen: shown instead of the button when nothing can be introduced or reviewed"
+    },
+    "Offline translation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline translation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Офлайн-перевод"
+          }
+        }
+      }
     },
     "OK" : {
       "localizations" : {
@@ -5461,6 +5573,23 @@
         }
       },
       "comment" : "Today section header above the practice modes"
+    },
+    "Pack: %@ – %@" : {
+      "comment" : "Accessibility label of the offline translation pack pair: source and target language names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack: %1$@ – %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакет: %1$@ – %2$@"
+          }
+        }
+      }
     },
     "Pair found" : {
       "localizations" : {
@@ -6010,6 +6139,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Распознаём текст на кадре…"
+          }
+        }
+      }
+    },
+    "Recommended" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рекомендуем"
           }
         }
       }
@@ -6876,6 +7021,22 @@
         }
       },
       "comment" : "Today camera card subtitle"
+    },
+    "Skip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить"
+          }
+        }
+      }
     },
     "Some items were not added: limit is %lld screenshots and %lld video" : {
       "comment" : "Feedback notice when picked items exceed the limits; arguments: max screenshots, max videos (fixed limits)",
@@ -8525,6 +8686,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Работа и учёба"
+          }
+        }
+      }
+    },
+    "Works offline" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works offline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает без интернета"
+          }
+        }
+      }
+    },
+    "Works without internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works without internet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает без интернета"
           }
         }
       }

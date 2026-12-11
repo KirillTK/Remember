@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Офлайн-перевод</title>
+<style>
+:root{--bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--soft:#FFF3BF;--mastery:#25704C;--page:#E9E5DA;--stripText:#EAF5EE}
+:root[data-theme="dark"]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--soft:#3A3318;--mastery:#8BD3A8;--page:#0B0B09;--stripText:#12301F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border);z-index:5}
+header h1{font-size:18px;margin:0}
+.toggle{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:16px}
+h2{font-size:20px;margin:16px 0 4px} section>p{color:var(--subtle);max-width:760px;margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+figcaption{font-size:13px;color:var(--subtle);margin-top:8px;max-width:300px} figcaption b{color:var(--ink)}
+figure{margin:0}
+.phone{width:300px;height:620px;border-radius:44px;background:var(--bg);border:8px solid #111;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px}
+.nav{padding:4px 20px;min-height:32px;color:var(--accentText);font-weight:500}
+.caps{display:flex;gap:4px;padding:0 20px 4px}.caps i{flex:1;height:4px;border-radius:2px;background:var(--border)}.caps i.on{background:var(--ink)}
+.stepn{padding:0 20px;font-size:12px;color:var(--subtle)}
+.title{padding:6px 20px 4px;font-size:24px;font-weight:800;line-height:1.15}
+.msg{padding:0 20px 12px;color:var(--subtle);font-size:14px}
+.content{flex:1;padding:0 20px;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px}
+.hero{padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.hero .ic{width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:28px}
+.pair{font-weight:700;font-size:17px}
+.rec{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;background:#25704C;border-radius:999px;padding:4px 10px}
+.strip{background:var(--mastery);color:var(--stripText);font-size:12px;font-weight:700;padding:6px 14px}
+.note{font-size:12px;color:var(--subtle)}
+.li{display:flex;gap:8px;font-size:13px;text-align:left;width:100%}
+.actions{padding:12px 20px 28px;display:flex;flex-direction:column;gap:8px}
+.btn{height:50px;border-radius:14px;display:grid;place-items:center;font-weight:700}
+.btn.acc{background:var(--accent);color:var(--onAccent)}
+.btn.plain{color:var(--accentText);font-weight:600;height:44px}
+.sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--subtle);margin:14px 0 6px}
+.r{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:52px}
+.r+.r{border-top:1px solid var(--border)}
+.r .t{flex:1}.r .s{font-size:12px;color:var(--subtle)}
+.badge{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--surface2)}
+.badge.ok{color:var(--mastery)}
+.mini{font-weight:700;color:var(--accentText);font-size:14px}
+.large{padding:0 20px 8px;font-size:30px;font-weight:800}
+</style>
+</head>
+<body>
+<header><h1>Офлайн-перевод — макеты</h1><button class="toggle" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Светлая / тёмная</button></header>
+<main>
+
+<section>
+<h2>1. Мастер</h2>
+<p>A — отдельный шаг после «На какой язык переводить?» (только iOS 18+ и если пакет поддерживается, но не установлен). B — без нового шага: карточка внутри шага выбора перевода.</p>
+<div class="row">
+<figure><div class="phone"><div class="status"></div><div class="nav">‹ Назад</div>
+<div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="stepn">Шаг 3 из 5</div>
+<div class="title">Переводить без интернета?</div>
+<div class="msg">Скачайте языковой пакет Apple — перевод будет точнее и прямо на iPhone. Без него слова переводит бесплатный онлайн-сервис, качество ниже.</div>
+<div class="content"><div class="card hero"><span class="rec">✓ Рекомендуем</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accentText)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v9M8 12.5l4 4 4-4"/></svg><div class="pair">🇵🇱 Польский → 🇷🇺 Русский</div>
+<div class="li">✓ <span>Лучше качество перевода</span></div><div class="li">✓ <span>Работает без сети</span></div><div class="li">✓ <span>Текст не уходит на сервер</span></div>
+<div class="note">Около 100–200 МБ. iOS покажет окно загрузки.</div></div></div>
+<div class="actions"><div class="btn acc">Скачать</div><div class="btn plain">Пропустить</div></div></div>
+<figcaption><b>A (рекомендую): отдельный шаг.</b> Одна главная кнопка, «Пропустить» — текстовая. После загрузки или пропуска — следующий шаг. Номера шагов учитывают его только когда он показан.</figcaption></figure>
+
+<figure><div class="phone"><div class="status"></div><div class="nav">‹ Назад</div>
+<div class="caps"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="stepn">Шаг 2 из 4</div>
+<div class="title">На какой язык переводить?</div>
+<div class="content"><div class="card"><div class="r">🇷🇺<div class="t">Русский</div>✓</div><div class="r">🇺🇦<div class="t">Українська</div></div><div class="r">🇬🇧<div class="t">English</div></div></div>
+<div class="card r" style="margin-top:12px;background:var(--soft)">⬇︎<div class="t"><b>Офлайн-перевод</b><div class="s">Пакет Apple для 🇵🇱→🇷🇺</div></div><span class="mini">Скачать</span></div></div>
+<div class="actions"><div class="btn acc">Далее</div></div></div>
+<figcaption><b>B: карточка в шаге.</b> Меньше шагов, но легко не заметить; «Пропустить» = просто «Далее».</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>1b. Итог: A·2</h2><p>Финальный вид шага мастера (переключатель темы — вверху).</p><div class="row"><figure><div class="phone"><div class="status"></div><div class="nav">‹ Назад</div><div class="caps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="stepn">Шаг 3 из 5</div><div class="title">Скачать официальный перевод Apple?</div><div class="content" style="padding-top:8px"><div class="card" style="overflow:hidden"><div class="strip">✓ Рекомендуем</div><div class="hero"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accentText)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v9M8 12.5l4 4 4-4"/></svg><div class="pair">🇵🇱 Польский → 🇷🇺 Русский</div><div class="li">✓ <span>Лучше качество перевода</span></div><div class="li">✓ <span>Работает без сети</span></div><div class="note">Около 100–200 МБ. iOS покажет окно загрузки.</div></div></div></div><div class="actions"><div class="btn acc">Скачать</div><div class="btn plain">Пропустить</div></div></div><figcaption><b>Шаг «Офлайн-перевод».</b> Полоса — appMastery, текст на ней — appMasterySurface.</figcaption></figure></div></section>
+
+<section>
+<h2>2. Аккаунт — секция плана пары</h2>
+<p>Строка в «План · 🇵🇱 ← 🇷🇺» (активная пара). Скрыта на iOS 17 и для неподдерживаемых пар.</p>
+<div class="row">
+<figure><div class="phone"><div class="status"></div><div class="large">Аккаунт</div><div class="content">
+<div class="sec">План · 🇵🇱 ← 🇷🇺</div>
+<div class="card"><div class="r"><div class="t">В день</div><span class="s">15 мин · 10 слов ›</span></div><div class="r"><div class="t">Темы</div><span class="s">Все ›</span></div>
+<div class="r"><div class="t">Офлайн-перевод<div class="s">Не скачан</div></div><span class="mini">Скачать</span></div></div></div></div>
+<figcaption><b>Статус supported:</b> «Не скачан» + кнопка «Скачать» (системный диалог).</figcaption></figure>
+
+<figure><div class="phone"><div class="status"></div><div class="large">Аккаунт</div><div class="content">
+<div class="sec">План · 🇵🇱 ← 🇷🇺</div>
+<div class="card"><div class="r"><div class="t">В день</div><span class="s">15 мин · 10 слов ›</span></div><div class="r"><div class="t">Темы</div><span class="s">Все ›</span></div>
+<div class="r"><div class="t">Офлайн-перевод<div class="s">Работает без интернета</div></div><span class="badge ok">✓ Скачан</span></div></div></div></div>
+<figcaption><b>Статус installed:</b> иконка + текст, не только цвет. unsupported — строки нет.</figcaption></figure>
+</div>
+</section>
+</main>
+</body>
+</html>

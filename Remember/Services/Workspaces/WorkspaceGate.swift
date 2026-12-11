@@ -15,18 +15,26 @@ enum WorkspaceGatePhase: Equatable {
 
 /// Steps of the language wizard.
 enum WizardStep: Hashable {
-    case signIn, studied, translation, topics, dailyLoad
+    case signIn, studied, translation, offlinePack, topics, dailyLoad
 }
 
 enum WorkspaceWizardSteps {
     /// Sign-in (first launch while signed out only), the languages, the optional topics step (only
     /// for a pair that has a word catalog) and the daily load.
-    static func steps(offersSignIn: Bool, includesTopics: Bool = false) -> [WizardStep] {
+    static func steps(offersSignIn: Bool, includesOfflinePack: Bool = false,
+                      includesTopics: Bool = false) -> [WizardStep] {
         var steps: [WizardStep] = offersSignIn ? [.signIn] : []
         steps += [.studied, .translation]
+        if includesOfflinePack { steps.append(.offlinePack) }
         if includesTopics { steps.append(.topics) }
         steps.append(.dailyLoad)
         return steps
+    }
+
+    /// The step stays counted once the user is on it or past it, so a download that flips the status
+    /// does not renumber the steps.
+    static func includesOfflinePack(_ state: OfflinePackState, onStep: Bool) -> Bool {
+        onStep || state == .notDownloaded
     }
 
     /// 1-based position of the step in `steps`.

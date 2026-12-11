@@ -1,14 +1,11 @@
 import SwiftUI
-#if canImport(Translation)
 import Translation
-#endif
 
 // Apple's offline translation (Translation framework, iOS 18+).
 // API quirk: a TranslationSession is only handed out through the .translationTask view
 // modifier, so a "bridge" is needed: the model keeps the request and a continuation,
 // and the AppleTranslationHost modifier (attached to the root view) performs the translation.
 
-#if canImport(Translation)
 @MainActor
 final class AppleTranslationModel: ObservableObject {
     static let shared = AppleTranslationModel()
@@ -62,20 +59,67 @@ final class AppleTranslationModel: ObservableObject {
     }
 }
 
+/// What the wizard step / Account row show for the pair's Apple language pack.
+enum OfflinePackState: String, Equatable {
+    case hidden, notDownloaded, downloaded
+}
+
 enum AppleTranslationAvailability {
-    /// Only an installed pack is used: for a missing one the framework presents its own download
-    /// sheet from the root host, which crashes with an `_setSheetConfiguration:` NSInvalidArgumentException
+    /// Only an installed pack is used for silent translation. Packs are downloaded only via the explicit
+    /// offer (wizard / Account), where the dialog is presented from that view's own `.translationTask`:
+    /// presenting it from the root host crashes with an `_setSheetConfiguration:` NSInvalidArgumentException
     /// while another sheet (Add Word, scanner) is up. Missing packs go to the web providers instead.
     static func canTranslateSilently(_ status: LanguageAvailability.Status) -> Bool {
         status == .installed
     }
 
     static func canTranslateSilently(from source: Language, to target: Language) async -> Bool {
-        guard let sourceIdentifier = source.appleIdentifier,
-              let targetIdentifier = target.appleIdentifier else { return false }
-        let status = await LanguageAvailability().status(from: Locale.Language(identifier: sourceIdentifier),
-                                                         to: Locale.Language(identifier: targetIdentifier))
+        guard let (sourceLanguage, targetLanguage) = languages(source, target) else { return false }
+        let status = await LanguageAvailability().status(from: sourceLanguage, to: targetLanguage)
         return canTranslateSilently(status)
+    }
+
+    static func packState(_ status: LanguageAvailability.Status) -> OfflinePackState {
+        switch status {
+        case .installed: .downloaded
+        case .supported: .notDownloaded
+        case .unsupported: .hidden
+        @unknown default: .hidden
+        }
+    }
+
+    static func packState(from source: Language, to target: Language) async -> OfflinePackState {
+        #if DEBUG
+        if let config = UITestLaunchConfiguration.current { return config.offlinePack.state }
+        #endif
+        guard let (sourceLanguage, targetLanguage) = languages(source, target) else { return .hidden }
+        return packState(await LanguageAvailability().status(from: sourceLanguage, to: targetLanguage))
+    }
+
+    /// nil for a pair without Apple identifiers, and under UI tests (the simulator has no Translation).
+    static func downloadConfiguration(from source: Language, to target: Language) -> TranslationSession.Configuration? {
+        #if DEBUG
+        if UITestLaunchConfiguration.current != nil { return nil }
+        #endif
+        guard let (sourceLanguage, targetLanguage) = languages(source, target) else { return nil }
+        return TranslationSession.Configuration(source: sourceLanguage, target: targetLanguage)
+    }
+
+    /// Shows the system download dialog; cancel and errors are fine, the status is re-read afterwards.
+    @MainActor
+    static func download(with session: TranslationSession, from source: Language, to target: Language) async -> OfflinePackState {
+        try? await session.prepareTranslation()
+        let state = await packState(from: source, to: target)
+        AppLog.shared.log(.translationPackDownload, [.termLanguage: .name(source.code),
+                                                      .targetLanguage: .name(target.code),
+                                                      .status: .name(state)])
+        return state
+    }
+
+    private static func languages(_ source: Language, _ target: Language) -> (Locale.Language, Locale.Language)? {
+        guard let sourceIdentifier = source.appleIdentifier,
+              let targetIdentifier = target.appleIdentifier else { return nil }
+        return (Locale.Language(identifier: sourceIdentifier), Locale.Language(identifier: targetIdentifier))
     }
 }
 
@@ -88,15 +132,10 @@ private struct AppleTranslationHost18: ViewModifier {
         }
     }
 }
-#endif
 
 /// Attached to the root view; hosts the Apple translation session.
 struct AppleTranslationHost: ViewModifier {
     func body(content: Content) -> some View {
-        #if canImport(Translation)
         content.modifier(AppleTranslationHost18())
-        #else
-        content
-        #endif
     }
 }

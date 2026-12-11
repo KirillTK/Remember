@@ -21,6 +21,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     /// The feedback form: `normal` (default), `fullImages` (draft pre-filled with 5 screenshots) or
     /// `failsOnce` (the first row insert fails).
     static let feedbackKey = "UITEST_FEEDBACK"
+    /// The Apple language pack status of every pair: `unsupported` (default), `supported` or `installed`.
+    static let offlinePackKey = "UITEST_OFFLINE_PACK"
     static let defaultsSuite = "Remember.UITest"
 
     let fixture: UITestFixture
@@ -32,6 +34,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var undoSeconds: Int?
     var games: UITestGames = .standard
     var feedback: UITestFeedbackState = .normal
+    var offlinePack: UITestOfflinePack = .unsupported
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
@@ -42,6 +45,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         case invalidUndoSeconds(String)
         case unknownGames(String)
         case unknownFeedback(String)
+        case unknownOfflinePack(String)
 
         var errorDescription: String? {
             switch self {
@@ -65,6 +69,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             case .unknownFeedback(let name):
                 let known = UITestFeedbackState.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FEEDBACK '\(name)'. Known: \(known)"
+            case .unknownOfflinePack(let name):
+                let known = UITestOfflinePack.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_OFFLINE_PACK '\(name)'. Known: \(known)"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -84,9 +91,17 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let undoSecondsText = environment[undoSecondsKey].flatMap { $0.isEmpty ? nil : $0 }
         let gamesName = environment[gamesKey].flatMap { $0.isEmpty ? nil : $0 }
         let feedbackName = environment[feedbackKey].flatMap { $0.isEmpty ? nil : $0 }
+        let offlinePackName = environment[offlinePackKey].flatMap { $0.isEmpty ? nil : $0 }
         guard fixtureName != nil || prefill != nil || authName != nil || syncName != nil
                 || quickActionName != nil || catalogName != nil || undoSecondsText != nil
-                || gamesName != nil || feedbackName != nil else { return nil }
+                || gamesName != nil || feedbackName != nil || offlinePackName != nil else { return nil }
+        var offlinePack = UITestOfflinePack.unsupported
+        if let offlinePackName {
+            guard let known = UITestOfflinePack(rawValue: offlinePackName) else {
+                throw ParseError.unknownOfflinePack(offlinePackName)
+            }
+            offlinePack = known
+        }
         var feedback = UITestFeedbackState.normal
         if let feedbackName {
             guard let known = UITestFeedbackState(rawValue: feedbackName) else {
@@ -143,7 +158,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         }
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
                                          quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
-                                         games: games, feedback: feedback)
+                                         games: games, feedback: feedback, offlinePack: offlinePack)
     }
 
     /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and
@@ -177,6 +192,19 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
 /// Word-game mode for UI tests.
 enum UITestGames: String, CaseIterable, Sendable {
     case standard, quick
+}
+
+/// Apple language pack status stub for UI tests.
+enum UITestOfflinePack: String, CaseIterable, Sendable {
+    case unsupported, supported, installed
+
+    var state: OfflinePackState {
+        switch self {
+        case .unsupported: .hidden
+        case .supported: .notDownloaded
+        case .installed: .downloaded
+        }
+    }
 }
 
 /// Feedback form state for UI tests; always a network-free `StaticFeedbackBackend`.

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Translation
 
 /// Language wizard: sign-in (first launch while signed out), the studied language, the translation
 /// language, the topics (only for a pair with a word catalog), then the daily load. Shown full screen on the first launch (no cancel) and as a sheet from
@@ -21,6 +22,9 @@ struct WorkspaceWizardView: View {
     @State private var minutes: Int? = DailyPlan.defaultMinutes
     @State private var topics: Set<WordCategory> = []
     @State private var errorMessage: String?
+    @State private var offlinePack: OfflinePackState = .hidden
+    @State private var packConfiguration: TranslationSession.Configuration?
+    @State private var isDownloadingPack = false
     @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
 
     init(presentation: Presentation, offersSignIn: Bool = false) {
@@ -34,7 +38,10 @@ struct WorkspaceWizardView: View {
     }
 
     private var steps: [WizardStep] {
-        WorkspaceWizardSteps.steps(offersSignIn: offersSignIn, includesTopics: hasCatalog)
+        WorkspaceWizardSteps.steps(
+            offersSignIn: offersSignIn,
+            includesOfflinePack: WorkspaceWizardSteps.includesOfflinePack(offlinePack, onStep: path.contains(.offlinePack)),
+            includesTopics: hasCatalog)
     }
 
     private var choices: WorkspaceWizardChoices {
@@ -63,6 +70,12 @@ struct WorkspaceWizardView: View {
                 }
         }
         .tint(.appAccentText)
+        .task(id: "\(studied.code)-\(translation?.code ?? "")") {
+            // Reset first: a stale status of the previous pair must not show or skip the step.
+            offlinePack = .hidden
+            guard let translation else { return }
+            offlinePack = await AppleTranslationAvailability.packState(from: studied, to: translation)
+        }
         .interactiveDismissDisabled(presentation == .firstLaunch)
         .errorAlert(title: "Couldn’t add the language", error: $errorMessage)
     }
@@ -89,6 +102,8 @@ struct WorkspaceWizardView: View {
                 }
         case .translation:
             translationStep(position)
+        case .offlinePack:
+            offlinePackStep(position)
         case .topics:
             topicsStep(position)
         case .dailyLoad:
@@ -153,12 +168,91 @@ struct WorkspaceWizardView: View {
                                identifierPrefix: "wizardTranslation", subtitle: translationSubtitle,
                                isDisabled: { $0 == studied }, select: { translation = $0 })
         }, action: {
-            Button("Next") { hasCatalog ? showTopics() : showDailyLoad() }
+            Button("Next") { offlinePack == .notDownloaded ? path.append(.offlinePack) : continueAfterTranslation() }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(translation == nil)
                 .accessibilityIdentifier("wizardTranslationNextButton")
         })
         .sensoryFeedback(.selection, trigger: translation)
+    }
+
+    private func offlinePackStep(_ position: (index: Int, total: Int)) -> some View {
+        WizardPage(step: position.index, total: position.total, title: "Download the official Apple translation?",
+                   content: {
+            offlinePackCard
+        }, action: {
+            VStack(spacing: AppSpacing.m) {
+                Button("Download") { downloadPack() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("wizardOfflinePackDownload")
+                Button {
+                    continueAfterTranslation()
+                } label: {
+                    Text("Skip")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .tint(Color.appAccentText)
+                .accessibilityIdentifier("wizardOfflinePackSkip")
+            }
+            .disabled(isDownloadingPack)
+        })
+        // The system dialog must be presented from the wizard itself, not the root host.
+        .translationTask(packConfiguration) { session in
+            defer {
+                packConfiguration = nil
+                isDownloadingPack = false
+            }
+            guard let translation else { return }
+            offlinePack = await AppleTranslationAvailability.download(with: session, from: studied, to: translation)
+            guard path.last == .offlinePack else { return }
+            continueAfterTranslation()
+        }
+    }
+
+    private var offlinePackCard: some View {
+        VStack(spacing: 0) {
+            Label("Recommended", systemImage: "checkmark")
+                .font(.footnote.weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, AppSpacing.xs)
+                .background(Color.appMastery)
+                .foregroundStyle(Color.appMasterySurface)
+            VStack(alignment: .center, spacing: AppSpacing.s) {
+                Image(systemName: "arrow.down.circle")
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.appAccentText)
+                    .accessibilityHidden(true)
+                if let translation {
+                    Text(verbatim: "\(studied.flag) \(studied.localizedName) ← \(translation.flag) \(translation.localizedName)")
+                        .font(.body.weight(.semibold))
+                        .accessibilityLabel("Pack: \(studied.names.inline) – \(translation.names.inline)")
+                }
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    packCheck("Better translation quality")
+                    packCheck("Works offline")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Text("About 100–200 MB. iOS will show the download dialog.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.subtleText)
+            }
+            .multilineTextAlignment(.center)
+            .padding(AppSpacing.m)
+            .frame(maxWidth: .infinity)
+        }
+        .cardStyle(cornerRadius: AppRadius.card)
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+    }
+
+    private func packCheck(_ text: LocalizedStringKey) -> some View {
+        Label {
+            Text(text).foregroundStyle(Color.appInk)
+        } icon: {
+            Image(systemName: "checkmark").foregroundStyle(Color.appMastery)
+        }
+        .font(.subheadline)
+        .accessibilityElement(children: .combine)
     }
 
     private func topicsStep(_ position: (index: Int, total: Int)) -> some View {
@@ -229,6 +323,22 @@ struct WorkspaceWizardView: View {
         translation = choices.translation(afterStudying: language, current: translation)
     }
 
+    private func continueAfterTranslation() {
+        hasCatalog ? showTopics() : showDailyLoad()
+    }
+
+    private func downloadPack() {
+        guard let translation else { return }
+        // Back from the next step after a successful download: nothing left to download.
+        guard offlinePack != .downloaded,
+              let configuration = AppleTranslationAvailability.downloadConfiguration(from: studied, to: translation) else {
+            continueAfterTranslation()
+            return
+        }
+        isDownloadingPack = true
+        packConfiguration = configuration
+    }
+
     /// Preselects the pair's stored topics (also from a deleted row that will return) before the
     /// topics step appears.
     private func showTopics() {
@@ -270,7 +380,7 @@ private struct WizardPage<Tile: View, Content: View, Action: View>: View {
     let step: Int
     let total: Int
     let title: LocalizedStringKey
-    let message: LocalizedStringKey
+    let message: LocalizedStringKey?
     var footnote: LocalizedStringKey?
     @ViewBuilder var tile: Tile
     @ViewBuilder var content: Content
@@ -278,7 +388,7 @@ private struct WizardPage<Tile: View, Content: View, Action: View>: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(step: Int, total: Int, title: LocalizedStringKey, message: LocalizedStringKey,
+    init(step: Int, total: Int, title: LocalizedStringKey, message: LocalizedStringKey? = nil,
          footnote: LocalizedStringKey? = nil, @ViewBuilder tile: () -> Tile,
          @ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
         self.step = step
@@ -332,10 +442,12 @@ private struct WizardPage<Tile: View, Content: View, Action: View>: View {
                 .font(.title.weight(.heavy))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(Color.subtleText)
-                .fixedSize(horizontal: false, vertical: true)
+            if let message {
+                Text(message)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -355,7 +467,7 @@ private struct WizardPage<Tile: View, Content: View, Action: View>: View {
 }
 
 extension WizardPage where Tile == EmptyView {
-    init(step: Int, total: Int, title: LocalizedStringKey, message: LocalizedStringKey,
+    init(step: Int, total: Int, title: LocalizedStringKey, message: LocalizedStringKey? = nil,
          footnote: LocalizedStringKey? = nil, @ViewBuilder content: () -> Content,
          @ViewBuilder action: () -> Action) {
         self.init(step: step, total: total, title: title, message: message, footnote: footnote,
