@@ -247,7 +247,7 @@ struct AddWordView: View {
             }
 
             HStack {
-                TextField("The translation will appear automatically…", text: $draft.translatedText, axis: .vertical)
+                TextField("The translation will appear automatically…", text: Binding(get: { draft.translatedText }, set: { draft.setTranslation($0) }), axis: .vertical)
                     .font(.title3.weight(.medium))
                     .foregroundStyle(Color.appInk)
                     .frame(minHeight: 44)
