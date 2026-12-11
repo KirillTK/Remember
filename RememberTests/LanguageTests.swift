@@ -28,7 +28,6 @@ final class LanguageTests: XCTestCase {
             XCTAssertFalse(language.endonym.isEmpty)
             XCTAssertFalse(language.speechCode.isEmpty)
             XCTAssertFalse(language.ocrCode.isEmpty)
-            XCTAssertEqual(language.googleCode, language.code)
             XCTAssertEqual(language.myMemoryCode, language.code)
             XCTAssertEqual(language.scripts.count, 1)
             XCTAssertEqual(Language(code: language.code), language)

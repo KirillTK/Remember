@@ -1,6 +1,6 @@
 # Remember Architecture
 
-Personal ru ↔ pl dictionary for iPhone, using SwiftUI and SwiftData on iOS 17+.
+Personal ru ↔ pl dictionary for iPhone, using SwiftUI and SwiftData on iOS 18+.
 Optional Supabase account (Apple/Google); words and folders sync with the account
 (offline-first, see Sync). Signed-in users upload
 content-free diagnostics. Vocabulary is stored locally; web
@@ -35,7 +35,7 @@ Layers stay at the top of `Remember/`; domain sub-folders sit inside them.
 | Persistence | `Models/Word.swift`: Russian/Polish pair, source language, persisted category, creation date, last card grade, adaptive knowledge tier and SRS state; alongside the `WordFolder` model for custom study packs. |
 | Dictionary | `Views/Dictionary/WordListView.swift`: creation-date `@Query`, search in both languages, deletion, add presentation and the empty state that points to Today; `Views/Components/FloatingActionButtons.swift`: the floating scan and add buttons shared by Today and Dictionary (and the scroll bottom margin); `Views/Components/KnowledgeTierBadge.swift`: compact confidence indicator reused by dictionary, scanner chips and practice prompts. |
 | Adding words | `Views/Dictionary/AddWordView.swift` and `Stores/AddWordDraft.swift`: source/translation draft, 600 ms debounce, editable translation and category/folder selection; saving through `ScanWordStore.add`. |
-| Translation | `Services/Translation/TranslationService.swift`: `Translator` facade; implementations in `AppleTranslator.swift`, `GoogleWebTranslator.swift`, `MyMemoryTranslator.swift`. `Services/Language/Language.swift` is the central descriptor table (10 languages a stored workspace may use: names, speech/OCR/provider codes, Apple identifier, script, case rule; the wizard offers only `studyOrder` pl/en/de and `translationOrder` ru/uk/en, plus the languages of soft-deleted pairs so they can be restored) and `LanguagePair`; `TranslationAlternatives.swift` parses, filters and merges extra translation candidates. |
+| Translation | `Services/Translation/TranslationService.swift`: `Translator` facade; implementations in `AppleTranslator.swift`, `MyMemoryTranslator.swift`, `TranslationProviderFactory.swift`. `Services/Language/Language.swift` is the central descriptor table (10 languages a stored workspace may use: names, speech/OCR/provider codes, Apple identifier, script, case rule; the wizard offers only `studyOrder` pl/en/de and `translationOrder` ru/uk/en, plus the languages of soft-deleted pairs so they can be restored) and `LanguagePair`; `TranslationAlternatives.swift` parses, filters and merges extra translation candidates. |
 | Camera and results | `Views/Dictionary/ScannerView.swift`: permission, VisionKit live line tap, transient frame capture/freeze, full-screen still-image OCR, tappable OCR text blocks with multi-select, and translation of all recognized text; compact bilingual quick-add cards and an explicit correction menu opening nested `AddWordView`. Captured images stay in memory only and can be retaken. `Services/Scanning/ScannedTextTokenizer.swift` recognizes text in the captured image, maps Vision bounds through aspect-fill, and groups/orders recognized items into stable blocks. |
 | Practice | `Views/Today/TodayView.swift` (the Today tab): day card with the reviews/new split, camera card, Progress card, mode list (flashcards, quiz, adaptive listening; Listening feedback shows `term — translation`) and the Achievements row; the session screens stay in `Views/Practice/`; `Services/Practice/KnowledgeProgressService.swift`: shared per-word confidence and typed-answer scoring; `Views/Practice/ListeningPracticeView.swift`/`Services/Practice/ListeningQuestion.swift`: audio recognition choices, translation input and audio dictation selected by confidence; `Stores/DailyStudyStore.swift`: atomic word-confidence and local daily activity updates; `Services/Practice/DailyPlan.swift`: the daily new-word goal rules (pure); `Services/Practice/SRSEngine.swift`: FSRS card scheduling (through `FSRSScheduler`) and last card grade; `Services/Practice/GuidedSession.swift` + `Views/Practice/TodaySessionView.swift`: the guided Today session; `Services/Practice/QuizQuestion.swift`: quiz question generation; `Services/Practice/FSRSMigration.swift`: one-time SM-2 to FSRS conversion; `Models/ReviewLogEntry.swift`: the append-only review log. |
 | Games | `Services/Games/` (pure: `GameKind` registry, `GamePool`, `GameDeck`, the three round engines, `GameResult`, `GameRecords`, `GameClock`), `Stores/GameStore.swift` (records, config, finished-round hand-off, log), `Stores/GameRoundSession.swift` (one running round), `Views/Games/` (Today card, picker, `GameScreen` host, `GameRoundView`, the three game views, the result). See Games below. |
@@ -43,7 +43,7 @@ Layers stay at the top of `Remember/`; domain sub-folders sit inside them.
 | Speech and styling | `Services/Speech/SpeechService.swift`, `Views/Components/PronounceButton.swift`: system speech; `Theme/Theme.swift`: dynamic colors and cards. |
 | Backend | `Backend/`: remote backend code, kept apart from `Services/`; the only place that imports `Supabase`. `SupabaseConfiguration.swift` (URL, publishable key, OAuth redirect), `SupabaseClientProvider.swift` (lazy client, no SDK logger), `SupabaseAuthBackend.swift` (native SDK OAuth), `SupabaseLogUploader.swift` (app_logs inserts), `SupabaseFeedbackBackend.swift` (feedback row, `feedback` bucket uploads, completion), `SupabaseSyncRemote.swift` (PostgREST transport of the sync engine), `RemoteRecords.swift`/`RemoteMergePolicy.swift` (DTOs, validator, merge rule). Schema: `supabase/migrations`, tests: `supabase/tests`. |
 | Account and logs | `Stores/AuthStore.swift` over `Services/Account/Auth.swift` (`AuthBackend`; `StaticAuthBackend` for previews/UI tests); `Views/Account/AccountView.swift` from the Словарь toolbar. `Services/Logging/AppLog.swift` (typed events) and `Services/Logging/AppLogQueue.swift` (on-disk queue, uploads while signed in, flush on threshold/sign-in/sign-out/background). Stores take an `AppLogging`; static services use `AppLog.shared`. `Stores/SyncStore.swift` owns sync triggers, status and linking (see Sync). **Account deletion:** `AuthStore.deleteAccount()` calls `AuthBackend.deleteAccount()` (the `delete-account` Edge Function via supabase-swift `functions.invoke`; failures map to `AccountDeletionFailure` domain/code). Hooks set in `AppResources`: `beforeAccountDeletion` → `SyncStore.suspendForAccountDeletion()` (no cycle runs during the request), `afterAccountDeletion(deleted)` → `finishAccountDeletion` (deleted: resets `sync.v1` to `SyncState()`; failed: resumes sync). On success the store signs out locally without the final sync or log flush, drops the deleted account's queued log rows (`AppLogging.discardPending`), shows the calm notice and logs `auth.account_deleted`. Local words are never touched. **Support and feedback:** Account has a Support section: `Feedback` opens `Views/Account/FeedbackView.swift` (a sheet over Account that survives the sign-in state change; signed out it shows the sign-in prompt) and `Privacy policy` opens `SupportLinks.privacyPolicy` in Safari (`/ru/` page when the UI language is Russian). `Stores/FeedbackStore.swift` owns the session draft (kept while the sheet is closed, dropped by `signedOut()` via `auth.onAccountChange`, empty after relaunch; temp video files are deleted with it) and the send pipeline create row → upload missing slots → complete, with retry from where it stopped (`Submission`: id, row created, uploaded slots) and a fresh id after any edit; a server `23514` is `.rejected` (no retry). `Services/Feedback/`: `FeedbackDraft` (limits, Unicode-scalar clamp at 2000 like Postgres `char_length`, slot assignment), `FeedbackMediaProcessor` (ImageIO: screenshots re-encoded as JPEG ≤ 2048 px with all metadata dropped; videos > 15 MB rejected, uploaded unchanged), `FeedbackContext` (app/build, OS, device model, locale, UI language, pair codes), `FeedbackSubmitting` (+ `StaticFeedbackBackend`). Logs `feedback.sent` (`category`, `count`) / `feedback.failed` (`operation`, `count`, `reason`), never text, names or paths. |
-| Build | Root `project.yml`: XcodeGen, application, `RememberTests` and `RememberUITests`, iOS 17.0, Swift 5.9. Schemes: `Remember` (app), `RememberUnitTests` and `RememberE2E` (UI tests, parallel classes). CI: `.github/workflows/ci.yml`. Swift package `supabase-swift` (product `Supabase`, exact 2.55.7; needs Xcode 16.3+). |
+| Build | Root `project.yml`: XcodeGen, application, `RememberTests` and `RememberUITests`, iOS 18.0, Swift 5.9. Schemes: `Remember` (app), `RememberUnitTests` and `RememberE2E` (UI tests, parallel classes). CI: `.github/workflows/ci.yml`. Swift package `supabase-swift` (product `Supabase`, exact 2.55.7; needs Xcode 16.3+). |
 
 ## Data Flows
 
@@ -71,7 +71,7 @@ vocabulary, SRS and other folder memberships.
 `Word` → SwiftData → dictionary/training `@Query` updates. Pair fields always
 follow their languages regardless of input direction. After the debounce, gated input
 (one line, at most 4 words and 60 characters) also fetches alternatives in parallel
-(Google `dt=bd/at`, MyMemory `matches`); they appear as «Варианты» chips, never delay or
+(MyMemory `matches`); they appear as «Варианты» chips, never delay or
 replace the primary translation and are not persisted. These screens use the
 views through `VocabularyStore` → `VocabularyRepository` → `ScanWordStore`, which saves explicitly
 in an isolated context.
@@ -611,20 +611,23 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
 - New input cancels the previous translation task and clears the translation so
   an old value cannot be saved with a new word. Translation remains editable;
   insertion does not enforce pair uniqueness.
-- On physical iOS 18+ devices: Apple with a 4-second timeout → Google → MyMemory.
-  Apple is skipped on iOS 17 and in the simulator. Cancellation propagates to the
-  caller rather than triggering fallback.
+- `Translator` walks `TranslationProviderFactory.translationChain()`: on physical devices Apple
+  (4-second timeout) → MyMemory; Apple is skipped in the simulator. Cancellation propagates
+  without fallback; `translation.failed` is logged once when all providers fail.
+- `TranslationProviderFactory` holds the provider order (`translateOrder` Apple → MyMemory) and
+  builds providers via `make(_:)`; `AppleTranslationProvider` wraps availability check + timeout.
 - Apple provides `TranslationSession` only through a view's `.translationTask`.
   `AppleTranslationModel.shared` connects the facade to the root modifier using
   a continuation. It holds one pending request; a new request cancels the previous
   one. Cancellation handling prevents session waiting from blocking the timeout.
-- Google uses an unofficial endpoint without a key. MyMemory rejects empty,
+- Google translation was removed (unofficial endpoint); it can return via a server proxy
+  (.codex/plans/translation-providers.md). MyMemory rejects empty,
   unchanged and script-incompatible candidates (target script required, source-only
   script letters rejected, driven by `Language` descriptors); it tries the
   main response, then `matches` in descending score order. A non-200 `responseStatus`
   and `MYMEMORY WARNING` texts are never used as translations. This filters candidates
   but does not guarantee quality. Requests include the implementation's default contact email.
-- Alternatives (`TranslationAlternativesService`) are fetched from Google and MyMemory
+- Alternatives (`TranslationAlternativesService`) are fetched from MyMemory
   even when Apple translates, so entered text leaves the device. Each source fails
   silently (5 s resource timeout, ephemeral session), results are deduplicated
   case-insensitively, capped at 6 and never stored. `AddWordDraft` keeps its task until

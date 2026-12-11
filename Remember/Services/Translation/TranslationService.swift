@@ -18,8 +18,8 @@ enum TranslationError: LocalizedError {
     }
 }
 
-/// Single entry point: on iOS 18+ tries Apple's offline translation first (installed packs only),
-/// then Google (web, best quality), then MyMemory (web, fallback).
+/// Walks TranslationProviderFactory.translationChain(): Apple offline (installed packs, device only)
+/// -> MyMemory. Google was removed; it can return via a server proxy (translation-providers.md).
 enum Translator {
     static func translate(_ text: String, from source: Language, to target: Language) async throws -> String {
         #if DEBUG
@@ -27,50 +27,32 @@ enum Translator {
             return UITestTranslationStub.translate(text, from: source, to: target)
         }
         #endif
-        // The Translation framework does not work in the simulator and shows
-        // a system error screen over the app, so this path is disabled entirely.
-        #if canImport(Translation) && !targetEnvironment(simulator)
-        if #available(iOS 18.0, *),
-           await AppleTranslationAvailability.canTranslateSilently(from: source, to: target) {
+        return try await translate(text, from: source, to: target, chain: TranslationProviderFactory.translationChain())
+    }
+
+    /// Tries providers in order. Cancellation propagates immediately (no fallback). Logs
+    /// `translation.failed` (language codes + error only, never text) once, when all providers
+    /// failed and the request was not cancelled; rethrows the last error.
+    static func translate(_ text: String, from source: Language, to target: Language,
+                          chain: [any TranslationService]) async throws -> String {
+        var lastError: Error = TranslationError.badResponse
+        for provider in chain {
             do {
-                return try await withTimeout(seconds: 4) {
-                    try await AppleTranslationModel.shared.translate(text, from: source, to: target)
-                }
+                return try await provider.translate(text, from: source, to: target)
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                // Language packs not downloaded, simulator, etc.: fall back to the web APIs.
+                lastError = error
             }
         }
-        #endif
-        return try await webFallback(from: source, to: target,
-                                     primary: { try await GoogleWebTranslator().translate(text, from: source, to: target) },
-                                     fallback: { try await MyMemoryTranslator().translate(text, from: source, to: target) })
-    }
-
-    /// Google, then MyMemory. Logs `translation.failed` only when both fail and the request was
-    /// not cancelled; the text itself is never logged (languages and error code only).
-    static func webFallback(from source: Language, to target: Language,
-                            primary: () async throws -> String,
-                            fallback: () async throws -> String) async throws -> String {
-        do {
-            return try await primary()
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            do {
-                return try await fallback()
-            } catch {
-                if !Task.isCancelled {
-                    await AppLog.record(.translationFailed, error: error,
-                                        [.language: .name(source.code), .targetLanguage: .name(target.code)])
-                }
-                throw error
-            }
+        if !Task.isCancelled {
+            await AppLog.record(.translationFailed, error: lastError,
+                                [.language: .name(source.code), .targetLanguage: .name(target.code)])
         }
+        throw lastError
     }
 
-    private static func withTimeout<T: Sendable>(
+    static func withTimeout<T: Sendable>(
         seconds: Double,
         operation: @escaping @Sendable () async throws -> T
     ) async throws -> T {

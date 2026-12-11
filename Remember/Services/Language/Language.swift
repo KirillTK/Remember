@@ -29,7 +29,6 @@ struct Language: Hashable, Sendable, Identifiable {
     let flag: String
     let speechCode: String        // TTS and dictation locale
     let ocrCode: String           // Vision / DataScanner recognition language
-    let googleCode: String        // gtx sl/tl
     let myMemoryCode: String      // langpair half
     let appleIdentifier: String?  // Locale.Language(identifier:); nil = Apple Translation unavailable
     let scripts: Set<Script>
@@ -44,7 +43,6 @@ struct Language: Hashable, Sendable, Identifiable {
         self.flag = flag
         self.speechCode = speech
         self.ocrCode = ocr
-        self.googleCode = code
         self.myMemoryCode = code
         self.appleIdentifier = apple
         self.scripts = [script]

@@ -259,15 +259,15 @@ enum UITestTranslationStub {
         }
     }
 
-    /// Raw groups `[google, myMemory]` so the real merge/validation still runs.
+    /// Raw candidate groups so the real merge/validation still runs.
     static func alternatives(_ text: String, pair: TranslationPair) -> [[TranslationAlternative]] {
         switch key(text) {
         case "dom":
-            return [[TranslationAlternative(text: "дом", partOfSpeech: "существительное"), // l10n:data
-                     TranslationAlternative(text: "жилище", partOfSpeech: nil)], []] // l10n:data
+            return [[TranslationAlternative(text: "дом"), // l10n:data
+                     TranslationAlternative(text: "жилище")], []] // l10n:data
         case "собака": // l10n:data
-            return [[TranslationAlternative(text: "pies", partOfSpeech: "rzeczownik"),
-                     TranslationAlternative(text: "psina", partOfSpeech: nil)], []]
+            return [[TranslationAlternative(text: "pies"),
+                     TranslationAlternative(text: "psina")], []]
         default:
             return [[], []]
         }
