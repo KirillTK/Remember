@@ -6,7 +6,7 @@ import Foundation
 /// language's alphabet and the best valid variant is picked from `matches`.
 struct MyMemoryTranslator: TranslationService {
     /// Optional; can be replaced or removed.
-    var contactEmail: String? = "ktkachyov@gmail.com"
+    var contactEmail: String? = "rememberflashcardapp@gmail.com"
 
     func translate(_ text: String, from source: Language, to target: Language) async throws -> String {
         let pair = TranslationPair(source: source, target: target)
