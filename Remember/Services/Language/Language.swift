@@ -79,9 +79,11 @@ struct Language: Hashable, Sendable, Identifiable {
 
     /// Selectable studied languages, wizard step 1 order (preselected: pl).
     static let studyOrder: [Language] = [.polish, .english, .german]
-    /// Selectable translation languages, wizard step 2 order (preselected: ru).
-    /// The studied language is disabled there, so no same-language pair can be created.
-    static let translationOrder: [Language] = [.russian, .ukrainian, .english]
+    /// Wizard step 2 for `study`: ru, uk, then the other studied languages; never `study` itself,
+    /// so no same-language pair can be created.
+    static func translationOptions(for study: Language) -> [Language] {
+        ([.russian, .ukrainian] + studyOrder).filter { $0 != study }
+    }
 
     init?(code: String) {
         guard let match = Self.all.first(where: { $0.code == code }) else { return nil }

@@ -124,10 +124,14 @@ enum CatalogLoader {
     // MARK: Joining
 
     /// Concepts present in the concept list, the term file of `term` and the gloss file of
-    /// `translation`. nil when nothing joins. The example translation is kept only when the term
+    /// `translation` (else its term file). nil when nothing joins. The example translation is kept only when the term
     /// file has an example.
     static func join(_ bundle: CatalogBundle, term: String, translation: String) -> PairCatalog? {
-        guard let terms = bundle.terms[term], let glosses = bundle.glosses[translation] else { return nil }
+        guard let terms = bundle.terms[term] else { return nil }
+        // pl/de have no gloss file; their term file is the gloss (identical shape, same ids).
+        guard let glosses = bundle.glosses[translation]
+                ?? bundle.terms[translation]?.mapValues({ CatalogBundle.Gloss(gloss: $0.term, example: $0.example) })
+        else { return nil }
         var entries: [CatalogEntry] = []
         for (id, concept) in bundle.concepts {
             guard let termEntry = terms[id], let glossEntry = glosses[id] else { continue }

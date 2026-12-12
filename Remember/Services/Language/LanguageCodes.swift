@@ -2,7 +2,7 @@ import Foundation
 
 /// The language codes this build can show (Latin and Cyrillic scripts). Sync validates workspaces
 /// against it; `Language.all` must equal it. Narrower than this: the wizard's selectable lists
-/// (`Language.studyOrder`, `Language.translationOrder`); never shrink this list, or legacy
+/// (`Language.studyOrder`, `Language.translationOptions(for:)`); never shrink this list, or legacy
 /// workspaces stop loading. Widening the list bumps
 /// `SyncEngine.capabilityVersion` so rows held by an older build are re-pulled.
 enum LanguageCodes {
