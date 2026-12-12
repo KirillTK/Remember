@@ -43,24 +43,26 @@ final class SupabaseAuthBackend: AuthBackend {
     /// to the function, which revokes it at Apple. A cancelled sheet propagates (see `isCancellation`);
     /// a different Apple ID signs out locally and throws `AppleAccountMismatch`.
     func deleteAccount() async throws {
-        let auth = provider.client.auth
         do {
-            let current = try await auth.user()
-            guard current.identities?.contains(where: { $0.provider == "apple" }) == true else {
-                try await provider.client.functions.invoke("delete-account")
-                return
-            }
-            let fresh = try await auth.signInWithOAuth(provider: .apple)
-            guard fresh.user.id == current.id else {
-                try? await auth.signOut(scope: .local)
-                throw AppleAccountMismatch()
-            }
-            guard let token = fresh.providerRefreshToken else { throw AccountDeletionFailure(errorCode: 0) }
-            try await provider.client.functions.invoke(
-                "delete-account", options: FunctionInvokeOptions(body: ["apple_refresh_token": token]))
+            let body = try await appleRevocationBody()
+            try await provider.client.functions.invoke("delete-account", options: FunctionInvokeOptions(body: body))
         } catch {
             throw Self.deletionError(error)
         }
+    }
+
+    /// Empty for non-Apple accounts; otherwise re-runs the Apple web sign-in for a fresh refresh token.
+    private func appleRevocationBody() async throws -> [String: String] {
+        let auth = provider.client.auth
+        let current = try await auth.user()
+        guard current.identities?.contains(where: { $0.provider == "apple" }) == true else { return [:] }
+        let fresh = try await auth.signInWithOAuth(provider: .apple)
+        guard fresh.user.id == current.id else {
+            try? await auth.signOut(scope: .local)
+            throw AppleAccountMismatch()
+        }
+        guard let token = fresh.providerRefreshToken else { throw AccountDeletionFailure(errorCode: 0) }
+        return ["apple_refresh_token": token]
     }
 
     func isCancellation(_ error: Error) -> Bool {

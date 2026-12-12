@@ -14,7 +14,7 @@
 //   deleted; the retry re-authenticates in the app, so it carries a fresh token.
 // - Idempotent: a token of an already-deleted user answers 200, so a retry after a lost response works.
 import { createClient } from "jsr:@supabase/supabase-js@2.120.0";
-import { revokeAppleToken } from "./apple.ts";
+import { appleEnvFromDeno, revokeAppleToken } from "./apple.ts";
 
 function json(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
@@ -81,14 +81,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const body = await req.json().catch(() => null);
     const appleToken = body?.apple_refresh_token;
     if (typeof appleToken !== "string" || appleToken.length < 1 || appleToken.length > 4096) {
+      console.error("apple_reauth_required", typeof appleToken);
       return json(400, { error: "apple_reauth_required" });
     }
-    const teamId = Deno.env.get("APPLE_TEAM_ID");
-    const keyId = Deno.env.get("APPLE_KEY_ID");
-    const clientId = Deno.env.get("APPLE_CLIENT_ID");
-    const privateKeyPem = Deno.env.get("APPLE_PRIVATE_KEY");
-    if (!teamId || !keyId || !clientId || !privateKeyPem) return json(500, { error: "misconfigured" });
-    const status = await revokeAppleToken(appleToken, { teamId, keyId, clientId, privateKeyPem });
+    const env = appleEnvFromDeno();
+    if (!env) {
+      console.error("apple_misconfigured");
+      return json(500, { error: "misconfigured" });
+    }
+    const status = await revokeAppleToken(appleToken, env);
     if (status !== 200) {
       console.error("apple_revoke_failed", status);
       return json(502, { error: "apple_revoke_failed" });

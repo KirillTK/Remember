@@ -6,6 +6,15 @@ export interface AppleEnv {
   privateKeyPem: string;
 }
 
+// Null when any secret is missing.
+export function appleEnvFromDeno(): AppleEnv | null {
+  const teamId = Deno.env.get("APPLE_TEAM_ID");
+  const keyId = Deno.env.get("APPLE_KEY_ID");
+  const clientId = Deno.env.get("APPLE_CLIENT_ID");
+  const privateKeyPem = Deno.env.get("APPLE_PRIVATE_KEY");
+  return teamId && keyId && clientId && privateKeyPem ? { teamId, keyId, clientId, privateKeyPem } : null;
+}
+
 const APPLE_AUD = "https://appleid.apple.com";
 
 function b64url(bytes: Uint8Array): string {
