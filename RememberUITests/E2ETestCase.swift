@@ -34,6 +34,11 @@ class E2ETestCase: XCTestCase {
         case normal, fullImages, failsOnce
     }
 
+    /// Mirrors the app-side `UITestOfflinePack` (the Apple language pack status of every pair).
+    enum OfflinePackState: String {
+        case unsupported, supported, installed
+    }
+
     /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
     enum ContentSize: String {
         /// AX5, the largest accessibility size.
@@ -86,7 +91,7 @@ class E2ETestCase: XCTestCase {
                 sync: SyncState? = nil, quickAction: String? = nil,
                 language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
                 contentSize: ContentSize? = nil, games: GamesMode? = nil,
-                feedback: FeedbackState? = nil) -> XCUIApplication {
+                feedback: FeedbackState? = nil, offlinePack: OfflinePackState? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         if let contentSize {
@@ -113,6 +118,9 @@ class E2ETestCase: XCTestCase {
         }
         if let feedback {
             app.launchEnvironment["UITEST_FEEDBACK"] = feedback.rawValue
+        }
+        if let offlinePack {
+            app.launchEnvironment["UITEST_OFFLINE_PACK"] = offlinePack.rawValue
         }
         if let undoSeconds {
             app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)

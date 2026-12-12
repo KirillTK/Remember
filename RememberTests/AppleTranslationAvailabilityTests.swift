@@ -12,6 +12,34 @@ final class AppleTranslationAvailabilityTests: XCTestCase {
         XCTAssertFalse(AppleTranslationAvailability.canTranslateSilently(.unsupported))
     }
 
+    func testPackStateMapping() {
+        XCTAssertEqual(AppleTranslationAvailability.packState(.installed), .downloaded)
+        XCTAssertEqual(AppleTranslationAvailability.packState(.supported), .notDownloaded)
+        XCTAssertEqual(AppleTranslationAvailability.packState(.unsupported), .hidden)
+    }
+
+    func testPackUIState() {
+        XCTAssertEqual(AppleTranslationAvailability.ui(.notDownloaded, requested: false), .offer)
+        XCTAssertEqual(AppleTranslationAvailability.ui(.notDownloaded, requested: true), .downloading)
+        XCTAssertEqual(AppleTranslationAvailability.ui(.downloaded, requested: true), .downloaded)
+        XCTAssertEqual(AppleTranslationAvailability.ui(.downloaded, requested: false), .downloaded)
+        XCTAssertEqual(AppleTranslationAvailability.ui(.hidden, requested: true), .offer)
+    }
+
+    @MainActor
+    func testRequestedDownloadsAreKeyedByPair() {
+        let downloads = OfflinePackDownloads()
+        downloads.markRequested(from: .polish, to: .russian)
+        XCTAssertTrue(downloads.isRequested(from: .polish, to: .russian))
+        XCTAssertFalse(downloads.isRequested(from: .russian, to: .polish))
+    }
+
+    func testLanguageWithoutAppleIdentifierHidesPack() async throws {
+        let language = try XCTUnwrap(Language.all.first(where: { $0.appleIdentifier == nil }))
+        let state = await AppleTranslationAvailability.packState(from: language, to: .russian)
+        XCTAssertEqual(state, .hidden)
+    }
+
     func testLanguageWithoutAppleIdentifierIsNeverSilent() async throws {
         let language = try XCTUnwrap(Language.all.first(where: { $0.appleIdentifier == nil }))
         let silent = await AppleTranslationAvailability.canTranslateSilently(from: language, to: .russian)

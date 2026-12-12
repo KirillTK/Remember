@@ -41,6 +41,33 @@ final class WorkspaceFlowTests: E2ETestCase {
     }
 
     @MainActor
+    func testOfflinePackStepShownAndSkipped() {
+        launch(.freshInstall, offlinePack: .supported)
+        tapRow("wizardContinueWithoutAccount")
+        tapRow("wizardNextButton")
+        tapRow("wizardTranslationNextButton")
+        waitForHittable(element("wizardOfflinePackSkip"))
+        XCTAssertTrue(element("wizardOfflinePackDownload").exists)
+        XCTAssertTrue(kicker("Шаг 4 из 5").exists)
+        tapRow("wizardOfflinePackSkip")
+        waitForHittable(element("dailyLoad-10"))
+        tapRow("wizardStartButton")
+        waitForToday()
+        openAccount()
+        XCTAssertTrue(element("offlineTranslationRow").waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testInstalledOfflinePackShowsDownloadedBadgeInAccount() {
+        launch(.basicVocabulary, offlinePack: .installed)
+        waitForDictionary()
+        openAccount()
+        XCTAssertTrue(element("offlineTranslationRow").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("offlineTranslationRow").staticTexts["Скачан"].waitForExistence(timeout: 10))
+        XCTAssertFalse(element("offlinePackDownload").exists)
+    }
+
+    @MainActor
     func testExistingDataSkipsWizard() {
         launch(.basicVocabulary)
         waitForDictionary()

@@ -766,6 +766,19 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(UITestFeedbackState.allCases.map(\.rawValue), ["normal", "fullImages", "failsOnce"])
     }
 
+    func testParseOfflinePackStubAndUnknown() throws {
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.offlinePack,
+                       .unsupported, "the default")
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.offlinePackKey: "supported"])?
+            .offlinePack, .supported)
+        XCTAssertEqual(UITestOfflinePack.supported.state, .notDownloaded)
+        XCTAssertEqual(UITestOfflinePack.installed.state, .downloaded)
+        XCTAssertEqual(UITestOfflinePack.unsupported.state, .hidden)
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.offlinePackKey: "broken"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownOfflinePack("broken"))
+        }
+    }
+
     func testFeedbackFixturesPrefillAndFailOnce() async throws {
         XCTAssertEqual(UITestFeedbackState.normal.makeAttachments().count, 0)
         let full = UITestFeedbackState.fullImages.makeAttachments()

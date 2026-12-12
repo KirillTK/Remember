@@ -1,4 +1,5 @@
 import SwiftUI
+import Translation
 
 /// Account sheet: sign in with Apple or Google (supabase-swift OAuth), or the signed-in account
 /// with sign-out. A successful sign-in closes the sheet. Signing out never touches local words.
@@ -12,6 +13,9 @@ struct AccountView: View {
     @State private var showingFeedback = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
     @State private var announceNextResult = false
+    @State private var offlinePack: OfflinePackState = .hidden
+    @State private var packConfiguration: TranslationSession.Configuration?
+    @ObservedObject private var downloads = OfflinePackDownloads.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -195,6 +199,14 @@ extension AccountView {
                                      value: WorkspaceLabels.topicsValue(active.catalogTopics),
                                      identifier: "studyPlanTopics")
                     }
+                    if offlinePack != .hidden {
+                        Rectangle()
+                            .fill(Color.appBorder)
+                            .frame(height: 1)
+                            .padding(.leading, AppSpacing.m)
+                            .accessibilityHidden(true)
+                        offlinePackRow(pair)
+                    }
                 }
                 .cardStyle()
                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
@@ -206,7 +218,70 @@ extension AccountView {
                 .font(.footnote)
                 .foregroundStyle(Color.subtleText)
             }
+            .task(id: active.id) {
+                offlinePack = .hidden
+                offlinePack = await AppleTranslationAvailability.packState(from: pair.term, to: pair.translation)
+            }
+            .task(id: packUI(pair)) {
+                guard packUI(pair) == .downloading else { return }
+                offlinePack = await AppleTranslationAvailability.waitUntilInstalled(from: pair.term, to: pair.translation)
+            }
+            // The system dialog must be presented from this sheet, not the root host.
+            .translationTask(packConfiguration) { session in
+                offlinePack = await AppleTranslationAvailability.download(with: session, from: pair.term, to: pair.translation)
+                packConfiguration = nil
+            }
         }
+    }
+
+    private func packUI(_ pair: LanguagePair) -> OfflinePackUI {
+        AppleTranslationAvailability.ui(offlinePack, requested: downloads.isRequested(from: pair.term, to: pair.translation))
+    }
+
+    /// "Offline translation": the Apple language pack status of the active pair, with a download button.
+    private func offlinePackRow(_ pair: LanguagePair) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.xs))
+        return layout {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text("Offline translation")
+                    .font(.body)
+                    .foregroundStyle(Color.appInk)
+                Text(offlinePack == .downloaded ? "Works without internet" : "Not downloaded")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.subtleText)
+            }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppSpacing.xs) }
+            if offlinePack == .downloaded {
+                Label("Downloaded", systemImage: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .padding(.horizontal, AppSpacing.xs)
+                    .padding(.vertical, AppSpacing.xxs)
+                    .background(Color.appMastery, in: Capsule())
+                    .foregroundStyle(Color.appMasterySurface)
+            } else if packUI(pair) == .downloading {
+                Label { Text("Downloading…") } icon: { ProgressView() }
+                    .font(.footnote)
+                    .foregroundStyle(Color.subtleText)
+            } else {
+                Button("Download") {
+                    guard let configuration = AppleTranslationAvailability.downloadConfiguration(from: pair.term, to: pair.translation) else { return }
+                    downloads.markRequested(from: pair.term, to: pair.translation)
+                    packConfiguration = configuration
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.appAccentText)
+                .controlSize(.small)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                .accessibilityIdentifier("offlinePackDownload")
+            }
+        }
+        .padding(AppSpacing.m)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("offlineTranslationRow")
     }
 
     private var studyPlanSectionVisible: Bool { workspaces.active != nil }
@@ -323,37 +398,49 @@ extension AccountView {
     @ViewBuilder fileprivate var syncCard: some View {
         if sync.status != .unavailable {
             VStack(alignment: .leading, spacing: AppSpacing.s) {
-                Text("Sync")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.appInk)
-                    // A single long word: shrink a little at the largest sizes instead of
-                    // breaking mid-word.
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-
                 if sync.status == .accountMismatch {
+                    syncTitle
                     mismatchBlock
                 } else {
-                    statusRow
-                    Button {
-                        announceNextResult = true
-                        sync.syncNow()
-                    } label: {
-                        Text("Sync now")
-                            .font(.body.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.s))
+                        : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.xs))
+                    layout {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                            syncTitle
+                            statusRow
+                        }
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppSpacing.xs) }
+                        Button {
+                            announceNextResult = true
+                            sync.syncNow()
+                        } label: {
+                            Text("Sync now")
+                                .font(.body.weight(.semibold))
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .tint(Color.appAccentText)
+                        .disabled(!sync.canSyncNow)
+                        .accessibilityIdentifier("syncNowButton")
                     }
-                    .tint(Color.appAccentText)
-                    .disabled(!sync.canSyncNow)
-                    .accessibilityIdentifier("syncNowButton")
                 }
             }
             .padding(AppSpacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle()
         }
+    }
+
+    private var syncTitle: some View {
+        Text("Sync")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.appInk)
+            // A single long word: shrink a little at the largest sizes instead of
+            // breaking mid-word.
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private var statusRow: some View {
