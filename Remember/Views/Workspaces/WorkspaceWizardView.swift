@@ -118,13 +118,7 @@ struct WorkspaceWizardView: View {
         WizardPage(step: position.index, total: position.total, title: "Save your progress",
                    message: "With an account, your words, folders and study plan sync across devices and aren’t lost when you change iPhones.",
                    tile: {
-            Image(systemName: "person.crop.circle")
-                .font(.largeTitle)
-                .fontWeight(.medium)
-                .foregroundStyle(Color.appInk)
-                .frame(width: tileSize, height: tileSize)
-                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
-                .accessibilityHidden(true)
+            IconTile("person.crop.circle", size: tileSize, font: .largeTitle, radius: AppRadius.card)
         }, content: { EmptyView() }, action: {
             VStack(spacing: AppSpacing.m) {
                 SignInButtons()

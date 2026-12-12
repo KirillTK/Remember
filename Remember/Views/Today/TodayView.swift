@@ -472,13 +472,7 @@ struct TodayView: View {
             AchievementsView()
         } label: {
             layout {
-                Image(systemName: "trophy")
-                    .font(.title3)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .frame(width: achievementTile, height: achievementTile)
-                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile("trophy", size: achievementTile, font: .title3)
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("Achievements").font(.headline).foregroundStyle(Color.appInk)
                     Text(verbatim: "\(String(localized: "\(achievements.totalPoints) points")) · \(String(localized: "Streak: \(achievements.currentStreak(now: now)) days"))")
@@ -519,14 +513,7 @@ private struct SetTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                Image(systemName: summary.set.topic.catalogSymbol)
-                    .font(.body)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .frame(width: tile, height: tile)
-                    .background(Color.appAccentSoft,
-                                in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile(summary.set.topic.catalogSymbol, size: tile, font: .body)
                 Text(verbatim: summary.set.topic.title)
                     .font(.headline)
                     .foregroundStyle(Color.appInk)
@@ -572,13 +559,7 @@ private struct TodayActionRow: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
         Button(action: action) {
             layout {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .frame(width: tile, height: tile)
-                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile(icon, size: tile, font: .title2)
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(title).font(.headline).foregroundStyle(Color.appInk)
                     Text(subtitle).font(.subheadline).foregroundStyle(Color.subtleText)
@@ -617,14 +598,8 @@ private struct ModeRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
         layout {
-            Image(systemName: icon)
-                .font(.body)
-                .fontWeight(.medium)
-                .foregroundStyle(Color.appInk)
-                .frame(width: tile, height: tile)
-                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+            IconTile(icon, size: tile, font: .body)
                 .opacity(isEnabled ? 1 : 0.45)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(title)
                     .font(.headline)

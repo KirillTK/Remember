@@ -214,14 +214,7 @@ struct TodaySessionView: View {
     private var doneView: some View {
         ScrollView {
             VStack(spacing: AppSpacing.l) {
-                Image(systemName: "flag.checkered")
-                    .font(.system(size: completedIconSize))
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .padding(AppSpacing.m)
-                    .background(Color.appAccentSoft,
-                                in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile("flag.checkered", size: completedIconSize + AppSpacing.m * 2, font: .system(size: completedIconSize), radius: AppRadius.card)
                 Text("Practice complete")
                     .font(.title.weight(.bold))
                     .multilineTextAlignment(.center)
