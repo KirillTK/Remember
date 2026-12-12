@@ -59,14 +59,7 @@ struct CatalogTopicList: View {
         return Button(action: action) {
             HStack(spacing: AppSpacing.s) {
                 layout {
-                    Image(systemName: symbol)
-                        .font(.body)
-                        .fontWeight(.medium)
-                        .foregroundStyle(Color.appInk)
-                        .frame(width: tile, height: tile)
-                        .background(Color.appAccentSoft,
-                                    in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                        .accessibilityHidden(true)
+                    IconTile(symbol, size: tile, font: .body)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
                             .font(.body.weight(.semibold))

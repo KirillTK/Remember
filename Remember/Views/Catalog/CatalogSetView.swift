@@ -73,14 +73,7 @@ struct CatalogSetView: View {
         return VStack(spacing: AppSpacing.s) {
             VStack(alignment: .leading, spacing: AppSpacing.s) {
                 titleLayout {
-                    Image(systemName: set.topic.catalogSymbol)
-                        .font(.title3)
-                        .fontWeight(.medium)
-                        .foregroundStyle(Color.appInk)
-                        .frame(width: tile, height: tile)
-                        .background(Color.appAccentSoft,
-                                    in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                        .accessibilityHidden(true)
+                    IconTile(set.topic.catalogSymbol, size: tile, font: .title3)
                     VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text(verbatim: set.topic.title)
                             .font(.title3.weight(.bold))

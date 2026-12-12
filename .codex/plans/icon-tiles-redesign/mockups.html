@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icon Tile Directions</title>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--paper:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--sub:#6B675C;--edge:#E7E2D5;--sec:#F0ECE1;--accent:#FFD43B;--accentText:#8A6A00;--soft:#FFF3BF;--inv:#1C1B17;
+--t1:#E8F1FB;--g1:#1F5FA8;--t2:#EAF6EC;--g2:#2E7D3E;--t3:#FCEBEA;--g3:#B03A2E;--t4:#F1ECFA;--g4:#6A44B0;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#15140F;--card:#1F1E19;--ink:#F4F1E8;--sub:#A8A293;--edge:#2E2C26;--sec:#2A2823;--accentText:#FFD43B;--soft:#3A3318;
+--t1:#1B2A3C;--g1:#8FC1F5;--t2:#1C3122;--g2:#8FD49D;--t3:#3A1F1C;--g3:#F2A097;--t4:#2A2240;--g4:#C3A9F2;}}
+:root[data-theme="dark"]{--paper:#15140F;--card:#1F1E19;--ink:#F4F1E8;--sub:#A8A293;--edge:#2E2C26;--sec:#2A2823;--accentText:#FFD43B;--soft:#3A3318;
+--t1:#1B2A3C;--g1:#8FC1F5;--t2:#1C3122;--g2:#8FD49D;--t3:#3A1F1C;--g3:#F2A097;--t4:#2A2240;--g4:#C3A9F2;}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.35 -apple-system,system-ui,sans-serif;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto 16px;gap:12px;flex-wrap:wrap}
+button.t{border:1px solid var(--edge);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:1200px;margin:0 auto}
+.col h2{font-size:17px;margin:0 0 2px}.col p.d{color:var(--sub);margin:0 0 10px;font-size:13px;min-height:52px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;margin-bottom:10px}
+.row .tx b{display:block;font-size:16px}.row .tx span{color:var(--sub);font-size:13px}.row .ch{margin-left:auto;color:var(--sub);width:14px}
+.ic{width:48px;height:48px;flex:none;display:grid;place-items:center}.ic svg{width:24px;height:24px;stroke-width:1.9}
+.small .ic{width:32px;height:32px}.small .ic svg{width:18px;height:18px}
+/* A current */ .A .ic{background:var(--soft);border-radius:12px;color:var(--ink)}
+/* B bare */ .B .ic{color:var(--accentText);width:32px}.B .ic svg{width:26px;height:26px}
+/* C outline */ .C .ic{border:1.5px solid var(--edge);border-radius:999px;color:var(--ink);background:var(--paper)}
+/* D ink */ .D .ic{background:var(--inv);border-radius:14px;color:var(--accent)}
+/* E hue */ .E .ic{border-radius:12px}.E .h1{background:var(--t1);color:var(--g1)}.E .h2{background:var(--t2);color:var(--g2)}.E .h3{background:var(--t3);color:var(--g3)}.E .h4{background:var(--t4);color:var(--g4)}
+/* F neutral */ .F .ic{background:var(--sec);border-radius:12px;color:var(--ink)}
+.lbl{font-size:12px;color:var(--sub);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+</style></head><body>
+<header><b style="font-size:20px">Плитки-иконки: варианты</b><button class="t" onclick="tog()">Светлая / тёмная</button></header>
+<div class="grid" id="g"></div>
+<script>
+const dirs=[
+['A','A · Сейчас','Мягкий жёлтый квадрат r12, чернильный глиф. Везде одинаково — жёлтого на экране много, акцент размывается.'],
+['F','B · Нейтральная плитка','Тот же квадрат, но фон appSecondarySurface. Жёлтый остаётся только для CTA и прогресса. Самая маленькая правка: замена токена.'],
+['B','C · Без плитки','Голый глиф цвета appAccentText. Спокойно, как в «Настройках»-lite/Things. Меньше визуального шума, плотнее списки.'],
+['C','D · Контурный круг','Тонкое кольцо appBorder + чернильный глиф. Лёгкий, «бумажный» вид, хорошо сочетается с карточками с обводкой.'],
+['D','E · Чернильная плитка','Тёмная плитка appInverseSurface, жёлтый глиф. Смело и узнаваемо, но тяжело при 5+ строках подряд — лучше только для главных действий.'],
+['E','F · Цвет по смыслу','Своя мягкая гамма на каждый режим/тему (синий, зелёный, красный, фиолетовый). Быстро различать, но нужны 8 новых токенов и нарушается правило «один акцент».'],
+];
+const rows=[['play','h1','Занятие на сегодня','12 слов · ~5 мин'],['headphones','h2','Аудирование','Слушай и выбирай'],['layers','h3','Карточки','Повтори 8 слов'],['gamepad-2','h4','Игры','Пары на время']];
+const topics=[['utensils','h2','Еда'],['plane','h1','Путешествия'],['briefcase','h4','Работа']];
+const ch='<i class="ch" data-lucide="chevron-right"></i>';
+document.getElementById('g').innerHTML=dirs.map(([c,t,d])=>`<div class="col ${c}"><h2>${t}</h2><p class="d">${d}</p>
+<div class="lbl">Сегодня · режимы</div>${rows.map(([i,h,a,b])=>`<div class="row"><div class="ic ${h}"><i data-lucide="${i}"></i></div><div class="tx"><b>${a}</b><span>${b}</span></div>${ch}</div>`).join('')}
+<div class="lbl">Каталог · темы</div><div class="small">${topics.map(([i,h,a])=>`<div class="row"><div class="ic ${h}"><i data-lucide="${i}"></i></div><div class="tx"><b>${a}</b></div>${ch}</div>`).join('')}</div></div>`).join('');
+lucide.createIcons();
+function tog(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'}
+</script></body></html>

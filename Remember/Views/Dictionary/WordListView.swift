@@ -195,14 +195,8 @@ private struct EmptyStateView<Actions: View>: View {
 
     var body: some View {
         VStack(spacing: AppSpacing.xs) {
-            Image(systemName: icon)
-                .font(.title)
-                .fontWeight(.medium)
-                .foregroundStyle(Color.appInk)
-                .frame(width: tile, height: tile)
-                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.hero - 4, style: .continuous))
+            IconTile(icon, size: tile, font: .title, radius: AppRadius.hero - 4)
                 .padding(.bottom, AppSpacing.xxs)
-                .accessibilityHidden(true)
             Text(title)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(Color.appInk)

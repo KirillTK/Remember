@@ -68,13 +68,7 @@ struct AccountView: View {
 
     private var signedOut: some View {
         VStack(spacing: AppSpacing.m) {
-            Image(systemName: "person.crop.circle")
-                .font(.largeTitle)
-                .fontWeight(.medium)
-                .foregroundStyle(Color.appInk)
-                .frame(width: tileSize, height: tileSize)
-                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
-                .accessibilityHidden(true)
+            IconTile("person.crop.circle", size: tileSize, font: .largeTitle, radius: AppRadius.card)
                 .padding(.top, AppSpacing.s)
 
             Text("Account")
@@ -321,12 +315,7 @@ extension AccountView {
                                 action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: AppSpacing.s) {
-                Image(systemName: icon)
-                    .font(.body)
-                    .foregroundStyle(Color.appInk)
-                    .frame(width: 36, height: 36)
-                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile(icon, size: 36, font: .body)
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(title)
                         .font(.body)

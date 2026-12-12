@@ -84,22 +84,12 @@ struct StudyProgressCard: View {
 
     // MARK: Rows
 
-    private func iconTile(_ name: String, tile: Color, glyph: Color) -> some View {
-        Image(systemName: name)
-            .font(.body)
-            .fontWeight(.medium)
-            .foregroundStyle(glyph)
-            .frame(width: rowTile, height: rowTile)
-            .background(tile, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-            .accessibilityHidden(true)
-    }
-
     private var forecastRow: some View {
         let layout = isAX
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
         return layout {
-            iconTile("calendar", tile: .appAccentSoft, glyph: .appInk)
+            IconTile("calendar", size: rowTile, font: .body)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("Tomorrow \(forecast.tomorrow) · this week \(forecast.week)")
                     .font(.body)
@@ -128,7 +118,7 @@ struct StudyProgressCard: View {
             FlashcardsView(folderID: folderID, session: .hardWords)
         } label: {
             layout {
-                iconTile("exclamationmark.triangle", tile: .appWarningSurface, glyph: .appWarning)
+                IconTile("exclamationmark.triangle", size: rowTile, font: .body, background: .appWarningSurface, glyph: .appWarning)
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("Hard words")
                         .font(.body)

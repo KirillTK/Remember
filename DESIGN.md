@@ -25,7 +25,7 @@ camera-overlay colours in ScannerView and shadow colours of floating elements).
 | `appOnAccent` | on-accent: text/icons on appAccent | #1C1B17 | #1C1B17 |
 | `appAccentText` | accent foreground: accent-coloured text/icons on paper/card | #8A6A00 | #FFD43B |
 | `appAccentStrong` | control tint: TabView, progress fill, checkmarks | #1C1B17 | #FFD43B |
-| `appAccentSoft` | soft yellow surface: icon tiles, soft pills and chips | #FFF3BF | #3A3318 |
+| `appAccentSoft` | soft yellow surface: soft pills and chips | #FFF3BF | #3A3318 |
 | `appInverseSurface` | ink surface: CTA inside a yellow hero, dark hero cards, banners, pills | #1C1B17 | #1C1B17 |
 | `appOnInverse` | text on appInverseSurface (appAccent also allowed) | #F4F1E8 | #F4F1E8 |
 | `appCardEdge` | 1 pt card edge stroke (not a shadow) | #E7E2D5 | #2E2C26 |
@@ -116,7 +116,8 @@ Reusable primitives in `Views/Components` and `Theme/`. Screen-specific layouts 
 | Secondary action | system `Button`, `appAccentText`, min 44 pt; no custom secondary button |
 | `chipStyle(isSelected:)` | capsule, 44 pt hit frame; selected yellow + `appOnAccent`, else `appSecondarySurface` + `appInk`; callers set no colours |
 | `cardStyle()` | `cardBackground` + 1 pt `appCardEdge`, no shadow |
-| Tile row | 32–48 pt `@ScaledMetric` `appAccentSoft` tile with an ink glyph, `.headline` title, `subtleText` subtitle, `chevron.right`; tile stacks above text at AX |
+| `IconTile` | square tile, `appSecondarySurface` + ink medium glyph, hidden from accessibility; callers pass the `@ScaledMetric` size, font and radius; semantic fills via `background`/`glyph` |
+| Tile row | 32–48 pt `@ScaledMetric` `appSecondarySurface` tile with an ink glyph, `.headline` title, `subtleText` subtitle, `chevron.right`; tile stacks above text at AX |
 | `MarkerProgressBar`, `ProgressSegmentsBar`, `StepCapsules` | capsules, hidden from accessibility (callers supply label/value), `.snappy(0.3)` change, none with Reduce Motion |
 | Knowledge ring | `appRingTrack` track, 25/50/75/100 % arc in error / `appCaution` / `appLearning` / `appMastery` |
 | `FloatingActionButtons` | Add (yellow) + Scan (card), bottom trailing, floating shadow; scroll content uses `.floatingActionsBottomMargin()` |
@@ -132,15 +133,15 @@ A component goes to `Views/Components/` only when two or more screens use it.
 - **Recoverable errors:** calm `info.circle` `.footnote` in `subtleText`, no red. `appError` only for failed saves and destructive actions.
 - **Secondary actions on chips/cards:** tap = primary action, long press = `.contextMenu`; each menu action is also an `accessibilityAction`.
 - **Practice and game screens** hide the tab bar.
-- **Empty states:** 64 pt `appAccentSoft` tile with an ink outline symbol, `.title3.bold` title, `subtleText` body, optional text action; fill the height in a `ScrollView` and clear floating buttons.
+- **Empty states:** 64 pt `appSecondarySurface` tile with an ink outline symbol, `.title3.bold` title, `subtleText` body, optional text action; fill the height in a `ScrollView` and clear floating buttons.
 - **Answer feedback:** `appMasterySurface` / `appErrorSurface` + `checkmark.circle.fill` / `xmark.circle.fill` + text, never colour only.
 
 ## 6. Iconography
 
 SF Symbols only, outline names, `.fontWeight(.medium)` on standalone images; `Label` icons follow
 their text style; sizes from text styles or `@ScaledMetric`. Monochrome by default. Filled variants
-only for state (selected tab, unlocked achievement, answer result). Feature icons on `appAccentSoft`
-tiles with an ink glyph. One symbol keeps one meaning across the app:
+only for state (selected tab, unlocked achievement, answer result). Feature icons on `appSecondarySurface`
+tiles with an ink glyph (`IconTile`). One symbol keeps one meaning across the app:
 
 | Meaning | Symbol |
 |---|---|
