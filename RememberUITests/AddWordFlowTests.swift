@@ -29,12 +29,7 @@ final class AddWordFlowTests: E2ETestCase {
         launch(.empty)
         waitForDictionary()
 
-        let add = element("addWordButton")
-        waitForHittable(add)
-        add.tap()
-
-        let source = element("sourceField")
-        XCTAssertTrue(source.waitForExistence(timeout: E2ETestCase.defaultTimeout), "sourceField did not appear")
+        let source = openAddWord()
         XCTAssertFalse(element("inputSideControl").exists, "pl ← ru detects the side by script")
         source.tap()
         source.typeText("dom")

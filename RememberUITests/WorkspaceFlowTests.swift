@@ -163,9 +163,7 @@ final class WorkspaceFlowTests: E2ETestCase {
     func testSameScriptDirectionControl() {
         launch(.sameScriptWorkspace)
         waitForDictionary()
-        let add = element("addWordButton")
-        waitForHittable(add)
-        add.tap()
+        openAddWord()
         let control = element("inputSideControl")
         XCTAssertTrue(control.waitForExistence(timeout: 10))
         let polish = control.buttons["Польский"]
