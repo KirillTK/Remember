@@ -27,6 +27,30 @@ python3 -I .claude/skills/catalog-translation-review/scripts/lint_catalog.py --l
 - `warn`: suspicious (term not found in its own example, duplicate term, long example). Judge each:
   suppletive or heavily inflected forms (być → jestem, go → going, iść → idę) are fine.
 
+Then a grammar/spelling pass over all examples with LanguageTool (public API, ~2 min; text only,
+no user data; `--server http://localhost:8010` for a local Docker server):
+
+```sh
+python3 -I .claude/skills/catalog-translation-review/scripts/lt_check.py --out <scratchpad>/lt-proposals.json
+```
+
+It prints every match and writes the ones with a replacement as fix proposals. Most are false
+positives (optional commas, Ukrainian purist replacements such as поліцейський → поліціянт, the
+pl vocative-comma rule): keep only the confirmed ones (step 3) and apply them in step 4.
+
+Meaning pass against English Wiktionary translation tables (kaikki.org, cached, ~3 min cold):
+
+```sh
+python3 -I .claude/skills/catalog-translation-review/scripts/wikt_check.py --cache <scratchpad>/wikt-cache --out <scratchpad>/wikt-report.json
+```
+
+It flags pl/de terms and ru/uk glosses that are not among the translations of the en word (or
+the concept id's word). Most flags are gaps in Wiktionary (der Arzt, lekarz); look for a gloss
+and a term that mean different things (zaraz "right away" vs скоро "soon").
+
+After changing a script, run its offline tests (CI runs them too):
+`python3 -I -m unittest discover -s .claude/skills/catalog-translation-review/scripts -p 'test_*.py'`.
+
 ## 2. Review per language
 
 Go one file at a time (`--dump <lang>` prints `id | term/gloss | example | en example`), using

@@ -23,7 +23,7 @@
 ## English (terms and glosses)
 
 - Verbs as `to eat`; modals bare (`can`, `must`). `glosses-en` = `terms-en` (lint enforces).
-- One variety: British spelling and words are used (`colour`, `flat`, `autumn`, `Mum`) — keep it.
+- One variety: American spelling and words (`color`, `apartment`, `fall`, `Mom`, `movie`, `store`) — keep it.
 - Articles and tense in examples natural for the meaning (present continuous for "now").
 
 ## Russian (glosses)

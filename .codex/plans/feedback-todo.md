@@ -23,11 +23,11 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks/chats; size in brackets.
 
-1. [~] **App Store blockers** (small–medium):
+1. [x] **App Store blockers** (small–medium; marked done 2026-12-12, PRs #35–#37 and #62 merged):
        - [x] in-app account deletion (guideline 5.1.1(v)): PR #35, plan [account-deletion.md](account-deletion.md);
          Edge Function `delete-account` deployed (verify_jwt) and migration `20261203120000_drop_workspace_backups`
          applied 2026-12-03 (history version aligned; advisors: nothing new; no-token smoke test → 401)
-       - [~] `PrivacyInfo.xcprivacy` (PR #36); privacy policy + support pages on GitHub Pages (PR #37;
+       - [x] `PrivacyInfo.xcprivacy` (PR #36); privacy policy + support pages on GitHub Pages (PR #37;
          Pages enabled 2026-12-04 from `main` /docs: https://kirilltk.github.io/Remember/, `privacy.html`, `support.html`);
          - [x] **support email** (rememberflashcardapp@gmail.com, PR #62): replaced the `CONTACT_EMAIL` placeholder in `docs/support.html`,
            `docs/privacy.html`, `docs/ru/support.html`, `docs/ru/privacy.html` (before the URLs go to App Store Connect);
@@ -35,7 +35,7 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
            light/dark/tinted in `AppIcon.appiconset`, branch `feature/app-icon`;
          [x] unofficial Google Translate endpoint (guideline 5.2.2 risk): Google translation removed, minimum iOS 18
            ([beta-disable-google-ios18.md](beta-disable-google-ios18.md)); next step translation-providers.md
-       - [x] Sign in with Apple token revocation on deletion (implemented, plan [apple-token-revoke-on-delete.md](apple-token-revoke-on-delete.md); needs the manual `.p8` secrets setup + deploy), `PrivacyInfo.xcprivacy`
+       - [x] Sign in with Apple token revocation on deletion (implemented, plan [apple-token-revoke-on-delete.md](apple-token-revoke-on-delete.md); `.p8` secrets set and deployed, confirmed by the user 2026-12-12), `PrivacyInfo.xcprivacy`
        + App Privacy labels (entered/scanned text goes to external translation services; signed-in users send
        content-free diagnostics), privacy policy and support URLs. Needed for App Store, not for TestFlight
 2. [x] **Feedback form** (small) · branch `feature/feedback-form` · plan [feedback-form.md](feedback-form.md) · merged PR #42: Account › «Обратная связь» — text + category, sent to a Supabase table with
@@ -167,6 +167,12 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
       скористатися`, `хочеться пити` + example, `одружений, заміжня`). Open: uk `відбуватися, статися`
       (pair unverified), ru/uk gloss clashes `с`/`з` (since/with), `что`/`що` (that/what). Native-speaker
       pass by the user is still the final gate
+- [x] Automated checks without paid linguists (2026-12-12): `lt_check.py` (LanguageTool, grammar of
+      examples) and `wikt_check.py` (Wiktionary translation tables, meaning) in the review skill. English
+      switched to American (color, apartment, movie, store, fall, Mom…; ids unchanged). Fixed: uk
+      `з грилю` → `з гриля`; soon: pl `zaraz` → `niedługo`, de `gleich` → `bald`. Kept on purpose: uk
+      `парковка` (colloquial but in dictionaries), de `das Glatteis`/`der Stadtplan`, pl `zdenerwowany`
+      (avoid clashes with ice cream / card / bad). Native-speaker pass via beta testers is still open
 - Sources: see roadmap › Content sources.
 
 ## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [x] merged (PR #33)

@@ -446,6 +446,9 @@ jobs:
       - name: Self-test the catalog check
         run: scripts/test-check-catalog.sh
 
+      - name: Test the catalog review scripts
+        run: python3 -I -m unittest discover -s .claude/skills/catalog-translation-review/scripts -p 'test_*.py'
+
       - name: Apply migrations and run RLS tests
         run: scripts/test-db.sh "postgresql://postgres@localhost:5432/postgres"
 
