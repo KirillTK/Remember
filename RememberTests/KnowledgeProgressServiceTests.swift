@@ -294,6 +294,24 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         XCTAssertEqual(twice.knowledgeTier, 3)
     }
 
+    func testSameDayRepeatDoesNotClimbToTheTopTier() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let word = makeWord(tier: 2)
+        word.fsrsLastReviewedAt = now.addingTimeInterval(-60)
+        KnowledgeProgressService.setTier(from: .easy, on: word, now: now)
+        XCTAssertEqual(word.knowledgeTier, 2, "same-day repeat is capped")
+        KnowledgeProgressService.setTier(from: .again, on: word, now: now)
+        KnowledgeProgressService.setTier(from: .good, on: word, now: now)
+        XCTAssertEqual(word.knowledgeTier, 2, "a same-day recovery still reaches 2")
+        let top = makeWord(tier: 3)
+        top.fsrsLastReviewedAt = now
+        KnowledgeProgressService.setTier(from: .good, on: top, now: now)
+        XCTAssertEqual(top.knowledgeTier, 3, "the cap never lowers a tier")
+        word.fsrsLastReviewedAt = now.addingTimeInterval(-2 * 86_400)
+        KnowledgeProgressService.setTier(from: .good, on: word, now: now)
+        XCTAssertEqual(word.knowledgeTier, 3, "a later day climbs")
+    }
+
     func testIsLearnedAndMarkKnown() {
         for tier in 0...3 {
             XCTAssertEqual(KnowledgeProgressService.isLearned(makeWord(tier: tier)), tier == 3)

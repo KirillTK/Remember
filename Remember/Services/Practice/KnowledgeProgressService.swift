@@ -128,9 +128,13 @@ enum KnowledgeProgressService {
         word.gameTierBase = nil
     }
 
-    static func setTier(from grade: ReviewGrade, on word: Word) {
+    static func setTier(from grade: ReviewGrade, on word: Word, now: Date = .now, calendar: Calendar = .current) {
         let previousTier = tier(for: word)
-        let target = ringTarget(for: grade, current: previousTier)
+        var target = ringTarget(for: grade, current: previousTier)
+        // Re-opening flashcards must not farm the top tier: a same-day repeat climbs no higher than 2.
+        if let last = word.fsrsLastReviewedAt, calendar.isDate(last, inSameDayAs: now) {
+            target = min(target, max(previousTier, 2))
+        }
         word.knowledgeTier = target
         if target != previousTier {
             word.gameTierQuarters = 0
