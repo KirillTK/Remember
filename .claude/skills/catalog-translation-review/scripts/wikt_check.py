@@ -7,7 +7,6 @@ A flag is a question, not an error: tables are incomplete and list synonyms we d
 so check each flag by hand (step 3 of the skill) before writing a fix.
 
 Usage: wikt_check.py [--lang pl|de|ru|uk] [--cache DIR] [--out report.json] [catalog dir]
-       wikt_check.py --self-test
 Pages are cached in --cache (default: <tmp>/wikt-cache), so a rerun is offline.
 """
 import argparse
@@ -112,34 +111,13 @@ def lookup(term, cid, cache):
     return " + ".join(used) or words[0], merged if used else None
 
 
-def self_test():
-    assert candidates("kłaść / położyć", "pl") == {"kłaść", "położyć"}
-    assert candidates("der Apfel", "de") == {"apfel"}
-    assert candidates("sich anziehen", "de") == {"anziehen"}
-    assert candidates("кла́сться, лечь", "ru") == {"класться", "лечь"}
-    assert candidates("ёлка", "ru") == {"елка"}
-    assert candidates("kłaść się", "pl") == {"kłaść"}
-    assert matches({"anziehen"}, {"sich anziehen", "kleiden"})
-    assert matches({"ковбаса"}, {"ковбаса", "сосиска"}) and not matches({"сосиска"}, {"ковбаса"})
-    assert matches({"owoce"}, {"owoc"}) and matches({"носки"}, {"носок"}) and not matches({"кот"}, {"кит"})
-    assert candidates("п’ятнадцять", "uk") == {"п'ятнадцять"}
-    assert headword("to go (by vehicle)") == "go" and headword("a hundred") == "hundred"
-    jsonl = json.dumps({"senses": [{"translations": [{"lang_code": "ru", "word": "я́блоко"}]}]})
-    assert translations(jsonl)["ru"] == {"яблоко"}
-    print("self-test ok")
-    return 0
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", nargs="?", default=DEFAULT_DIR)
     parser.add_argument("--lang", choices=list(FILES))
     parser.add_argument("--cache", default=os.path.join(tempfile.gettempdir(), "wikt-cache"))
     parser.add_argument("--out", default="wikt-report.json")
-    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
-    if args.self_test:
-        return self_test()
 
     os.makedirs(args.cache, exist_ok=True)
 

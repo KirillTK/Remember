@@ -48,6 +48,9 @@ It flags pl/de terms and ru/uk glosses that are not among the translations of th
 the concept id's word). Most flags are gaps in Wiktionary (der Arzt, lekarz); look for a gloss
 and a term that mean different things (zaraz "right away" vs скоро "soon").
 
+After changing a script, run its offline tests (CI runs them too):
+`python3 -I -m unittest discover -s .claude/skills/catalog-translation-review/scripts -p 'test_*.py'`.
+
 ## 2. Review per language
 
 Go one file at a time (`--dump <lang>` prints `id | term/gloss | example | en example`), using

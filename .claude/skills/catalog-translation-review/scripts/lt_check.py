@@ -5,7 +5,6 @@ apply_fixes.py format. Review the proposals (LanguageTool is often wrong), drop 
 then apply them with apply_fixes.py.
 
 Usage: lt_check.py [--lang pl|de|en|ru|uk] [--server URL] [--out proposals.json] [catalog dir]
-       lt_check.py --self-test
 The default server is the public API (limits: 20 requests and 75 KB per minute, 20 KB per
 request), so the text goes out in chunks with pauses. A local server
 (`docker run -p 8010:8010 erikvl87/languagetool`, --server http://localhost:8010) has no limits.
@@ -79,35 +78,13 @@ def check(server, language, text):
             time.sleep(60)
 
 
-def self_test():
-    entries = [("a", "Ich habe ein Hund."), ("b", "Gut."), ("c", "Das ist  gut.")]
-    pieces = list(chunks(entries, limit=22))
-    assert [len(s) for _, s in pieces] == [1, 2], pieces
-    text, spans = pieces[1]
-    assert text[spans[1][0]:].startswith("Das ist"), spans
-    match = {"offset": text.index("  "), "length": 2, "replacements": [{"value": " "}], "message": "",
-             "rule": {"id": "WHITESPACE_RULE"}}
-    repeat = dict(match, rule={"id": "GERMAN_WORD_REPEAT_BEGINNING_RULE"})
-    found = assign([match, repeat], spans)
-    assert list(found) == ["c"] and proposed(*found["c"]) == "Das ist gut.", found
-    hund = {"offset": 9, "length": 3, "replacements": [{"value": "einen"}], "message": ""}
-    hund2 = {"offset": 13, "length": 4, "replacements": [], "message": ""}
-    assert proposed("Ich habe ein Hund.", [(9, hund), (13, hund2)]) == "Ich habe einen Hund."
-    assert proposed("Gut.", [(0, hund2)]) is None
-    print("self-test ok")
-    return 0
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", nargs="?", default=DEFAULT_DIR)
     parser.add_argument("--lang", choices=list(FILES))
     parser.add_argument("--server", default=PUBLIC_SERVER)
     parser.add_argument("--out", default="lt-proposals.json")
-    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
-    if args.self_test:
-        return self_test()
 
     proposals, total = [], 0
     public = args.server == PUBLIC_SERVER
