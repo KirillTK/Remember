@@ -844,7 +844,7 @@ final class DailyStudyStore {
         let previousKnowledge = word.knowledgeTier
         let previousGame = (word.gameTierQuarters, word.gameTierBase)
         let previousUpdatedAt = word.updatedAt
-        KnowledgeProgressService.setTier(from: grade, on: word)
+        KnowledgeProgressService.setTier(from: grade, on: word, now: now, calendar: calendar)
         let transition = SRSEngine.transition(grade, from: previous, now: now)
         transition.after.write(to: word)
         let entry = makeLogEntry(for: word, mode: .flashcards, transition: transition, rating: grade,
