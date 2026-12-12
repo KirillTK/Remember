@@ -34,7 +34,8 @@ final class SyncFlowTests: E2ETestCase {
         let picker = element("folderPickerButton")
         waitForHittable(picker)
         picker.tap()
-        // A membership row on the account (`word_folders`) puts мост into the cloud folder, not сыр.
+        // A membership row on the account (`word_folders`) puts one cloud word into the cloud folder:
+        // the filter keeps it and hides the other cloud word.
         let option = element("folderOption-Из облака")
         XCTAssertTrue(option.waitForExistence(timeout: 10), "Account folder missing")
         option.tap()
