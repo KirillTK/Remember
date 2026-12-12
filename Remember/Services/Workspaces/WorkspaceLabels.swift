@@ -69,7 +69,7 @@ struct WorkspaceWizardChoices: Equatable {
 
     /// Step 2: the selectable translations, then translations of restorable pairs studying `term`.
     func translationLanguages(for term: Language) -> [Language] {
-        Self.appending(deletedPairs.filter { $0.term == term }.map(\.translation), to: Language.translationOrder)
+        Self.appending(deletedPairs.filter { $0.term == term }.map(\.translation), to: Language.translationOptions(for: term))
     }
 
     private static func appending(_ extra: [Language], to base: [Language]) -> [Language] {

@@ -67,6 +67,7 @@ final class WorkspaceWizardChoicesTests: XCTestCase {
         XCTAssertEqual(choices.translation(afterStudying: .german, current: .ukrainian), .ukrainian)
         XCTAssertEqual(choices.translation(afterStudying: .english, current: .english), .russian,
                        "the studied language cannot be the translation")
+        XCTAssertEqual(choices.translation(afterStudying: .english, current: .german), .german)
         XCTAssertEqual(choices.translation(afterStudying: .polish, current: nil), .russian)
         XCTAssertEqual(choices.translation(afterStudying: .german, current: .czech), .russian,
                        "a translation not offered for the new studied language is reset")
@@ -74,7 +75,10 @@ final class WorkspaceWizardChoicesTests: XCTestCase {
 
     func testWizardListsEachSelectableLanguageOnce() {
         XCTAssertEqual(Set(Language.studyOrder).count, Language.studyOrder.count)
-        XCTAssertEqual(Set(Language.translationOrder).count, Language.translationOrder.count)
+        for study in Language.studyOrder {
+            let options = Language.translationOptions(for: study)
+            XCTAssertEqual(Set(options).count, options.count, study.code)
+        }
     }
 
     /// Every selectable studied language gets a preselected, listed, different translation,
@@ -101,9 +105,10 @@ final class WorkspaceWizardChoicesTests: XCTestCase {
             deletedIDs: [WorkspaceID.make(term: "fr", translation: "ru"), WorkspaceID.make(term: "ru", translation: "pl")],
             deletedPairs: [frRu, ruPl])
         XCTAssertEqual(choices.studyLanguages, Language.studyOrder + [.french, .russian])
-        XCTAssertEqual(choices.translationLanguages(for: .french), Language.translationOrder)
-        XCTAssertEqual(choices.translationLanguages(for: .russian), Language.translationOrder + [.polish])
-        XCTAssertEqual(choices.translationLanguages(for: .polish), Language.translationOrder)
+        XCTAssertEqual(choices.translationLanguages(for: .french), Language.translationOptions(for: .french))
+        XCTAssertEqual(choices.translationLanguages(for: .russian), Language.translationOptions(for: .russian),
+                       "the deleted pair's translation (pl) is already offered")
+        XCTAssertEqual(choices.translationLanguages(for: .polish), Language.translationOptions(for: .polish))
         XCTAssertEqual(choices.status(term: .french, translation: .russian), .restorable)
         XCTAssertEqual(choices.status(term: .russian, translation: .polish), .restorable)
         XCTAssertNil(choices.translation(afterStudying: .russian, current: .russian), "nothing preselected")

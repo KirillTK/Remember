@@ -47,6 +47,25 @@ final class CatalogLoaderTests: XCTestCase {
         XCTAssertNil(CatalogLoader.join(bundle, term: "pl", translation: "uk"))
     }
 
+    func testTermFileIsTheGlossWhenNoGlossFileExists() throws {
+        let bundle = try CatalogLoader.decode(
+            concepts: data(concepts),
+            terms: ["en": terms(#"{"id":"a.noun","term":"water","example":"Water."}"#, language: "en"),
+                    "de": terms(#"{"id":"a.noun","term":"das Wasser","example":"Das Wasser."}"#, language: "de")],
+            glosses: [:])
+        let entry = try XCTUnwrap(CatalogLoader.join(bundle, term: "en", translation: "de")?.entries.first)
+        XCTAssertEqual(entry.gloss, "das Wasser")
+        XCTAssertEqual(entry.exampleTranslation, "Das Wasser.")
+    }
+
+    func testBundledCatalogCoversTheSymmetricPairs() {
+        let store = CatalogStore(source: BundleCatalogSource(bundle: .main))
+        for (term, translation) in [(Language.english, Language.german), (.polish, .german),
+                                    (.german, .english), (.german, .polish), (.english, .polish), (.polish, .english)] {
+            XCTAssertTrue(store.hasCatalog(LanguagePair(term: term, translation: translation)), term.code + translation.code)
+        }
+    }
+
     func testExampleTranslationIsDroppedWithoutAnExample() throws {
         let bundle = try CatalogLoader.decode(
             concepts: data(concepts),

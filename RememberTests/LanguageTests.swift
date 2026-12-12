@@ -8,7 +8,18 @@ final class LanguageTests: XCTestCase {
 
     func testOnlyTheGuidedPairsAreSelectable() {
         XCTAssertEqual(Language.studyOrder.map(\.code), ["pl", "en", "de"])
-        XCTAssertEqual(Language.translationOrder.map(\.code), ["ru", "uk", "en"])
+    }
+
+    func testTranslationOptions() {
+        XCTAssertEqual(Language.translationOptions(for: .polish).map(\.code), ["ru", "uk", "en", "de"])
+        XCTAssertEqual(Language.translationOptions(for: .english).map(\.code), ["ru", "uk", "pl", "de"])
+        XCTAssertEqual(Language.translationOptions(for: .german).map(\.code), ["ru", "uk", "pl", "en"])
+        for study in Language.studyOrder {
+            let options = Language.translationOptions(for: study)
+            XCTAssertEqual(options.prefix(2).map(\.code), ["ru", "uk"])
+            XCTAssertFalse(options.contains(study))
+            XCTAssertEqual(options.count, 4)
+        }
     }
 
     func testLegacyPairsStillResolve() {
@@ -83,6 +94,11 @@ final class LanguageTests: XCTestCase {
         let enPl = LanguagePair(term: .english, translation: .polish)
         XCTAssertTrue(enPl.isSameScript)
         XCTAssertNil(enPl.detectSide("house"))
+        for (term, translation) in [(Language.english, Language.german), (.polish, .german), (.german, .english)] {
+            let pair = LanguagePair(term: term, translation: translation)
+            XCTAssertTrue(pair.isSameScript, term.code + translation.code)
+            XCTAssertNil(pair.detectSide("Haus"))
+        }
         let ukRu = LanguagePair(term: .ukrainian, translation: .russian)
         XCTAssertTrue(ukRu.isSameScript)
         XCTAssertNil(ukRu.detectSide("дім"))
