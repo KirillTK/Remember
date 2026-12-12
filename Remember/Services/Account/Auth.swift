@@ -8,6 +8,7 @@ struct AuthAccount: Equatable, Sendable {
     let userID: UUID
     let email: String?
     let provider: AuthProvider?
+    var avatarURL: URL? = nil
 }
 
 /// One step of the session stream.

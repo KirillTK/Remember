@@ -95,7 +95,10 @@ final class SupabaseAuthBackend: AuthBackend {
     }
 
     nonisolated static func account(from user: User) -> AuthAccount {
-        AuthAccount(userID: user.id, email: user.email,
-                    provider: user.appMetadata["provider"]?.stringValue.flatMap(AuthProvider.init(rawValue:)))
+        // Google puts the photo in `avatar_url`/`picture`; Apple has none.
+        let avatar = (user.userMetadata["avatar_url"] ?? user.userMetadata["picture"])?.stringValue.flatMap(URL.init(string:))
+        return AuthAccount(userID: user.id, email: user.email,
+                           provider: user.appMetadata["provider"]?.stringValue.flatMap(AuthProvider.init(rawValue:)),
+                           avatarURL: avatar?.scheme == "https" ? avatar : nil)
     }
 }
