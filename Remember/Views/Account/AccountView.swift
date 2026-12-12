@@ -15,7 +15,7 @@ struct AccountView: View {
     @State private var announceNextResult = false
     @State private var offlinePack: OfflinePackState = .hidden
     @State private var packConfiguration: TranslationSession.Configuration?
-    @State private var isDownloadingPack = false
+    @ObservedObject private var downloads = OfflinePackDownloads.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -222,13 +222,20 @@ extension AccountView {
                 offlinePack = .hidden
                 offlinePack = await AppleTranslationAvailability.packState(from: pair.term, to: pair.translation)
             }
+            .task(id: packUI(pair)) {
+                guard packUI(pair) == .downloading else { return }
+                offlinePack = await AppleTranslationAvailability.waitUntilInstalled(from: pair.term, to: pair.translation)
+            }
             // The system dialog must be presented from this sheet, not the root host.
             .translationTask(packConfiguration) { session in
                 offlinePack = await AppleTranslationAvailability.download(with: session, from: pair.term, to: pair.translation)
                 packConfiguration = nil
-                isDownloadingPack = false
             }
         }
+    }
+
+    private func packUI(_ pair: LanguagePair) -> OfflinePackUI {
+        AppleTranslationAvailability.ui(offlinePack, requested: downloads.isRequested(from: pair.term, to: pair.translation))
     }
 
     /// "Offline translation": the Apple language pack status of the active pair, with a download button.
@@ -253,14 +260,14 @@ extension AccountView {
                     .padding(.vertical, AppSpacing.xxs)
                     .background(Color.appMastery, in: Capsule())
                     .foregroundStyle(Color.appMasterySurface)
-            } else if isDownloadingPack {
+            } else if packUI(pair) == .downloading {
                 Label { Text("Downloading…") } icon: { ProgressView() }
                     .font(.footnote)
                     .foregroundStyle(Color.subtleText)
             } else {
                 Button("Download") {
                     guard let configuration = AppleTranslationAvailability.downloadConfiguration(from: pair.term, to: pair.translation) else { return }
-                    isDownloadingPack = true
+                    downloads.markRequested(from: pair.term, to: pair.translation)
                     packConfiguration = configuration
                 }
                 .buttonStyle(.bordered)

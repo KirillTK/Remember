@@ -24,7 +24,7 @@ struct WorkspaceWizardView: View {
     @State private var errorMessage: String?
     @State private var offlinePack: OfflinePackState = .hidden
     @State private var packConfiguration: TranslationSession.Configuration?
-    @State private var isDownloadingPack = false
+    @ObservedObject private var downloads = OfflinePackDownloads.shared
     @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
 
     init(presentation: Presentation, offersSignIn: Bool = false) {
@@ -35,6 +35,11 @@ struct WorkspaceWizardView: View {
     /// The chosen pair has a word catalog, so the wizard asks for topics.
     private var hasCatalog: Bool {
         translation.map { catalog.hasCatalog(LanguagePair(term: studied, translation: $0)) } ?? false
+    }
+
+    private var packUI: OfflinePackUI {
+        guard let translation else { return .offer }
+        return AppleTranslationAvailability.ui(offlinePack, requested: downloads.isRequested(from: studied, to: translation))
     }
 
     private var steps: [WizardStep] {
@@ -66,6 +71,11 @@ struct WorkspaceWizardView: View {
             offlinePack = .hidden
             guard let translation else { return }
             offlinePack = await AppleTranslationAvailability.packState(from: studied, to: translation)
+        }
+        .task(id: packUI == .downloading) {
+            // Survives leaving the step: the spinner ends when the pack is installed.
+            guard packUI == .downloading, let translation else { return }
+            offlinePack = await AppleTranslationAvailability.waitUntilInstalled(from: studied, to: translation)
         }
         .interactiveDismissDisabled(presentation == .firstLaunch)
         .errorAlert(title: "Couldn’t add the language", error: $errorMessage)
@@ -173,7 +183,7 @@ struct WorkspaceWizardView: View {
             offlinePackCard
         }, action: {
             VStack(spacing: AppSpacing.m) {
-                if isDownloadingPack {
+                if packUI == .downloading {
                     // iOS keeps downloading in the background; the wizard need not wait.
                     Button("Next") { continueAfterTranslation() }
                         .buttonStyle(PrimaryButtonStyle())
@@ -196,10 +206,7 @@ struct WorkspaceWizardView: View {
         })
         // The system dialog must be presented from the wizard itself, not the root host.
         .translationTask(packConfiguration) { session in
-            defer {
-                packConfiguration = nil
-                isDownloadingPack = false
-            }
+            defer { packConfiguration = nil }
             guard let translation else { return }
             offlinePack = await AppleTranslationAvailability.download(with: session, from: studied, to: translation)
             guard path.last == .offlinePack else { return }
@@ -227,7 +234,7 @@ struct WorkspaceWizardView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
-                if isDownloadingPack {
+                if packUI == .downloading {
                     Label { Text("Downloading…") } icon: { ProgressView() }
                         .font(.footnote)
                         .foregroundStyle(Color.subtleText)
@@ -335,7 +342,7 @@ struct WorkspaceWizardView: View {
             continueAfterTranslation()
             return
         }
-        isDownloadingPack = true
+        downloads.markRequested(from: studied, to: translation)
         packConfiguration = configuration
     }
 

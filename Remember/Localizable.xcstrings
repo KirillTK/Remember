@@ -25,12 +25,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : " из %lld слова"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -41,6 +35,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : " из %lld слов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " из %lld слова"
                 }
               },
               "other" : {
@@ -54,56 +54,38 @@
         }
       }
     },
-    "%@ and %@ use the same alphabet, so choose the input language manually. Your choice is remembered." : {
+    "“%@” — already known" : {
+      "comment" : "Undo banner: the term of the word marked as known",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ and %2$@ use the same alphabet, so choose the input language manually. Your choice is remembered."
+            "value" : "“%@” — already known"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У %1$@ и %2$@ один алфавит, поэтому язык ввода выбирается вручную. Выбор запоминается."
+            "value" : "„%@“ — уже знаете"
           }
         }
-      },
-      "comment" : "Both arguments are language names in the genitive"
+      }
     },
-    "%@ s" : {
+    "“Learned”: the word is reviewed every 21 days or less often. Intervals grow to about a month, so learned words come back about once a month." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ s"
+            "value" : "“Learned”: the word is reviewed every 21 days or less often. Intervals grow to about a month, so learned words come back about once a month."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ с"
+            "value" : "«Выучено»: слово повторяется раз в 21 день и реже. Интервалы растут примерно до месяца, поэтому выученные слова возвращаются примерно раз в месяц."
           }
         }
-      },
-      "comment" : "Seconds per pair; the argument is a formatted number"
-    },
-    "%@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      },
-      "comment" : "Daily load row subtitle: new words per day, tone word"
+      }
     },
     "%@ — plan done" : {
       "comment" : "Row of the marked-days list at accessibility text sizes. %@ = the date.",
@@ -139,7 +121,59 @@
         }
       }
     },
+    "%@ · %@" : {
+      "comment" : "Daily load row subtitle: new words per day, tone word",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ and %@ use the same alphabet, so choose the input language manually. Your choice is remembered." : {
+      "comment" : "Both arguments are language names in the genitive",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@ use the same alphabet, so choose the input language manually. Your choice is remembered."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У %1$@ и %2$@ один алфавит, поэтому язык ввода выбирается вручную. Выбор запоминается."
+          }
+        }
+      }
+    },
+    "%@ s" : {
+      "comment" : "Seconds per pair; the argument is a formatted number",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ с"
+          }
+        }
+      }
+    },
     "%@, hard word" : {
+      "comment" : "Accessibility value of a hard flashcard",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -153,8 +187,7 @@
             "value" : "%@, трудное слово"
           }
         }
-      },
-      "comment" : "Accessibility value of a hard flashcard"
+      }
     },
     "%@, plan done" : {
       "comment" : "VoiceOver label of a calendar day. %@ = the date, e.g. '4 December'.",
@@ -208,6 +241,7 @@
       }
     },
     "%@, words: %lld" : {
+      "comment" : "Accessibility label of a category filter chip: topic name, number of words",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -221,10 +255,10 @@
             "value" : "%1$@, слов: %2$lld"
           }
         }
-      },
-      "comment" : "Accessibility label of a category filter chip: topic name, number of words"
+      }
     },
     "%@: %@ — %@, %@" : {
+      "comment" : "VoiceOver label of the new-word card: header, term, translation, part of speech",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -238,10 +272,10 @@
             "value" : "%1$@: %2$@ — %3$@, %4$@"
           }
         }
-      },
-      "comment" : "VoiceOver label of the new-word card: header, term, translation, part of speech"
+      }
     },
     "%@: topic %@" : {
+      "comment" : "Accessibility label of a dictionary row topic button: the word, its topic",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -255,10 +289,10 @@
             "value" : "%1$@: тема %2$@"
           }
         }
-      },
-      "comment" : "Accessibility label of a dictionary row topic button: the word, its topic"
+      }
     },
     "%@: topic %@, in folders" : {
+      "comment" : "Accessibility label of a dictionary row topic button: the word, its topic; the word is in a folder",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -272,10 +306,10 @@
             "value" : "%1$@: тема %2$@, в папках"
           }
         }
-      },
-      "comment" : "Accessibility label of a dictionary row topic button: the word, its topic; the word is in a folder"
+      }
     },
     "%lld" : {
+      "comment" : "A bare number",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -289,8 +323,7 @@
             "value" : "%lld"
           }
         }
-      },
-      "comment" : "A bare number"
+      }
     },
     "%lld / %lld" : {
       "comment" : "Feedback message length counter: used of maximum",
@@ -333,12 +366,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld дня"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -349,6 +376,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld дней"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня"
                 }
               },
               "other" : {
@@ -386,12 +419,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld день подряд"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -402,6 +429,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld дней подряд"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld день подряд"
                 }
               },
               "other" : {
@@ -439,12 +472,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld папка"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -455,6 +482,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld папок"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld папка"
                 }
               },
               "other" : {
@@ -469,6 +502,7 @@
       }
     },
     "%lld known" : {
+      "comment" : "Set screen subtitle: words of the set that are learned",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -482,10 +516,10 @@
             "value" : "%1$lld знаю"
           }
         }
-      },
-      "comment" : "Set screen subtitle: words of the set that are learned"
+      }
     },
     "%lld min" : {
+      "comment" : "Grade button caption: next review in minutes",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -508,12 +542,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld мин"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -521,6 +549,12 @@
                 }
               },
               "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld мин"
+                }
+              },
+              "one" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld мин"
@@ -535,10 +569,10 @@
             }
           }
         }
-      },
-      "comment" : "Grade button caption: next review in minutes"
+      }
     },
     "%lld minutes" : {
+      "comment" : "Daily load row title",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -561,12 +595,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld минута"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -579,6 +607,12 @@
                   "value" : "%lld минут"
                 }
               },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минута"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -588,8 +622,7 @@
             }
           }
         }
-      },
-      "comment" : "Daily load row title"
+      }
     },
     "%lld moves" : {
       "comment" : "Memory score: number of moves",
@@ -615,12 +648,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ход"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -631,6 +658,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ходов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ход"
                 }
               },
               "other" : {
@@ -645,6 +678,7 @@
       }
     },
     "%lld new" : {
+      "comment" : "Today split capsule: new words in today's plan",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -667,12 +701,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новое"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -685,6 +713,12 @@
                   "value" : "%lld новых"
                 }
               },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новое"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -694,10 +728,10 @@
             }
           }
         }
-      },
-      "comment" : "Today split capsule: new words in today's plan"
+      }
     },
     "%lld of %lld" : {
+      "comment" : "Progress: completed of total",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -711,10 +745,10 @@
             "value" : "%1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Progress: completed of total"
+      }
     },
     "%lld of %lld in dictionary" : {
+      "comment" : "Topic row: words met of the topic total",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -728,10 +762,10 @@
             "value" : "%1$lld из %2$lld в словаре"
           }
         }
-      },
-      "comment" : "Topic row: words met of the topic total"
+      }
     },
     "%lld of %lld in dictionary, %lld known, %lld learning" : {
+      "comment" : "VoiceOver value of a set row, tile or header",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -745,10 +779,10 @@
             "value" : "%1$lld из %2$lld в словаре, знаю: %3$lld, учу: %4$lld"
           }
         }
-      },
-      "comment" : "VoiceOver value of a set row, tile or header"
+      }
     },
     "%lld of %lld learned" : {
+      "comment" : "Folder progress",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -762,10 +796,10 @@
             "value" : "выучено %lld из %lld"
           }
         }
-      },
-      "comment" : "Folder progress"
+      }
     },
     "%lld of %lld unlocked" : {
+      "comment" : "Achievements header: unlocked count of catalog size",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -779,10 +813,10 @@
             "value" : "%1$lld из %2$lld получено"
           }
         }
-      },
-      "comment" : "Achievements header: unlocked count of catalog size"
+      }
     },
     "%lld of %lld. Remaining: %lld" : {
+      "comment" : "Accessibility value of the daily progress bar: completed of total, remaining",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -796,10 +830,10 @@
             "value" : "%1$lld из %2$lld. Осталось: %3$lld"
           }
         }
-      },
-      "comment" : "Accessibility value of the daily progress bar: completed of total, remaining"
+      }
     },
     "%lld points" : {
+      "comment" : "Achievement points",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -822,12 +856,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld очко"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -840,6 +868,12 @@
                   "value" : "%lld очков"
                 }
               },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld очко"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -849,10 +883,10 @@
             }
           }
         }
-      },
-      "comment" : "Achievement points"
+      }
     },
     "%lld reviews" : {
+      "comment" : "Today split capsule: reviews in today's plan",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -875,12 +909,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld повторение"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -893,6 +921,12 @@
                   "value" : "%lld повторений"
                 }
               },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторение"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -902,8 +936,7 @@
             }
           }
         }
-      },
-      "comment" : "Today split capsule: reviews in today's plan"
+      }
     },
     "%lld seconds" : {
       "comment" : "Game timer VoiceOver value",
@@ -929,12 +962,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld секунда"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -945,6 +972,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld секунд"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунда"
                 }
               },
               "other" : {
@@ -982,12 +1015,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld тема"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -998,6 +1025,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld тем"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тема"
                 }
               },
               "other" : {
@@ -1035,12 +1068,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld слово"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1051,6 +1078,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld слов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слово"
                 }
               },
               "other" : {
@@ -1118,6 +1151,7 @@
       }
     },
     "%lld%%" : {
+      "comment" : "Accuracy percent; ru has a narrow no-break space before the sign",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1131,8 +1165,7 @@
             "value" : "%lld %%"
           }
         }
-      },
-      "comment" : "Accuracy percent; ru has a narrow no-break space before the sign"
+      }
     },
     "+%lld beyond the plan" : {
       "comment" : "Done screen Today card: words graded after the day's plan was already complete",
@@ -1169,6 +1202,7 @@
       }
     },
     "+%lld to today’s plan" : {
+      "comment" : "Games: formatted value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1182,8 +1216,24 @@
             "value" : "+%lld к плану дня"
           }
         }
-      },
-      "comment" : "Games: formatted value"
+      }
+    },
+    "×%lld" : {
+      "comment" : "Multiplier pill and best-multiplier stat",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        }
+      }
     },
     "10 words repeated correctly 3 times in a row" : {
       "localizations" : {
@@ -1378,6 +1428,7 @@
       }
     },
     "Achievement unlocked: %@" : {
+      "comment" : "VoiceOver announcement; the argument is the achievement title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1391,8 +1442,7 @@
             "value" : "Достижение получено: %@"
           }
         }
-      },
-      "comment" : "VoiceOver announcement; the argument is the achievement title"
+      }
     },
     "Achievements" : {
       "localizations" : {
@@ -1428,6 +1478,7 @@
       }
     },
     "Add a word manually" : {
+      "comment" : "Today row that opens the add-word sheet",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1441,8 +1492,7 @@
             "value" : "Добавить слово вручную"
           }
         }
-      },
-      "comment" : "Today row that opens the add-word sheet"
+      }
     },
     "Add language" : {
       "localizations" : {
@@ -1540,6 +1590,40 @@
         }
       }
     },
+    "adjective" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjective"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "прилагательное"
+          }
+        }
+      }
+    },
+    "adverb" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adverb"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "наречие"
+          }
+        }
+      }
+    },
     "Again" : {
       "localizations" : {
         "en" : {
@@ -1620,6 +1704,38 @@
         }
       }
     },
+    "already chosen as the language you’re learning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "already chosen as the language you’re learning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "уже выбран как изучаемый"
+          }
+        }
+      }
+    },
+    "already exists — will open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "already exists — will open"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "уже есть — откроется"
+          }
+        }
+      }
+    },
     "Alternatives" : {
       "localizations" : {
         "en" : {
@@ -1632,6 +1748,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Варианты"
+          }
+        }
+      }
+    },
+    "and %lld more" : {
+      "comment" : "Games: formatted value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "и ещё %lld"
           }
         }
       }
@@ -1669,6 +1802,7 @@
       }
     },
     "Answers: %lld of %lld" : {
+      "comment" : "Accessibility value of the practice progress bar",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1682,10 +1816,10 @@
             "value" : "Ответов: %1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Accessibility value of the practice progress bar"
+      }
     },
     "At least %lld words needed · now %lld" : {
+      "comment" : "Games card status: the minimum word count (6) and the current count; no plural because the minimum is a constant and a plural key may have one argument",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1699,8 +1833,7 @@
             "value" : "Нужно минимум %1$lld слов · сейчас %2$lld"
           }
         }
-      },
-      "comment" : "Games card status: the minimum word count (6) and the current count; no plural because the minimum is a constant and a plural key may have one argument"
+      }
     },
     "At least 4 words needed" : {
       "localizations" : {
@@ -1751,6 +1884,7 @@
       }
     },
     "Auto-translation unavailable. %@" : {
+      "comment" : "Accessibility label: the failure reason follows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1764,10 +1898,10 @@
             "value" : "Автоперевод недоступен. %@"
           }
         }
-      },
-      "comment" : "Accessibility label: the failure reason follows"
+      }
     },
     "Automatically: %@" : {
+      "comment" : "Category picker row: the automatically detected topic name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1781,10 +1915,10 @@
             "value" : "Автоматически: %@"
           }
         }
-      },
-      "comment" : "Category picker row: the automatically detected topic name"
+      }
     },
     "Back" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1800,24 +1934,8 @@
         }
       }
     },
-    "Back to Today" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back to Today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Назад к «Сегодня»"
-          }
-        }
-      },
-      "comment" : "Flashcards completion button"
-    },
     "Back to the set" : {
+      "comment" : "Completion button of a set session",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1831,8 +1949,24 @@
             "value" : "К набору"
           }
         }
-      },
-      "comment" : "Completion button of a set session"
+      }
+    },
+    "Back to Today" : {
+      "comment" : "Flashcards completion button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад к «Сегодня»"
+          }
+        }
+      }
     },
     "Basics" : {
       "localizations" : {
@@ -1866,6 +2000,75 @@
         }
       }
     },
+    "best streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best streak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лучшая серия"
+          }
+        }
+      }
+    },
+    "best streak %lld days" : {
+      "comment" : "Longest streak, shown after the unlocked count",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "best streak %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "best streak %lld days"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "рекорд %lld дн."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "рекорд %lld дн."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "рекорд %lld дн."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "рекорд %lld дн."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Best streak: %lld days" : {
       "comment" : "VoiceOver label of the best streak card.",
       "localizations" : {
@@ -1890,12 +2093,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Лучшая серия: %lld день"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1906,6 +2103,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Лучшая серия: %lld дней"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Лучшая серия: %lld день"
                 }
               },
               "other" : {
@@ -1920,6 +2123,7 @@
       }
     },
     "Best: %@" : {
+      "comment" : "VoiceOver value of a game card; the argument is the score text",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1933,8 +2137,7 @@
             "value" : "Рекорд: %@"
           }
         }
-      },
-      "comment" : "VoiceOver value of a game card; the argument is the score text"
+      }
     },
     "Better translation quality" : {
       "localizations" : {
@@ -1985,6 +2188,23 @@
         }
       }
     },
+    "by frequency" : {
+      "comment" : "Subtitle of the All topics row",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by frequency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по частотности"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {
@@ -2017,6 +2237,40 @@
         }
       }
     },
+    "Capture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capture"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять"
+          }
+        }
+      }
+    },
+    "Capture the frame" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capture the frame"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять кадр"
+          }
+        }
+      }
+    },
     "Capturing…" : {
       "localizations" : {
         "en" : {
@@ -2034,6 +2288,7 @@
       }
     },
     "Card %lld" : {
+      "comment" : "Memory card VoiceOver label",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2047,8 +2302,7 @@
             "value" : "Карточка %lld"
           }
         }
-      },
-      "comment" : "Memory card VoiceOver label"
+      }
     },
     "Category" : {
       "localizations" : {
@@ -2226,22 +2480,6 @@
         }
       }
     },
-    "Collect 200 words" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collect 200 words"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Соберите 200 слов"
-          }
-        }
-      }
-    },
     "Collect 50 words" : {
       "localizations" : {
         "en" : {
@@ -2258,7 +2496,24 @@
         }
       }
     },
+    "Collect 200 words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collect 200 words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соберите 200 слов"
+          }
+        }
+      }
+    },
     "Completed" : {
+      "comment" : "Today day card status: the plan is done",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2272,8 +2527,24 @@
             "value" : "Выполнен"
           }
         }
-      },
-      "comment" : "Today day card status: the plan is done"
+      }
+    },
+    "conjunction" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conjunction"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "союз"
+          }
+        }
+      }
     },
     "Connoisseur" : {
       "localizations" : {
@@ -2373,6 +2644,7 @@
       }
     },
     "Correct answer: %@" : {
+      "comment" : "Listening feedback: the expected answer",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2386,8 +2658,24 @@
             "value" : "Правильный ответ: %@"
           }
         }
-      },
-      "comment" : "Listening feedback: the expected answer"
+      }
+    },
+    "Correct: %lld" : {
+      "comment" : "Number of correct answers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верных: %lld"
+          }
+        }
+      }
     },
     "Correct!" : {
       "localizations" : {
@@ -2405,23 +2693,6 @@
         }
       }
     },
-    "Correct: %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correct: %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Верных: %lld"
-          }
-        }
-      },
-      "comment" : "Number of correct answers"
-    },
     "Could not add this item" : {
       "localizations" : {
         "en" : {
@@ -2434,22 +2705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось добавить файл"
-          }
-        }
-      }
-    },
-    "Couldn't send. Check your connection — your text and files are kept." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't send. Check your connection — your text and files are kept."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось отправить. Проверьте интернет — текст и файлы сохранены."
           }
         }
       }
@@ -2790,6 +3045,22 @@
         }
       }
     },
+    "Couldn't send. Check your connection — your text and files are kept." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send. Check your connection — your text and files are kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось отправить. Проверьте интернет — текст и файлы сохранены."
+          }
+        }
+      }
+    },
     "Couldn’t sign in. Try again." : {
       "localizations" : {
         "en" : {
@@ -2926,12 +3197,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Текущая серия: %lld день"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2942,6 +3207,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Текущая серия: %lld дней"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Текущая серия: %lld день"
                 }
               },
               "other" : {
@@ -2984,6 +3255,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "comment" : "Confirmation title for deleting a language workspace: its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить «%@»?"
           }
         }
       }
@@ -3037,6 +3325,7 @@
       }
     },
     "Delete folder “%@”" : {
+      "comment" : "Accessibility label of a delete button: folder name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3050,10 +3339,10 @@
             "value" : "Удалить папку «%@»"
           }
         }
-      },
-      "comment" : "Accessibility label of a delete button: folder name"
+      }
     },
     "Delete folder “%@”? Words stay in the dictionary." : {
+      "comment" : "Confirmation title: folder name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3067,8 +3356,7 @@
             "value" : "Удалить папку «%@»? Слова останутся в словаре."
           }
         }
-      },
-      "comment" : "Confirmation title: folder name"
+      }
     },
     "Delete from the dictionary" : {
       "localizations" : {
@@ -3102,23 +3390,6 @@
         }
       }
     },
-    "Delete “%@”?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete “%@”?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить «%@»?"
-          }
-        }
-      },
-      "comment" : "Confirmation title for deleting a language workspace: its name"
-    },
     "Deleting account" : {
       "localizations" : {
         "en" : {
@@ -3136,6 +3407,7 @@
       }
     },
     "Dictate %@" : {
+      "comment" : "%@ is the adverb form of the dictation language",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3149,8 +3421,7 @@
             "value" : "Продиктовать %@"
           }
         }
-      },
-      "comment" : "%@ is the adverb form of the dictation language"
+      }
     },
     "Dictionary" : {
       "localizations" : {
@@ -3553,6 +3824,7 @@
       }
     },
     "Finishing the cards" : {
+      "comment" : "Accessibility label of the spinner shown while the last undo banner is up",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3566,8 +3838,7 @@
             "value" : "Завершаем карточки"
           }
         }
-      },
-      "comment" : "Accessibility label of the spinner shown while the last undo banner is up"
+      }
     },
     "First result" : {
       "localizations" : {
@@ -3682,6 +3953,7 @@
       }
     },
     "Flashcards, then a quiz, listening and spelling with the same words" : {
+      "comment" : "Accessibility hint of the Today start button",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3695,8 +3967,7 @@
             "value" : "Карточки, потом викторина, «На слух» и написание с теми же словами"
           }
         }
-      },
-      "comment" : "Accessibility hint of the Today start button"
+      }
     },
     "Flawless" : {
       "localizations" : {
@@ -3763,6 +4034,7 @@
       }
     },
     "Folder: %@" : {
+      "comment" : "Accessibility label of the folder picker: current folder name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3776,8 +4048,7 @@
             "value" : "Папка: %@"
           }
         }
-      },
-      "comment" : "Accessibility label of the folder picker: current folder name"
+      }
     },
     "Food & drinks" : {
       "localizations" : {
@@ -3829,6 +4100,7 @@
       }
     },
     "Forgotten at least %lld times" : {
+      "comment" : "Hard-word rule",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -3851,12 +4123,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Забыты %lld раз и больше"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -3864,6 +4130,12 @@
                 }
               },
               "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Забыты %lld раз и больше"
+                }
+              },
+              "one" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Забыты %lld раз и больше"
@@ -3878,10 +4150,10 @@
             }
           }
         }
-      },
-      "comment" : "Hard-word rule"
+      }
     },
     "Found %lld of %lld" : {
+      "comment" : "Memory progress: pairs found of all pairs",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3895,8 +4167,7 @@
             "value" : "Найдено %1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Memory progress: pairs found of all pairs"
+      }
     },
     "Free practice" : {
       "localizations" : {
@@ -3963,6 +4234,7 @@
       }
     },
     "Games need at least %lld words in your dictionary. Now: %lld." : {
+      "comment" : "Games empty state: minimum and current word count; no plural, see the games card status",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3976,8 +4248,7 @@
             "value" : "Для игр нужно минимум %1$lld слов в словаре. Сейчас: %2$lld."
           }
         }
-      },
-      "comment" : "Games empty state: minimum and current word count; no plural, see the games card status"
+      }
     },
     "Give 100 answers in practice" : {
       "localizations" : {
@@ -4076,6 +4347,7 @@
       }
     },
     "Hard words" : {
+      "comment" : "Words forgotten many times",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4089,8 +4361,7 @@
             "value" : "Трудные слова"
           }
         }
-      },
-      "comment" : "Words forgotten many times"
+      }
     },
     "Health" : {
       "localizations" : {
@@ -4204,6 +4475,22 @@
         }
       }
     },
+    "I’m typing in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m typing in"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввожу на"
+          }
+        }
+      }
+    },
     "Idea" : {
       "comment" : "Feedback topic chip",
       "localizations" : {
@@ -4254,6 +4541,7 @@
       }
     },
     "Incorrect: %lld" : {
+      "comment" : "Number of wrong answers",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4267,10 +4555,27 @@
             "value" : "Ошибок: %lld"
           }
         }
-      },
-      "comment" : "Number of wrong answers"
+      }
+    },
+    "intensive" : {
+      "comment" : "Daily load tone",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "intensive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "интенсивно"
+          }
+        }
+      }
     },
     "Introduces this set’s new words, then reviews its due words" : {
+      "comment" : "VoiceOver hint of the Learn set button",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4284,8 +4589,7 @@
             "value" : "Сначала новые слова набора, потом повторение"
           }
         }
-      },
-      "comment" : "VoiceOver hint of the Learn set button"
+      }
     },
     "Is the translation right? Answer faster and faster, a streak multiplies points" : {
       "localizations" : {
@@ -4319,23 +4623,8 @@
         }
       }
     },
-    "I’m typing in" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I’m typing in"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ввожу на"
-          }
-        }
-      }
-    },
     "Knowledge level of the word %@: %@" : {
+      "comment" : "Accessibility label: the word, then the level name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4349,10 +4638,10 @@
             "value" : "Уровень знания слова %1$@: %2$@"
           }
         }
-      },
-      "comment" : "Accessibility label: the word, then the level name"
+      }
     },
     "Knowledge level: %@" : {
+      "comment" : "Accessibility label without the word: the level name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4366,10 +4655,10 @@
             "value" : "Уровень знания: %@"
           }
         }
-      },
-      "comment" : "Accessibility label without the word: the level name"
+      }
     },
     "Known" : {
+      "comment" : "Status pill of a set word that is learned",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4383,8 +4672,7 @@
             "value" : "знаю"
           }
         }
-      },
-      "comment" : "Status pill of a set word that is learned"
+      }
     },
     "Language" : {
       "localizations" : {
@@ -4398,6 +4686,1026 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Язык"
+          }
+        }
+      }
+    },
+    "language.cs.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Czech"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-чешски"
+          }
+        }
+      }
+    },
+    "language.cs.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czech"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "чешского"
+          }
+        }
+      }
+    },
+    "language.cs.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czech"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "чешский"
+          }
+        }
+      }
+    },
+    "language.cs.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czech"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чешском"
+          }
+        }
+      }
+    },
+    "language.cs.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czech"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чешский"
+          }
+        }
+      }
+    },
+    "language.cs.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czech word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чешское слово"
+          }
+        }
+      }
+    },
+    "language.de.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in German"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-немецки"
+          }
+        }
+      }
+    },
+    "language.de.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "немецкого"
+          }
+        }
+      }
+    },
+    "language.de.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "немецкий"
+          }
+        }
+      }
+    },
+    "language.de.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немецком"
+          }
+        }
+      }
+    },
+    "language.de.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немецкий"
+          }
+        }
+      }
+    },
+    "language.de.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немецкое слово"
+          }
+        }
+      }
+    },
+    "language.en.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in English"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-английски"
+          }
+        }
+      }
+    },
+    "language.en.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "английского"
+          }
+        }
+      }
+    },
+    "language.en.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "английский"
+          }
+        }
+      }
+    },
+    "language.en.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английском"
+          }
+        }
+      }
+    },
+    "language.en.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английский"
+          }
+        }
+      }
+    },
+    "language.en.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английское слово"
+          }
+        }
+      }
+    },
+    "language.es.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Spanish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-испански"
+          }
+        }
+      }
+    },
+    "language.es.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "испанского"
+          }
+        }
+      }
+    },
+    "language.es.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "испанский"
+          }
+        }
+      }
+    },
+    "language.es.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Испанском"
+          }
+        }
+      }
+    },
+    "language.es.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Испанский"
+          }
+        }
+      }
+    },
+    "language.es.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Испанское слово"
+          }
+        }
+      }
+    },
+    "language.fr.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in French"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-французски"
+          }
+        }
+      }
+    },
+    "language.fr.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "французского"
+          }
+        }
+      }
+    },
+    "language.fr.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "французский"
+          }
+        }
+      }
+    },
+    "language.fr.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Французском"
+          }
+        }
+      }
+    },
+    "language.fr.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Французский"
+          }
+        }
+      }
+    },
+    "language.fr.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Французское слово"
+          }
+        }
+      }
+    },
+    "language.it.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Italian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-итальянски"
+          }
+        }
+      }
+    },
+    "language.it.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "итальянского"
+          }
+        }
+      }
+    },
+    "language.it.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "итальянский"
+          }
+        }
+      }
+    },
+    "language.it.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итальянском"
+          }
+        }
+      }
+    },
+    "language.it.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итальянский"
+          }
+        }
+      }
+    },
+    "language.it.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italian word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итальянское слово"
+          }
+        }
+      }
+    },
+    "language.pl.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Polish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-польски"
+          }
+        }
+      }
+    },
+    "language.pl.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "польского"
+          }
+        }
+      }
+    },
+    "language.pl.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "польский"
+          }
+        }
+      }
+    },
+    "language.pl.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Польском"
+          }
+        }
+      }
+    },
+    "language.pl.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polish"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Польский"
+          }
+        }
+      }
+    },
+    "language.pl.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polish word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Польское слово"
+          }
+        }
+      }
+    },
+    "language.pt.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Portuguese"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-португальски"
+          }
+        }
+      }
+    },
+    "language.pt.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portuguese"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "португальского"
+          }
+        }
+      }
+    },
+    "language.pt.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portuguese"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "португальский"
+          }
+        }
+      }
+    },
+    "language.pt.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portuguese"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Португальском"
+          }
+        }
+      }
+    },
+    "language.pt.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portuguese"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Португальский"
+          }
+        }
+      }
+    },
+    "language.pt.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portuguese word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Португальское слово"
+          }
+        }
+      }
+    },
+    "language.ru.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Russian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-русски"
+          }
+        }
+      }
+    },
+    "language.ru.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "русского"
+          }
+        }
+      }
+    },
+    "language.ru.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "русский"
+          }
+        }
+      }
+    },
+    "language.ru.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русском"
+          }
+        }
+      }
+    },
+    "language.ru.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русский"
+          }
+        }
+      }
+    },
+    "language.ru.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русское слово"
+          }
+        }
+      }
+    },
+    "language.uk.adverb" : {
+      "comment" : "Adverb form: 'in <language>'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Ukrainian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по-украински"
+          }
+        }
+      }
+    },
+    "language.uk.genitive" : {
+      "comment" : "Language name in the same-alphabet note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukrainian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "украинского"
+          }
+        }
+      }
+    },
+    "language.uk.inline" : {
+      "comment" : "Language name in the middle of a sentence (nominative)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukrainian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "украинский"
+          }
+        }
+      }
+    },
+    "language.uk.inputOption" : {
+      "comment" : "Language name in the segment after 'I'm typing in'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukrainian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Украинском"
+          }
+        }
+      }
+    },
+    "language.uk.name" : {
+      "comment" : "Language name used in titles, rows and labels",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukrainian"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Украинский"
+          }
+        }
+      }
+    },
+    "language.uk.wordPlaceholder" : {
+      "comment" : "Placeholder of the answer field: '<language> word'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukrainian word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Украинское слово"
           }
         }
       }
@@ -4419,6 +5727,7 @@
       }
     },
     "Last result: %@ · %@" : {
+      "comment" : "Games card status: the game title and its score text",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4432,8 +5741,7 @@
             "value" : "Последний результат: %1$@ · %2$@"
           }
         }
-      },
-      "comment" : "Games card status: the game title and its score text"
+      }
     },
     "Learn" : {
       "localizations" : {
@@ -4452,6 +5760,7 @@
       }
     },
     "Learn more" : {
+      "comment" : "Today hero button once the plan is done and new words remain",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4465,10 +5774,10 @@
             "value" : "Учить ещё"
           }
         }
-      },
-      "comment" : "Today hero button once the plan is done and new words remain"
+      }
     },
     "Learn more new words" : {
+      "comment" : "Hint of the Learn more button",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4482,10 +5791,10 @@
             "value" : "Выучить ещё новые слова"
           }
         }
-      },
-      "comment" : "Hint of the Learn more button"
+      }
     },
     "Learn set" : {
+      "comment" : "Set screen: primary button that starts the set session",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4499,8 +5808,24 @@
             "value" : "Учить набор"
           }
         }
-      },
-      "comment" : "Set screen: primary button that starts the set session"
+      }
+    },
+    "learned" : {
+      "comment" : "Progress legend: words learned",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learned"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "выучено"
+          }
+        }
+      }
     },
     "Learned %lld words" : {
       "comment" : "Result screen: words that turned green in this round",
@@ -4526,12 +5851,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Изучили %lld слово"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -4542,6 +5861,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Изучили %lld слов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Изучили %lld слово"
                 }
               },
               "other" : {
@@ -4555,7 +5880,42 @@
         }
       }
     },
+    "learned %lld, learning %lld, new %lld of %lld" : {
+      "comment" : "Accessibility value of the progress bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learned %lld, learning %lld, new %lld of %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "выучено %lld, учу %lld, новые %lld из %lld"
+          }
+        }
+      }
+    },
+    "learning" : {
+      "comment" : "Progress legend: words being learned",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "учу"
+          }
+        }
+      }
+    },
     "Learning" : {
+      "comment" : "Status pill of a set word that is being learned",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4569,10 +5929,10 @@
             "value" : "учу"
           }
         }
-      },
-      "comment" : "Status pill of a set word that is being learned"
+      }
     },
     "Let’s start with the first words" : {
+      "comment" : "Today empty day card title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4586,8 +5946,7 @@
             "value" : "Начнём с первых слов"
           }
         }
-      },
-      "comment" : "Today empty day card title"
+      }
     },
     "Librarian" : {
       "localizations" : {
@@ -4639,6 +5998,7 @@
       }
     },
     "Listen and write %@" : {
+      "comment" : "%@ is the adverb form of the studied language",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4652,8 +6012,7 @@
             "value" : "Слушать и писать %@"
           }
         }
-      },
-      "comment" : "%@ is the adverb form of the studied language"
+      }
     },
     "Listen and write the word" : {
       "localizations" : {
@@ -4688,6 +6047,7 @@
       }
     },
     "Listening: %lld of %lld" : {
+      "comment" : "Guided session summary: listening score",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4701,8 +6061,7 @@
             "value" : "На слух: %1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Guided session summary: listening score"
+      }
     },
     "Loading dictionary…" : {
       "localizations" : {
@@ -4929,6 +6288,7 @@
       }
     },
     "Multiplier %lld" : {
+      "comment" : "VoiceOver label of the multiplier pill",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4942,8 +6302,7 @@
             "value" : "Множитель %lld"
           }
         }
-      },
-      "comment" : "VoiceOver label of the multiplier pill"
+      }
     },
     "Nature" : {
       "localizations" : {
@@ -4961,7 +6320,25 @@
         }
       }
     },
+    "new" : {
+      "comment" : "Progress legend: words never reviewed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "new"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "новые"
+          }
+        }
+      }
+    },
     "New" : {
+      "comment" : "Status pill of a set word that is not in the dictionary yet",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4975,8 +6352,7 @@
             "value" : "новое"
           }
         }
-      },
-      "comment" : "Status pill of a set word that is not in the dictionary yet"
+      }
     },
     "New folder" : {
       "localizations" : {
@@ -5395,6 +6771,7 @@
       }
     },
     "Nothing to review in this set right now" : {
+      "comment" : "Set screen: shown instead of the button when nothing can be introduced or reviewed",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5408,8 +6785,41 @@
             "value" : "В наборе сейчас нечего повторять"
           }
         }
-      },
-      "comment" : "Set screen: shown instead of the button when nothing can be introduced or reviewed"
+      }
+    },
+    "noun" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "существительное"
+          }
+        }
+      }
+    },
+    "numeral" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "numeral"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "числительное"
+          }
+        }
+      }
     },
     "Offline translation" : {
       "localizations" : {
@@ -5443,23 +6853,6 @@
         }
       }
     },
-    "Open Today" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть «Сегодня»"
-          }
-        }
-      },
-      "comment" : "Dictionary empty state action: selects the Today tab"
-    },
     "Open sets" : {
       "localizations" : {
         "en" : {
@@ -5477,6 +6870,7 @@
       }
     },
     "Open the set" : {
+      "comment" : "VoiceOver hint of a set row or tile",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5490,8 +6884,24 @@
             "value" : "Открыть набор"
           }
         }
-      },
-      "comment" : "VoiceOver hint of a set row or tile"
+      }
+    },
+    "Open Today" : {
+      "comment" : "Dictionary empty state action: selects the Today tab",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Сегодня»"
+          }
+        }
+      }
     },
     "Opens in Safari" : {
       "localizations" : {
@@ -5557,6 +6967,23 @@
         }
       }
     },
+    "other" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "other"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "другое"
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "en" : {
@@ -5574,6 +7001,7 @@
       }
     },
     "Other practice" : {
+      "comment" : "Today section header above the practice modes",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5587,8 +7015,7 @@
             "value" : "Другие тренировки"
           }
         }
-      },
-      "comment" : "Today section header above the practice modes"
+      }
     },
     "Pack: %@ – %@" : {
       "comment" : "Accessibility label of the offline translation pack pair: source and target language names.",
@@ -5640,6 +7067,7 @@
       }
     },
     "Pairs: %lld" : {
+      "comment" : "Timed pairs: matched pairs so far",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5653,8 +7081,7 @@
             "value" : "Пар: %lld"
           }
         }
-      },
-      "comment" : "Timed pairs: matched pairs so far"
+      }
     },
     "People" : {
       "localizations" : {
@@ -5720,6 +7147,23 @@
         }
       }
     },
+    "phrase" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "phrase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "выражение"
+          }
+        }
+      }
+    },
     "Placement" : {
       "localizations" : {
         "en" : {
@@ -5770,6 +7214,7 @@
       }
     },
     "Plan for today" : {
+      "comment" : "Kicker of the Today day card",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5783,8 +7228,7 @@
             "value" : "План на сегодня"
           }
         }
-      },
-      "comment" : "Kicker of the Today day card"
+      }
     },
     "Play again" : {
       "localizations" : {
@@ -5802,7 +7246,61 @@
         }
       }
     },
+    "plus %lld points" : {
+      "comment" : "Accessibility: points added by the unlocked achievement",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "plus %lld point"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "plus %lld points"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "плюс %lld очка"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "плюс %lld очков"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "плюс %lld очко"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "плюс %lld очков"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Point the camera at text" : {
+      "comment" : "Today camera card title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5816,8 +7314,7 @@
             "value" : "Наведите камеру на текст"
           }
         }
-      },
-      "comment" : "Today camera card title"
+      }
     },
     "Polish speech recognition is unavailable right now. Try again later." : {
       "localizations" : {
@@ -5979,7 +7476,25 @@
         }
       }
     },
+    "preposition" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preposition"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "предлог"
+          }
+        }
+      }
+    },
     "Previous best %@" : {
+      "comment" : "Result screen; the argument is the score text",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5993,8 +7508,7 @@
             "value" : "Прошлый рекорд %@"
           }
         }
-      },
-      "comment" : "Result screen; the argument is the score text"
+      }
     },
     "Previous month" : {
       "localizations" : {
@@ -6029,6 +7543,7 @@
       }
     },
     "Progress" : {
+      "comment" : "Practice: learning progress card title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6042,10 +7557,27 @@
             "value" : "Прогресс"
           }
         }
-      },
-      "comment" : "Practice: learning progress card title"
+      }
+    },
+    "pronoun" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pronoun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "местоимение"
+          }
+        }
+      }
     },
     "Pronounce: %@" : {
+      "comment" : "Accessibility label of the speaker button: the text",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6059,8 +7591,7 @@
             "value" : "Произнести: %@"
           }
         }
-      },
-      "comment" : "Accessibility label of the speaker button: the text"
+      }
     },
     "Quiz" : {
       "localizations" : {
@@ -6079,6 +7610,7 @@
       }
     },
     "Quiz: %lld of %lld" : {
+      "comment" : "Guided session summary: quiz score",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6092,8 +7624,7 @@
             "value" : "Викторина: %1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Guided session summary: quiz score"
+      }
     },
     "Recall the translation" : {
       "localizations" : {
@@ -6207,7 +7738,25 @@
         }
       }
     },
+    "relaxed" : {
+      "comment" : "Daily load tone",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "relaxed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "спокойно"
+          }
+        }
+      }
+    },
     "Remaining: %lld" : {
+      "comment" : "Today day card status: items left",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6221,8 +7770,7 @@
             "value" : "Осталось: %lld"
           }
         }
-      },
-      "comment" : "Today day card status: items left"
+      }
     },
     "Remove attachment" : {
       "localizations" : {
@@ -6305,6 +7853,7 @@
       }
     },
     "Rename folder “%@”" : {
+      "comment" : "Accessibility label of a rename button: folder name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6318,8 +7867,7 @@
             "value" : "Переименовать папку «%@»"
           }
         }
-      },
-      "comment" : "Accessibility label of a rename button: folder name"
+      }
     },
     "Replay" : {
       "localizations" : {
@@ -6450,6 +7998,7 @@
       }
     },
     "Review set · %lld" : {
+      "comment" : "Set screen: primary button when only due words are left; count of due words",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6463,8 +8012,7 @@
             "value" : "Повторить набор · %lld"
           }
         }
-      },
-      "comment" : "Set screen: primary button when only due words are left; count of due words"
+      }
     },
     "Reviewed today" : {
       "localizations" : {
@@ -6483,6 +8031,7 @@
       }
     },
     "Reviews this set’s words that are due" : {
+      "comment" : "VoiceOver hint of the Review set button",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6496,8 +8045,7 @@
             "value" : "Повторить слова набора, которые пора повторить"
           }
         }
-      },
-      "comment" : "VoiceOver hint of the Review set button"
+      }
     },
     "Round over" : {
       "localizations" : {
@@ -6532,6 +8080,7 @@
       }
     },
     "Save your progress" : {
+      "comment" : "Wizard step 1 title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6545,10 +8094,10 @@
             "value" : "Сохраним ваш прогресс"
           }
         }
-      },
-      "comment" : "Wizard step 1 title"
+      }
     },
     "Scan a text with the camera button or add a word with “+”. You learn them on the Today tab." : {
+      "comment" : "Dictionary empty state message",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6562,10 +8111,10 @@
             "value" : "Сфотографируйте текст кнопкой камеры или добавьте слово кнопкой «+». Учить их — на вкладке «Сегодня»."
           }
         }
-      },
-      "comment" : "Dictionary empty state message"
+      }
     },
     "Scan any text %@ or add a word manually — the words will appear in your plan." : {
+      "comment" : "%@ is the adverb form of the studied language",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6579,8 +8128,7 @@
             "value" : "Сфотографируйте любой текст %@ или добавьте слово вручную — и слова появятся в плане."
           }
         }
-      },
-      "comment" : "%@ is the adverb form of the studied language"
+      }
     },
     "Scan text" : {
       "localizations" : {
@@ -6713,6 +8261,7 @@
       }
     },
     "See all" : {
+      "comment" : "Today sets header link to the sets list",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6726,8 +8275,7 @@
             "value" : "Все"
           }
         }
-      },
-      "comment" : "Today sets header link to the sets list"
+      }
     },
     "Selected" : {
       "localizations" : {
@@ -6746,6 +8294,7 @@
       }
     },
     "Selected: %lld" : {
+      "comment" : "Number of selected text blocks in the scanner",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6759,8 +8308,7 @@
             "value" : "Выбрано: %lld"
           }
         }
-      },
-      "comment" : "Number of selected text blocks in the scanner"
+      }
     },
     "Send" : {
       "localizations" : {
@@ -6811,6 +8359,7 @@
       }
     },
     "Sentence translation is unavailable. %@" : {
+      "comment" : "Accessibility label: the failure reason follows",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6824,10 +8373,27 @@
             "value" : "Перевод предложения недоступен. %@"
           }
         }
-      },
-      "comment" : "Accessibility label: the failure reason follows"
+      }
+    },
+    "serious" : {
+      "comment" : "Daily load tone",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "serious"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "серьёзно"
+          }
+        }
+      }
     },
     "Sets" : {
+      "comment" : "Title of the sets list screen",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6841,8 +8407,7 @@
             "value" : "Наборы"
           }
         }
-      },
-      "comment" : "Title of the sets list screen"
+      }
     },
     "Sets your daily goal for new words." : {
       "localizations" : {
@@ -6909,6 +8474,7 @@
       }
     },
     "Show the word" : {
+      "comment" : "VoiceOver hint of a word row in the Set screen",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6922,8 +8488,7 @@
             "value" : "Показать слово"
           }
         }
-      },
-      "comment" : "VoiceOver hint of a word row in the Set screen"
+      }
     },
     "Show translation" : {
       "localizations" : {
@@ -7022,6 +8587,7 @@
       }
     },
     "Sign, menu, book page — words straight into the dictionary" : {
+      "comment" : "Today camera card subtitle",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7035,8 +8601,7 @@
             "value" : "Вывеска, меню, страница книги — слова сразу в словарь"
           }
         }
-      },
-      "comment" : "Today camera card subtitle"
+      }
     },
     "Skip" : {
       "localizations" : {
@@ -7072,6 +8637,7 @@
       }
     },
     "Speak %@…" : {
+      "comment" : "%@ is the adverb form of the dictation language",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7085,8 +8651,7 @@
             "value" : "Говорите %@…"
           }
         }
-      },
-      "comment" : "%@ is the adverb form of the dictation language"
+      }
     },
     "Speech wasn’t recognized. Try again." : {
       "localizations" : {
@@ -7105,6 +8670,7 @@
       }
     },
     "Spelling" : {
+      "comment" : "Guided session stage: see the translation, type the word",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7118,10 +8684,10 @@
             "value" : "Написание"
           }
         }
-      },
-      "comment" : "Guided session stage: see the translation, type the word"
+      }
     },
     "Spelling: %lld of %lld" : {
+      "comment" : "Guided session summary: spelling score",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7135,8 +8701,7 @@
             "value" : "Написание: %1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Guided session summary: spelling score"
+      }
     },
     "Start" : {
       "localizations" : {
@@ -7155,6 +8720,7 @@
       }
     },
     "Start — %@ ← %@" : {
+      "comment" : "Wizard button: flags of the studied and translation languages",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7168,10 +8734,10 @@
             "value" : "Начать — %1$@ ← %2$@"
           }
         }
-      },
-      "comment" : "Wizard button: flags of the studied and translation languages"
+      }
     },
     "Start: %@, translated into %@" : {
+      "comment" : "Arguments are lowercase language names",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7185,10 +8751,10 @@
             "value" : "Начать: %1$@, перевод на %2$@"
           }
         }
-      },
-      "comment" : "Arguments are lowercase language names"
+      }
     },
     "Step %lld of %lld" : {
+      "comment" : "Wizard kicker: current step, total steps",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7202,8 +8768,7 @@
             "value" : "Шаг %1$lld из %2$lld"
           }
         }
-      },
-      "comment" : "Wizard kicker: current step, total steps"
+      }
     },
     "Stop recording" : {
       "localizations" : {
@@ -7238,6 +8803,7 @@
       }
     },
     "Streak %lld" : {
+      "comment" : "True or false streak",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7251,10 +8817,10 @@
             "value" : "Серия %lld"
           }
         }
-      },
-      "comment" : "True or false streak"
+      }
     },
     "Streak: %lld days" : {
+      "comment" : "Consecutive practice days",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -7277,12 +8843,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Серия: %lld дн."
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -7290,6 +8850,12 @@
                 }
               },
               "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Серия: %lld дн."
+                }
+              },
+              "one" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Серия: %lld дн."
@@ -7304,8 +8870,7 @@
             }
           }
         }
-      },
-      "comment" : "Consecutive practice days"
+      }
     },
     "Studied" : {
       "localizations" : {
@@ -7324,6 +8889,7 @@
       }
     },
     "Study plan · %@ ← %@" : {
+      "comment" : "Account section header: flags of the active pair",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7337,10 +8903,10 @@
             "value" : "Учебный план · %1$@ ← %2$@"
           }
         }
-      },
-      "comment" : "Account section header: flags of the active pair"
+      }
     },
     "Study plan: %@ – %@" : {
+      "comment" : "VoiceOver label of the Account study-plan header",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7354,8 +8920,7 @@
             "value" : "Учебный план: %1$@ – %2$@"
           }
         }
-      },
-      "comment" : "VoiceOver label of the Account study-plan header"
+      }
     },
     "Support" : {
       "localizations" : {
@@ -7369,6 +8934,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поддержка"
+          }
+        }
+      }
+    },
+    "Świetnie! Perfect!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Great! Perfect!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Świetnie! Идеально!"
           }
         }
       }
@@ -7454,6 +9035,7 @@
       }
     },
     "Synced: %@" : {
+      "comment" : "Sync status; the argument is the localized time (\"today, 12:14\")",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7467,8 +9049,7 @@
             "value" : "Синхронизировано: %@"
           }
         }
-      },
-      "comment" : "Sync status; the argument is the localized time (\"today, 12:14\")"
+      }
     },
     "Syncing…" : {
       "localizations" : {
@@ -7498,6 +9079,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите +, чтобы сохранить. Удерживайте слово, чтобы исправить или выбрать тему."
+          }
+        }
+      }
+    },
+    "Tap a line or capture the frame" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a line or capture the frame"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на строку или снимите кадр"
           }
         }
       }
@@ -7647,6 +9245,7 @@
       }
     },
     "The translation fills in by itself" : {
+      "comment" : "Subtitle of the add-manually row",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7660,8 +9259,7 @@
             "value" : "Перевод подставится сам"
           }
         }
-      },
-      "comment" : "Subtitle of the add-manually row"
+      }
     },
     "The translation service is unavailable" : {
       "localizations" : {
@@ -7903,6 +9501,23 @@
         }
       }
     },
+    "today" : {
+      "comment" : "Hero caption under the day's progress, lowercase; not the Today title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "за сегодня"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "en" : {
@@ -7919,7 +9534,25 @@
         }
       }
     },
+    "today, %@" : {
+      "comment" : "Sync time; the argument is a time such as 12:14",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сегодня, %@"
+          }
+        }
+      }
+    },
     "Tomorrow %lld · this week %lld" : {
+      "comment" : "Review forecast",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7933,10 +9566,10 @@
             "value" : "Завтра %lld · за неделю %lld"
           }
         }
-      },
-      "comment" : "Review forecast"
+      }
     },
     "Tomorrow: %lld, this week: %lld" : {
+      "comment" : "Accessibility value of the review forecast",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7950,8 +9583,7 @@
             "value" : "Завтра: %lld, за неделю: %lld"
           }
         }
-      },
-      "comment" : "Accessibility value of the review forecast"
+      }
     },
     "Topic" : {
       "localizations" : {
@@ -7970,6 +9602,7 @@
       }
     },
     "Topic: %@" : {
+      "comment" : "Word category label: topic name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7983,8 +9616,7 @@
             "value" : "Тема: %@"
           }
         }
-      },
-      "comment" : "Word category label: topic name"
+      }
     },
     "Topics" : {
       "localizations" : {
@@ -8003,6 +9635,7 @@
       }
     },
     "Total answers: %lld" : {
+      "comment" : "Flashcards summary",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8016,8 +9649,7 @@
             "value" : "Всего ответов: %lld"
           }
         }
-      },
-      "comment" : "Flashcards summary"
+      }
     },
     "Translate into which language?" : {
       "localizations" : {
@@ -8100,6 +9732,7 @@
       }
     },
     "Translation — %@ %@" : {
+      "comment" : "Section header: flag and endonym of the translation language",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8113,8 +9746,7 @@
             "value" : "Перевод — %1$@ %2$@"
           }
         }
-      },
-      "comment" : "Section header: flag and endonym of the translation language"
+      }
     },
     "Translations" : {
       "localizations" : {
@@ -8212,6 +9844,23 @@
         }
       }
     },
+    "typical" : {
+      "comment" : "Badge on the typical daily load",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "typical"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "обычно"
+          }
+        }
+      }
+    },
     "Undo" : {
       "localizations" : {
         "en" : {
@@ -8229,6 +9878,7 @@
       }
     },
     "Undo is available" : {
+      "comment" : "Spoken after the already-known banner appears",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8242,10 +9892,10 @@
             "value" : "Можно отменить"
           }
         }
-      },
-      "comment" : "Spoken after the already-known banner appears"
+      }
     },
     "Unlocked %@" : {
+      "comment" : "Achievement unlock date, already formatted",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8259,8 +9909,7 @@
             "value" : "Получено %@"
           }
         }
-      },
-      "comment" : "Achievement unlock date, already formatted"
+      }
     },
     "Up to %lld screenshots and %lld video up to %lld MB" : {
       "comment" : "Feedback attachment hint; arguments: max screenshots, max videos, max video size in MB (fixed limits, not variable)",
@@ -8280,6 +9929,7 @@
       }
     },
     "Uploaded %lld of %lld" : {
+      "comment" : "Feedback sending progress; arguments: files uploaded, files total",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8293,8 +9943,7 @@
             "value" : "Загружено %lld из %lld"
           }
         }
-      },
-      "comment" : "Feedback sending progress; arguments: files uploaded, files total"
+      }
     },
     "Usually your native language. The app interface follows your iPhone’s language." : {
       "localizations" : {
@@ -8312,7 +9961,25 @@
         }
       }
     },
+    "verb" : {
+      "comment" : "Part of speech",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verb"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "глагол"
+          }
+        }
+      }
+    },
     "Video is larger than %lld MB — pick a shorter clip" : {
+      "comment" : "Feedback warning for a too-large video; the argument is the size limit in MB",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8326,8 +9993,7 @@
             "value" : "Видео больше %lld МБ — выберите ролик короче"
           }
         }
-      },
-      "comment" : "Feedback warning for a too-large video; the argument is the size limit in MB"
+      }
     },
     "Video, %@" : {
       "comment" : "VoiceOver label of a video tile; the argument is its duration",
@@ -8395,6 +10061,7 @@
       }
     },
     "Warm-up: %@" : {
+      "comment" : "Games card VoiceOver label; the argument is the game titles as a localized list",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8408,8 +10075,7 @@
             "value" : "Разминка: %@"
           }
         }
-      },
-      "comment" : "Games card VoiceOver label; the argument is the game titles as a localized list"
+      }
     },
     "We received your message and %lld files." : {
       "comment" : "Feedback thank-you; the argument is the number of attached files",
@@ -8435,12 +10101,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Мы получили сообщение и %lld файл."
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -8451,6 +10111,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Мы получили сообщение и %lld файлов."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Мы получили сообщение и %lld файл."
                 }
               },
               "other" : {
@@ -8544,6 +10210,22 @@
         }
       }
     },
+    "will return with its words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "will return with its words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вернётся со словами"
+          }
+        }
+      }
+    },
     "With an account, your words, folders and study plan sync across devices and aren’t lost when you change iPhones." : {
       "localizations" : {
         "en" : {
@@ -8588,6 +10270,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слова"
+          }
+        }
+      }
+    },
+    "Words · %lld" : {
+      "comment" : "Set screen section header: number of words in the set",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words · %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слова · %lld"
           }
         }
       }
@@ -8657,6 +10356,7 @@
       }
     },
     "Words reviewed: %lld" : {
+      "comment" : "Flashcards summary: distinct words",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8670,25 +10370,7 @@
             "value" : "Повторено слов: %lld"
           }
         }
-      },
-      "comment" : "Flashcards summary: distinct words"
-    },
-    "Words · %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Words · %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Слова · %lld"
-          }
-        }
-      },
-      "comment" : "Set screen section header: number of words in the set"
+      }
     },
     "Work & study" : {
       "localizations" : {
@@ -8786,6 +10468,23 @@
         }
       }
     },
+    "yesterday, %@" : {
+      "comment" : "Sync time; the argument is a time such as 12:14",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yesterday, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вчера, %@"
+          }
+        }
+      }
+    },
     "You can add a pair later: “New language…” in the dictionary title." : {
       "localizations" : {
         "en" : {
@@ -8835,6 +10534,7 @@
       }
     },
     "Your answer: %@" : {
+      "comment" : "Listening feedback: what the user typed",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8848,8 +10548,7 @@
             "value" : "Ваш ответ: %@"
           }
         }
-      },
-      "comment" : "Listening feedback: what the user typed"
+      }
     },
     "Your words stay on this device." : {
       "localizations" : {
@@ -8868,6 +10567,7 @@
       }
     },
     "Your words will be here" : {
+      "comment" : "Dictionary empty state title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8879,1705 +10579,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Здесь будут ваши слова"
-          }
-        }
-      },
-      "comment" : "Dictionary empty state title"
-    },
-    "adjective" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "adjective"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "прилагательное"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "adverb"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "наречие"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "already chosen as the language you’re learning" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "already chosen as the language you’re learning"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "уже выбран как изучаемый"
-          }
-        }
-      }
-    },
-    "already exists — will open" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "already exists — will open"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "уже есть — откроется"
-          }
-        }
-      }
-    },
-    "and %lld more" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "and %lld more"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "и ещё %lld"
-          }
-        }
-      },
-      "comment" : "Games: formatted value"
-    },
-    "best streak" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "best streak"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "лучшая серия"
-          }
-        }
-      }
-    },
-    "best streak %lld days" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "best streak %lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "best streak %lld days"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "рекорд %lld дн."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "рекорд %lld дн."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "рекорд %lld дн."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "рекорд %lld дн."
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Longest streak, shown after the unlocked count"
-    },
-    "by frequency" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by frequency"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по частотности"
-          }
-        }
-      },
-      "comment" : "Subtitle of the All topics row"
-    },
-    "conjunction" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "conjunction"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "союз"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "intensive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "intensive"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "интенсивно"
-          }
-        }
-      },
-      "comment" : "Daily load tone"
-    },
-    "language.cs.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Czech"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-чешски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.cs.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czech"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "чешского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.cs.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czech"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "чешский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.cs.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czech"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чешском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.cs.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czech"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чешский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.cs.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czech word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чешское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.de.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in German"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-немецки"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.de.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "German"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "немецкого"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.de.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "German"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "немецкий"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.de.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "German"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Немецком"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.de.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "German"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Немецкий"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.de.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "German word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Немецкое слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.en.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-английски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.en.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "английского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.en.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "английский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.en.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Английском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.en.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Английский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.en.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Английское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.es.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Spanish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-испански"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.es.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spanish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "испанского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.es.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spanish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "испанский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.es.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spanish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Испанском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.es.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spanish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Испанский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.es.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spanish word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Испанское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.fr.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in French"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-французски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.fr.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "French"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "французского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.fr.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "French"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "французский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.fr.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "French"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Французском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.fr.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "French"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Французский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.fr.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "French word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Французское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.it.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Italian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-итальянски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.it.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Italian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "итальянского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.it.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Italian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "итальянский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.it.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Italian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итальянском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.it.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Italian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итальянский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.it.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Italian word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итальянское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.pl.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Polish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-польски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.pl.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "польского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.pl.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "польский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.pl.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Польском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.pl.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Польский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.pl.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polish word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Польское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.pt.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Portuguese"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-португальски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.pt.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portuguese"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "португальского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.pt.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portuguese"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "португальский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.pt.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portuguese"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Португальском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.pt.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portuguese"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Португальский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.pt.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portuguese word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Португальское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.ru.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-русски"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.ru.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "русского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.ru.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "русский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.ru.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Русском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.ru.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Русский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.ru.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Русское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "language.uk.adverb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Ukrainian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "по-украински"
-          }
-        }
-      },
-      "comment" : "Adverb form: 'in <language>'"
-    },
-    "language.uk.genitive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukrainian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "украинского"
-          }
-        }
-      },
-      "comment" : "Language name in the same-alphabet note"
-    },
-    "language.uk.inline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukrainian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "украинский"
-          }
-        }
-      },
-      "comment" : "Language name in the middle of a sentence (nominative)"
-    },
-    "language.uk.inputOption" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukrainian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Украинском"
-          }
-        }
-      },
-      "comment" : "Language name in the segment after 'I'm typing in'"
-    },
-    "language.uk.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukrainian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Украинский"
-          }
-        }
-      },
-      "comment" : "Language name used in titles, rows and labels"
-    },
-    "language.uk.wordPlaceholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukrainian word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Украинское слово"
-          }
-        }
-      },
-      "comment" : "Placeholder of the answer field: '<language> word'"
-    },
-    "learned" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "learned"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "выучено"
-          }
-        }
-      },
-      "comment" : "Progress legend: words learned"
-    },
-    "learned %lld, learning %lld, new %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "learned %lld, learning %lld, new %lld of %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "выучено %lld, учу %lld, новые %lld из %lld"
-          }
-        }
-      },
-      "comment" : "Accessibility value of the progress bar"
-    },
-    "learning" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "learning"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "учу"
-          }
-        }
-      },
-      "comment" : "Progress legend: words being learned"
-    },
-    "new" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "new"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "новые"
-          }
-        }
-      },
-      "comment" : "Progress legend: words never reviewed"
-    },
-    "noun" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noun"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "существительное"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "numeral" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "numeral"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "числительное"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "other" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "other"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "другое"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "phrase" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "phrase"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "выражение"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "plus %lld points" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "plus %lld point"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "plus %lld points"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "плюс %lld очко"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "плюс %lld очка"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "плюс %lld очков"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "плюс %lld очков"
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Accessibility: points added by the unlocked achievement"
-    },
-    "preposition" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "preposition"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "предлог"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "pronoun" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pronoun"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "местоимение"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "relaxed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "relaxed"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "спокойно"
-          }
-        }
-      },
-      "comment" : "Daily load tone"
-    },
-    "serious" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "serious"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "серьёзно"
-          }
-        }
-      },
-      "comment" : "Daily load tone"
-    },
-    "today" : {
-      "comment" : "Hero caption under the day's progress, lowercase; not the Today title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "за сегодня"
-          }
-        }
-      }
-    },
-    "today, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "today, %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "сегодня, %@"
-          }
-        }
-      },
-      "comment" : "Sync time; the argument is a time such as 12:14"
-    },
-    "typical" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "typical"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "обычно"
-          }
-        }
-      },
-      "comment" : "Badge on the typical daily load"
-    },
-    "verb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "verb"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "глагол"
-          }
-        }
-      },
-      "comment" : "Part of speech"
-    },
-    "will return with its words" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "will return with its words"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "вернётся со словами"
-          }
-        }
-      }
-    },
-    "yesterday, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yesterday, %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "вчера, %@"
-          }
-        }
-      },
-      "comment" : "Sync time; the argument is a time such as 12:14"
-    },
-    "×%lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "×%lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "×%lld"
-          }
-        }
-      },
-      "comment" : "Multiplier pill and best-multiplier stat"
-    },
-    "Świetnie! Perfect!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Great! Perfect!"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Świetnie! Идеально!"
-          }
-        }
-      }
-    },
-    "“%@” — already known" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” — already known"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ — уже знаете"
-          }
-        }
-      },
-      "comment" : "Undo banner: the term of the word marked as known"
-    },
-    "“Learned”: the word is reviewed every 21 days or less often. Intervals grow to about a month, so learned words come back about once a month." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Learned”: the word is reviewed every 21 days or less often. Intervals grow to about a month, so learned words come back about once a month."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Выучено»: слово повторяется раз в 21 день и реже. Интервалы растут примерно до месяца, поэтому выученные слова возвращаются примерно раз в месяц."
-          }
-        }
-      }
-    },
-    "Capture" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capture"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Снять"
-          }
-        }
-      }
-    },
-    "Capture the frame" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capture the frame"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Снять кадр"
-          }
-        }
-      }
-    },
-    "Tap a line or capture the frame" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a line or capture the frame"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нажмите на строку или снимите кадр"
           }
         }
       }

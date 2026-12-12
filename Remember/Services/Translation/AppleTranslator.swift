@@ -64,7 +64,49 @@ enum OfflinePackState: String, Equatable {
     case hidden, notDownloaded, downloaded
 }
 
+/// What the pack UI shows: the offer, a spinner while the system downloads, or the finished state.
+enum OfflinePackUI: Equatable {
+    case offer, downloading, downloaded
+}
+
+/// Pairs whose download the user started. iOS gives no progress API and `prepareTranslation` ends when
+/// its view goes away, so the UI shows "Downloading…" from this set until the pack reads as installed.
+@MainActor
+final class OfflinePackDownloads: ObservableObject {
+    static let shared = OfflinePackDownloads()
+
+    @Published private(set) var requested: Set<String> = []
+
+    static func key(from source: Language, to target: Language) -> String { "\(source.code)-\(target.code)" }
+
+    func markRequested(from source: Language, to target: Language) {
+        requested.insert(Self.key(from: source, to: target))
+    }
+
+    func isRequested(from source: Language, to target: Language) -> Bool {
+        requested.contains(Self.key(from: source, to: target))
+    }
+}
+
 enum AppleTranslationAvailability {
+    static func ui(_ state: OfflinePackState, requested: Bool) -> OfflinePackUI {
+        switch state {
+        case .downloaded: .downloaded
+        case .notDownloaded where requested: .downloading
+        case .notDownloaded, .hidden: .offer
+        }
+    }
+
+    /// Re-reads the status every 2 s until the pack is installed or the task is cancelled; returns the last state.
+    static func waitUntilInstalled(from source: Language, to target: Language) async -> OfflinePackState {
+        var state = await packState(from: source, to: target)
+        while state == .notDownloaded {
+            guard (try? await Task.sleep(for: .seconds(2))) != nil else { break }
+            state = await packState(from: source, to: target)
+        }
+        return state
+    }
+
     /// Only an installed pack is used for silent translation. Packs are downloaded only via the explicit
     /// offer (wizard / Account), where the dialog is presented from that view's own `.translationTask`:
     /// presenting it from the root host crashes with an `_setSheetConfiguration:` NSInvalidArgumentException
