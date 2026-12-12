@@ -208,7 +208,8 @@ struct StreakSection: View {
                 Circle().fill(Color.appAccent)
             }
             if cell.isToday {
-                Circle().strokeBorder(Color.appAccentStrong, lineWidth: 2)
+                // Today's ring takes the "studied" color instead of the dot until the plan is done.
+                Circle().strokeBorder(cell.state == .studied ? Color.appLearning : Color.appAccentStrong, lineWidth: 2)
             }
             Text(verbatim: String(cell.day))
                 .font(.subheadline.monospacedDigit())
@@ -216,7 +217,7 @@ struct StreakSection: View {
                 .foregroundStyle(cell.state == .planDone ? Color.appOnAccent
                                  : (cell.isFuture ? Color.subtleText : Color.appInk))
                 .opacity(cell.isFuture ? 0.6 : 1)
-            if cell.state == .studied {
+            if cell.state == .studied && !cell.isToday {
                 Circle()
                     .fill(Color.appLearning)
                     .frame(width: dotSize, height: dotSize)
