@@ -23,11 +23,11 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 
 Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks/chats; size in brackets.
 
-1. [~] **App Store blockers** (small–medium):
+1. [x] **App Store blockers** (small–medium; marked done 2026-12-12, PRs #35–#37 and #62 merged):
        - [x] in-app account deletion (guideline 5.1.1(v)): PR #35, plan [account-deletion.md](account-deletion.md);
          Edge Function `delete-account` deployed (verify_jwt) and migration `20261203120000_drop_workspace_backups`
          applied 2026-12-03 (history version aligned; advisors: nothing new; no-token smoke test → 401)
-       - [~] `PrivacyInfo.xcprivacy` (PR #36); privacy policy + support pages on GitHub Pages (PR #37;
+       - [x] `PrivacyInfo.xcprivacy` (PR #36); privacy policy + support pages on GitHub Pages (PR #37;
          Pages enabled 2026-12-04 from `main` /docs: https://kirilltk.github.io/Remember/, `privacy.html`, `support.html`);
          - [x] **support email** (rememberflashcardapp@gmail.com, PR #62): replaced the `CONTACT_EMAIL` placeholder in `docs/support.html`,
            `docs/privacy.html`, `docs/ru/support.html`, `docs/ru/privacy.html` (before the URLs go to App Store Connect);
