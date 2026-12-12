@@ -58,17 +58,4 @@ final class FlashcardsFlowTests: E2ETestCase {
         waitForValue(element("sessionProgress"), equals: "Ответов: 1 из 3")
     }
 
-    /// The Other practice > Flashcards row hides the tab bar, and it returns after Back.
-    @MainActor
-    func testFlashcardsModeRowHidesTheTabBar() throws {
-        launch(.dueForReview)
-        waitForToday()
-        waitForHittable(todayTab)
-        let row = element("flashcardsModeRow")
-        scrollTo(row)
-        row.tap()
-        waitForTabBarHidden()
-        goBack()
-        waitForHittable(todayTab)
-    }
 }

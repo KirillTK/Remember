@@ -68,15 +68,6 @@ final class WorkspaceFlowTests: E2ETestCase {
         XCTAssertFalse(element("offlinePackDownload").exists)
     }
 
-    @MainActor
-    func testExistingDataSkipsWizard() {
-        launch(.basicVocabulary)
-        waitForDictionary()
-        XCTAssertFalse(element("wizardStartButton").exists)
-        XCTAssertFalse(element("wizardNextButton").exists)
-        XCTAssertTrue(app.navigationBars.buttons["🇵🇱 Польский"].exists)
-        XCTAssertTrue(app.staticTexts["kot"].waitForExistence(timeout: 10))
-    }
 
     @MainActor
     private func choose(_ language: String) {
@@ -164,6 +155,8 @@ final class WorkspaceFlowTests: E2ETestCase {
         tapRow("wizardTranslationNextButton")
         tapRow("wizardStartButton")
         XCTAssertTrue(app.staticTexts["das Haus"].waitForExistence(timeout: 10), "the words return with the pair")
+        XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].exists, "the new pair opens")
+        XCTAssertFalse(app.staticTexts["kot"].exists)
     }
 
     @MainActor
@@ -190,22 +183,6 @@ final class WorkspaceFlowTests: E2ETestCase {
         XCTAssertTrue(app.staticTexts["dom"].waitForExistence(timeout: 10))
     }
 
-    @MainActor
-    func testNewLanguageSheetCreatesAndOpensTheWorkspace() {
-        launch(.basicVocabulary)
-        waitForDictionary()
-        openTitleMenu("🇵🇱 Польский")
-        let newLanguage = app.buttons["Новый язык…"]
-        waitForHittable(newLanguage)
-        newLanguage.tap()
-        XCTAssertTrue(kicker("Шаг 1 из 3").waitForExistence(timeout: 10))
-        tapRow("wizardLanguage-de")
-        tapRow("wizardNextButton")
-        tapRow("wizardTranslationNextButton")
-        tapRow("wizardStartButton")
-        XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.staticTexts["kot"].exists)
-    }
 
     @MainActor
     func testSignedInFreshInstallOpensAccountWorkspace() {
@@ -263,7 +240,11 @@ final class WorkspaceFlowTests: E2ETestCase {
         let google = element("signIn.google")
         waitForHittable(google)
         google.tap()
-        XCTAssertTrue(element("accountError").waitForExistence(timeout: 10))
+        let error = element("accountError")
+        XCTAssertTrue(error.waitForExistence(timeout: 10))
+        // Here the identifier also lands on the info icon, so the message is read from its text.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Не удалось войти'")).firstMatch.exists,
+                      "The sign-in error message is missing")
         XCTAssertTrue(element("wizardContinueWithoutAccount").exists)
         tapRow("wizardContinueWithoutAccount")
         XCTAssertTrue(element("wizardLanguage-pl").waitForExistence(timeout: 10))

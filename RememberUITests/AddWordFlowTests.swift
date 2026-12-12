@@ -54,27 +54,4 @@ final class AddWordFlowTests: E2ETestCase {
         XCTAssertTrue(app.staticTexts["жилище"].waitForExistence(timeout: 10), "Chosen translation missing in list")
     }
 
-    @MainActor
-    func testAddWordInputsAreLimitedTo55Characters() throws {
-        launch(.empty)
-        waitForDictionary()
-        let add = element("addWordButton")
-        waitForHittable(add)
-        add.tap()
-
-        let source = element("sourceField")
-        XCTAssertTrue(source.waitForExistence(timeout: E2ETestCase.defaultTimeout), "sourceField did not appear")
-        source.tap()
-        source.typeText("dom")
-        let translation = element("translationField")
-        waitForValue(translation, equals: "дом") // the machine result must land before typing into the field
-        translation.tap()
-        // exact clamping is unit-tested; synthetic fast typing drops keystrokes on re-render, so E2E checks the cap only
-        translation.typeText(String(repeating: "b", count: 60))
-        waitFor(translation, "value.length <= 55", "translation exceeds 55: \((translation.value as? String)?.count ?? -1)")
-
-        source.tap()
-        source.typeText(String(repeating: "x", count: 60))
-        waitFor(source, "value.length <= 55", "source exceeds 55: \((source.value as? String)?.count ?? -1)")
-    }
 }

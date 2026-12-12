@@ -9,19 +9,14 @@ final class StudyProgressFlowTests: E2ETestCase {
         "яблоко": "jabłko", "молоко": "mleko", "сыр": "ser", "рыба": "ryba",
     ]
 
+
     @MainActor
-    func testProgressCardShowsBucketsForecastAndHardWords() {
+    func testProgressCardAndFolderSheetShowLearnedCounts() {
         launch(.studyProgress)
         openTab("Сегодня")
         waitForValue(element("studyProgressSummary"), equals: "выучено 3, учу 3, новые 4 из 10")
         waitForValue(element("studyForecast"), equals: "Завтра: 1, за неделю: 2")
         waitForValue(element("hardWordsRow"), equals: "1 слово")
-    }
-
-    @MainActor
-    func testFolderSheetShowsLearnedCounts() {
-        launch(.studyProgress)
-        openTab("Сегодня")
         let picker = element("folderPickerButton")
         waitForHittable(picker)
         picker.tap()
@@ -35,8 +30,11 @@ final class StudyProgressFlowTests: E2ETestCase {
         XCTAssertFalse(element("hardWordsRow").exists, "the folder has no hard words")
     }
 
+
+    /// The hard-words session marks the card with a pill and shows no next-review captions; Good on the due
+    /// tier-2 word lifts it to the learned tier (3): the Progress card's learned count grows by one.
     @MainActor
-    func testHardWordsSessionShowsPillWithoutCaptions() {
+    func testHardWordGoodAnswerRaisesLearnedCount() {
         launch(.studyProgress)
         openTab("Сегодня")
         let row = element("hardWordsRow")
@@ -48,25 +46,10 @@ final class StudyProgressFlowTests: E2ETestCase {
         let value = card.value as? String ?? ""
         XCTAssertTrue(value.contains("трудное слово"), "Hard-word card value is '\(value)'")
         card.tap()
-
         let again = element("gradeButton-again")
         waitForHittable(again)
         XCTAssertEqual(again.label, "Не помню")
         XCTAssertEqual(again.value as? String ?? "", "", "the grade button has no next-review caption")
-    }
-
-    /// Good on a due tier-2 word lifts it to the learned tier (3): the Progress card's learned count grows by one.
-    @MainActor
-    func testGoodAnswerOnTierTwoWordRaisesLearnedCount() {
-        launch(.studyProgress)
-        openTab("Сегодня")
-        let row = element("hardWordsRow")
-        scrollTo(row)
-        row.tap()
-
-        let card = element("flashcard")
-        waitForHittable(card)
-        card.tap()
         let good = element("gradeButton-good")
         waitForHittable(good)
         good.tap()

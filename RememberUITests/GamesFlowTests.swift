@@ -121,7 +121,7 @@ final class GamesFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testMemoryRoundRecordsBestMoves() {
+    func testMemoryRoundRecordsBestMovesAndClosingMidRoundRecordsNothing() {
         launch(.wordGames, games: .quick)
         openGame("gameCard-memory")
 
@@ -141,13 +141,11 @@ final class GamesFlowTests: E2ETestCase {
         waitForHittable(other)
         other.tap()
         waitForValue(element("gameCard-memory"), equals: "Рекорд: 2 хода")
-    }
 
-    @MainActor
-    func testClosingMidRoundRecordsNothing() {
-        launch(.wordGames, games: .quick)
-        openGame("gameCard-true_false")
-
+        // Closing a round midway records nothing.
+        let trueFalse = element("gameCard-true_false")
+        waitForHittable(trueFalse)
+        trueFalse.tap()
         let card = element("trueFalseCard")
         waitForLabel(card, equals: "ryba = рыба")
         element("trueFalseYesButton").tap()
@@ -155,9 +153,9 @@ final class GamesFlowTests: E2ETestCase {
         let close = element("gameCloseButton")
         waitForHittable(close)
         close.tap()
-
         waitForValue(element("gameCard-true_false"), equals: "Ещё не играли")
     }
+
 
     @MainActor
     func testFewWordsShowEmptyState() {

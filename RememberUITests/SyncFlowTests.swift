@@ -34,29 +34,15 @@ final class SyncFlowTests: E2ETestCase {
         let picker = element("folderPickerButton")
         waitForHittable(picker)
         picker.tap()
-        XCTAssertTrue(element("folderOption-Из облака").waitForExistence(timeout: 10), "Account folder missing")
-    }
-
-    /// A membership row on the account (`word_folders`) puts a cloud word into the cloud folder:
-    /// the folder filter shows it and hides the other cloud words.
-    @MainActor
-    func testFolderMembershipFromAccountAppears() {
-        launch(.empty, auth: .signedIn, sync: .remoteVocabulary)
-        waitForDictionary()
-        XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 20), "Account word missing")
-        XCTAssertTrue(app.staticTexts["сыр"].waitForExistence(timeout: 20), "Account word missing")
-        let picker = element("folderPickerButton")
-        waitForHittable(picker)
-        picker.tap()
+        // A membership row on the account (`word_folders`) puts мост into the cloud folder, not сыр.
         let option = element("folderOption-Из облака")
         XCTAssertTrue(option.waitForExistence(timeout: 10), "Account folder missing")
         option.tap()
         XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 10), "The member word must stay")
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
-                                             object: app.staticTexts["сыр"])
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: Self.defaultTimeout), .completed,
-                       "A word outside the folder is still shown")
+        XCTAssertTrue(app.staticTexts["сыр"].waitForNonExistence(timeout: Self.defaultTimeout),
+                      "A word outside the folder is still shown")
     }
+
 
     @MainActor
     func testPulledUpdateAndDeleteChangeOpenDictionary() {
@@ -93,6 +79,7 @@ final class SyncFlowTests: E2ETestCase {
         waitForStatus(containing: "Синхронизировано")
     }
 
+    /// Cancelling the confirmation keeps sync paused; confirming it merges.
     @MainActor
     func testOtherLinkedAccountAsksBeforeMerging() {
         launch(.basicVocabulary, auth: .signedIn, sync: .linkedToOtherAccount)
@@ -102,24 +89,9 @@ final class SyncFlowTests: E2ETestCase {
         let merge = element("syncMergeButton")
         waitForEnabled(merge)
         merge.tap()
-        XCTAssertTrue(app.staticTexts["Объединить словари?"].waitForExistence(timeout: 10))
+        let title = app.staticTexts["Объединить словари?"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Слова и папки с этого iPhone попадут в аккаунт, а слова аккаунта появятся на iPhone. Ничего не удаляется."].exists)
-        let confirm = app.buttons["Объединить"]
-        waitForHittable(confirm)
-        confirm.tap()
-        waitForStatus(containing: "Синхронизировано")
-    }
-
-    /// Cancelling the confirmation keeps sync paused.
-    @MainActor
-    func testCancellingTheMergeDialogKeepsSyncPaused() {
-        launch(.basicVocabulary, auth: .signedIn, sync: .linkedToOtherAccount)
-        openAccount()
-        XCTAssertTrue(element("syncMismatch").waitForExistence(timeout: Self.defaultTimeout))
-        let merge = element("syncMergeButton")
-        waitForEnabled(merge)
-        merge.tap()
-        XCTAssertTrue(app.staticTexts["Объединить словари?"].waitForExistence(timeout: 10))
         // iOS 26+ presents the dialog as a popover without the cancel button; tapping outside cancels.
         let cancel = app.buttons["Отмена"]
         if cancel.waitForExistence(timeout: 2) {
@@ -130,11 +102,17 @@ final class SyncFlowTests: E2ETestCase {
             XCTAssertTrue(dismissRegion.waitForExistence(timeout: 5), "No way to cancel the merge dialog")
             dismissRegion.tap()
         }
-        let dialogGone = NSPredicate(format: "exists == false")
-        let closed = XCTNSPredicateExpectation(predicate: dialogGone, object: app.staticTexts["Объединить словари?"])
-        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 10), .completed, "Dialog is still shown")
+        XCTAssertTrue(title.waitForNonExistence(timeout: 10), "Dialog is still shown")
         XCTAssertTrue(element("syncMismatch").exists)
         XCTAssertFalse(element("syncNowButton").exists)
-        XCTAssertTrue(element("syncMergeButton").exists)
+
+        waitForEnabled(merge)
+        merge.tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        let confirm = app.buttons["Объединить"]
+        waitForHittable(confirm)
+        confirm.tap()
+        waitForStatus(containing: "Синхронизировано")
     }
+
 }

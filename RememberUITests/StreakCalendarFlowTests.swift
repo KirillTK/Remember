@@ -8,6 +8,8 @@ final class StreakCalendarFlowTests: E2ETestCase {
     @MainActor
     func testAccountShowsStreakCardsAndMarkedMonth() {
         launch(.streakHistory)
+        waitForToday()
+        waitForLabel(element("todayStreak"), equals: "Серия: 1 дн.")
         openAccount()
 
         let current = element("streakCurrentCard")
