@@ -21,7 +21,9 @@ struct GameScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(FolderLibraryStore.self) private var folders
     @Query private var storedWords: [Word]
+    @Query private var storedMemberships: [FolderMembership]
 
     @State private var phase: Phase = .idle
     @State private var snapshot: [Word] = []
@@ -70,7 +72,7 @@ struct GameScreen: View {
     private func start() {
         let words = WorkspaceScope.words(storedWords, workspaceID: workspaces.activeID)
         snapshot = words
-        pool = games.pool(for: words)
+        pool = games.pool(for: words, folderID: folders.selectedFolderID, memberships: MembershipIndex(storedMemberships))
         if case .failure(let error) = pool.isPlayable(for: kind) {
             phase = .unplayable(error)
             return

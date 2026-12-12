@@ -218,7 +218,7 @@ separately reports unique words and total answers.
 - **Pool and deck:** `GamePool` is targets (prompts, misses, correct ids) plus filler (distractors and refills only),
   deduped on normalized term/translation; every correctness, distractor and board check compares meaning sets
   (`GameMeaning`, split on `,` and `;`). `GameDeck` draws targets first, avoids repeats and meaning conflicts, and gives
-  non-consuming distractors. The workspace game's pool is the whole active workspace (minimum 6 words).
+  non-consuming distractors. The pool is the whole active workspace (minimum 6 words); with a Today folder filter on, the folder's words are targets and the rest of the workspace is filler.
 - **Engines:** `TrueFalseRound`, `TimedPairsRound` and `MemoryRound` are value types; every time is passed in. All timers
   read an injected `GameClock` (`SystemGameClock`, `FrozenGameClock`, `ManualGameClock`); view-side feedback delays are
   cancellable tasks and never use it. `GameRoundSession` (per round, `@Observable`) forwards intents, runs a 100 ms

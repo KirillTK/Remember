@@ -6,11 +6,13 @@ struct GamePickerView: View {
     @Environment(GameStore.self) private var games
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
+    @Environment(FolderLibraryStore.self) private var folders
     @Query private var storedWords: [Word]
+    @Query private var storedMemberships: [FolderMembership]
 
     var body: some View {
         let words = WorkspaceScope.words(storedWords, workspaceID: workspaces.activeID)
-        let pool = games.pool(for: words)
+        let pool = games.pool(for: words, folderID: folders.selectedFolderID, memberships: MembershipIndex(storedMemberships))
         Group {
             if pool.count < GameRules.minimumWords {
                 GamesEmptyStateView(reason: .notEnoughWords(have: pool.count), opensSets: hasSets)

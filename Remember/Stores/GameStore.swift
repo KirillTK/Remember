@@ -54,9 +54,20 @@ final class GameStore {
         book.lastResult(workspaceID: workspaceID)
     }
 
-    /// The workspace game's pool: every active word is a target.
+    /// The no-folder pool: every active word is a target.
     func pool(for words: [Word]) -> GamePool {
         GamePool.workspace(words)
+    }
+
+    /// The folder's words are targets and the rest of the workspace is filler (distractors and refills, never
+    /// scored). No folder, or one without active words (empty, stale id), gives the workspace pool.
+    func pool(for words: [Word], folderID: UUID?, memberships: MembershipIndex) -> GamePool {
+        let scope = FolderStore.words(words, in: folderID, memberships: memberships)
+        let targets = scope.compactMap(GameWord.init)
+        guard folderID != nil, !targets.isEmpty else { return pool(for: words) }
+        let scopeIDs = Set(scope.compactMap(\.uuid))
+        let filler = words.filter { $0.uuid.map { !scopeIDs.contains($0) } ?? false }.compactMap(GameWord.init)
+        return GamePool.make(targets: targets, filler: filler)
     }
 
     /// The kind's default config, a fresh seed and the environment overrides.

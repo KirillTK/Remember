@@ -70,7 +70,7 @@ struct TodayView: View {
             forecast: StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent),
             hardWordCount: StudyProgress.hardWords(words).count,
             wordCount: words.count,
-            games: GamesEntryStatus.make(pool: games.pool(for: allWords),
+            games: GamesEntryStatus.make(pool: games.pool(for: allWords, folderID: selectedFolderID, memberships: memberships),
                                          lastResult: workspaces.activeID.flatMap { games.lastResult(workspaceID: $0) }))
         lastDashboard.value = value
         return value

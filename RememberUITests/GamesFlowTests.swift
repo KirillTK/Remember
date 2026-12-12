@@ -70,6 +70,29 @@ final class GamesFlowTests: E2ETestCase {
         XCTAssertTrue(["ser", "сыр"].contains(flashcard.label), "The miss leads the batch: '\(flashcard.label)'")
     }
 
+    /// A 2-word folder still opens games: its words are the targets, the other words only fill in.
+    @MainActor
+    func testSmallFolderGamesMixInOtherWords() {
+        launch(.wordGames, games: .quick)
+        waitForToday()
+        selectFolder("Урок 1")
+        openGame("gameCard-true_false")
+
+        let card = element("trueFalseCard")
+        waitForLabel(card, equals: "dom = дом")
+        // Taps during the answer feedback are ignored, so keep answering until the 3-answer round ends.
+        let result = element("gameResultCard")
+        for _ in 0..<12 where !result.waitForExistence(timeout: Self.firstTapRetryDelay) {
+            element("trueFalseYesButton").tap()
+        }
+
+        waitForResult()
+        for index in 0..<3 where element("gameResultMissedWord-\(index)").exists {
+            let label = element("gameResultMissedWord-\(index)").label
+            XCTAssertTrue(label.hasPrefix("kot") || label.hasPrefix("dom"), "A mixed-in word was scored: '\(label)'")
+        }
+    }
+
     @MainActor
     func testTimedPairsRoundShowsResultAndPlaysAgain() {
         launch(.wordGames, games: .quick)
