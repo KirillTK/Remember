@@ -398,37 +398,49 @@ extension AccountView {
     @ViewBuilder fileprivate var syncCard: some View {
         if sync.status != .unavailable {
             VStack(alignment: .leading, spacing: AppSpacing.s) {
-                Text("Sync")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.appInk)
-                    // A single long word: shrink a little at the largest sizes instead of
-                    // breaking mid-word.
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-
                 if sync.status == .accountMismatch {
+                    syncTitle
                     mismatchBlock
                 } else {
-                    statusRow
-                    Button {
-                        announceNextResult = true
-                        sync.syncNow()
-                    } label: {
-                        Text("Sync now")
-                            .font(.body.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.s))
+                        : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.xs))
+                    layout {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                            syncTitle
+                            statusRow
+                        }
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppSpacing.xs) }
+                        Button {
+                            announceNextResult = true
+                            sync.syncNow()
+                        } label: {
+                            Text("Sync now")
+                                .font(.body.weight(.semibold))
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .tint(Color.appAccentText)
+                        .disabled(!sync.canSyncNow)
+                        .accessibilityIdentifier("syncNowButton")
                     }
-                    .tint(Color.appAccentText)
-                    .disabled(!sync.canSyncNow)
-                    .accessibilityIdentifier("syncNowButton")
                 }
             }
             .padding(AppSpacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle()
         }
+    }
+
+    private var syncTitle: some View {
+        Text("Sync")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.appInk)
+            // A single long word: shrink a little at the largest sizes instead of
+            // breaking mid-word.
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private var statusRow: some View {
