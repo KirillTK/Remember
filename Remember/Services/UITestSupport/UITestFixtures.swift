@@ -55,7 +55,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// are learned and not due (+30 d, derived tier 2); ryba, the oldest, is the one due review with
     /// `knowledgeTier` 2, `gameTierQuarters` 3 and `gameTierBase` 2, so one counted correct game answer
     /// turns it green. Oldest first (the stable game order): ryba, ser, mleko, książka, chleb, woda, dom,
-    /// kot. The plan is 1 review slot (0 of 1, hero "Start"). Launch it with `UITEST_GAMES=quick`.
+    /// kot; the lesson folder holds kot and dom. The plan is 1 review slot (0 of 1, hero "Start"). Launch it with `UITEST_GAMES=quick`.
     case wordGames
     /// `basicVocabulary` plus a study history: today is plan done (current month), and the previous month
     /// (always fully past) has days 3, 4, 5, 10 plan done and 6, 12, 20 studied (the `streakPrevious*`
@@ -203,8 +203,14 @@ enum UITestFixture: String, CaseIterable, Sendable {
                      word("вода", "woda", .term)] // l10n:data
         case .wordGames:
             workspace.dailyMinutes = 5
+            let lesson = WordFolder(name: "Урок 1") // l10n:data
+            lesson.id = Self.lesson1ID
+            lesson.createdAt = now.addingTimeInterval(-86_400)
+            lesson.workspaceID = workspaceID
+            context.insert(lesson)
             // Created in list order: each word is older than the one before it, so ryba is the oldest.
-            words = [word("кот", "kot", .translation), word("дом", "dom", .term), // l10n:data
+            words = [word("кот", "kot", .translation, folders: [Self.lesson1ID]), // l10n:data
+                     word("дом", "dom", .term, folders: [Self.lesson1ID]), // l10n:data
                      word("вода", "woda", .term), word("хлеб", "chleb", .translation), // l10n:data
                      word("книга", "książka", .translation), word("молоко", "mleko", .translation), // l10n:data
                      word("сыр", "ser", .translation), // l10n:data

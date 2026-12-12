@@ -254,4 +254,48 @@ final class GameStoreTests: XCTestCase {
         XCTAssertTrue(store.makeClock() is SystemGameClock)
         XCTAssertEqual(store.pool(for: words).count, 8)
     }
+
+    // MARK: Folder pool
+
+    private func memberships(_ folder: UUID, _ members: [Word]) -> MembershipIndex {
+        MembershipIndex(members.compactMap { $0.uuid.map { FolderMembership(wordID: $0, folderID: folder, workspaceID: workspace) } })
+    }
+
+    func testFolderWordsAreTargetsAndTheRestIsFiller() {
+        let folder = UUID()
+        let members = Array(words.suffix(2))
+        let pool = store.pool(for: words, folderID: folder, memberships: memberships(folder, members))
+        XCTAssertEqual(pool.targetIDs, Set(members.compactMap(\.uuid)))
+        XCTAssertEqual(pool.filler.count, 6)
+        guard case .success = pool.isPlayable(for: .trueFalse) else { return XCTFail("a mixed pool is playable") }
+    }
+
+    func testNoFolderEmptyFolderAndUnknownFolderGiveTheWorkspacePool() {
+        let folder = UUID()
+        let index = memberships(folder, Array(words.suffix(2)))
+        XCTAssertEqual(store.pool(for: words, folderID: nil, memberships: index), store.pool(for: words))
+        XCTAssertEqual(store.pool(for: words, folderID: UUID(), memberships: index), store.pool(for: words))
+        XCTAssertEqual(store.pool(for: words, folderID: folder, memberships: MembershipIndex([])), store.pool(for: words))
+    }
+
+    func testSmallWorkspaceStaysNotPlayableWithAFolder() {
+        let folder = UUID()
+        let few = Array(words.suffix(5))
+        let pool = store.pool(for: few, folderID: folder, memberships: memberships(folder, Array(few.suffix(2))))
+        guard case .failure(.notEnoughWords(let have, let need)) = pool.isPlayable(for: .trueFalse) else {
+            return XCTFail("expected notEnoughWords")
+        }
+        XCTAssertEqual(have, 5)
+        XCTAssertEqual(need, 6)
+    }
+
+    func testFillerRepeatingAFolderWordIsDropped() {
+        let folder = UUID()
+        let twin = Word(russian: "дом", polish: "dom", side: .term, createdAt: now.addingTimeInterval(-1))
+        context.insert(twin)
+        let members = [words[6]]
+        let pool = store.pool(for: words + [twin], folderID: folder, memberships: memberships(folder, members))
+        XCTAssertEqual(pool.count, 8)
+        XCTAssertFalse(pool.filler.contains { $0.id == twin.uuid })
+    }
 }

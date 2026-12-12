@@ -717,6 +717,9 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(resources.workspaces.active?.goalMinutes, 5)
         XCTAssertEqual(all.sorted { $0.createdAt < $1.createdAt }.map(\.term),
                        ["ryba", "ser", "mleko", "książka", "chleb", "woda", "dom", "kot"])
+        let memberships = try resources.container.mainContext.fetch(FetchDescriptor<FolderMembership>())
+        let inLesson = Set(memberships.filter { $0.folderID == UITestFixture.lesson1ID }.map(\.wordID))
+        XCTAssertEqual(Set(all.filter { $0.uuid.map(inLesson.contains) ?? false }.map(\.term)), ["kot", "dom"])
         let status = resources.dailyStudy.dayStatus(
             goalMinutes: resources.workspaces.active?.goalMinutes, workspaceID: resources.workspaces.activeID,
             workspaceWords: all, includesCatalog: false, catalogEntries: { _ in [] }, now: now)
