@@ -7,9 +7,10 @@ import XCTest
 /// the few places allowed to import Supabase (see AGENTS.md).
 @MainActor
 final class SupabaseAdapterTests: XCTestCase {
-    private func user(provider: String = "google", email: String? = "me@example.com") -> User {
+    private func user(provider: String = "google", email: String? = "me@example.com",
+                      metadata: [String: AnyJSON] = [:]) -> User {
         User(id: UUID(uuidString: "00000000-0000-4000-8000-0000000000e2")!, appMetadata: ["provider": .string(provider)],
-             userMetadata: [:], aud: "authenticated", email: email, createdAt: .now, updatedAt: .now)
+             userMetadata: metadata, aud: "authenticated", email: email, createdAt: .now, updatedAt: .now)
     }
 
     private func session(expiresIn seconds: TimeInterval) -> Session {
@@ -29,6 +30,14 @@ final class SupabaseAdapterTests: XCTestCase {
                        AuthAccount(userID: user().id, email: "me@example.com", provider: .google))
         XCTAssertNil(SupabaseAuthBackend.account(from: user(provider: "github")).provider)
         XCTAssertNil(SupabaseAuthBackend.account(from: user(email: nil)).email)
+    }
+
+    func testAvatarURLFromUserMetadata() {
+        let url = "https://lh3.googleusercontent.com/a/x"
+        XCTAssertEqual(SupabaseAuthBackend.account(from: user(metadata: ["avatar_url": .string(url)])).avatarURL, URL(string: url))
+        XCTAssertEqual(SupabaseAuthBackend.account(from: user(metadata: ["picture": .string(url)])).avatarURL, URL(string: url))
+        XCTAssertNil(SupabaseAuthBackend.account(from: user(metadata: ["avatar_url": .string("http://x/a")])).avatarURL)
+        XCTAssertNil(SupabaseAuthBackend.account(from: user()).avatarURL)
     }
 
     /// An expired stored session emitted at launch is `.restoring`: neither signed in nor signed out.
