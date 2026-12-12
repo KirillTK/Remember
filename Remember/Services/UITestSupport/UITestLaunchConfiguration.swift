@@ -247,6 +247,8 @@ enum UITestAuthState: String, CaseIterable, Sendable {
     case failing
     /// Signed in as `testAccount`, and deleting the account fails (error and retry path).
     case deleteFailing
+    /// Signed in as `testAccount`, and the user cancels the Apple re-auth shown on deletion.
+    case deleteReauthCancelled
 
     @MainActor
     func makeBackend() -> StaticAuthBackend {
@@ -255,6 +257,7 @@ enum UITestAuthState: String, CaseIterable, Sendable {
         case .signedIn: StaticAuthBackend(account: StaticAuthBackend.testAccount)
         case .failing: StaticAuthBackend(failsSignIn: true)
         case .deleteFailing: StaticAuthBackend(account: StaticAuthBackend.testAccount, failsDeleteAccount: true)
+        case .deleteReauthCancelled: StaticAuthBackend(account: StaticAuthBackend.testAccount, cancelsDeleteReauth: true)
         }
     }
 }

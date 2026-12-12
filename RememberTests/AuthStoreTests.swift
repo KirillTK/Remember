@@ -14,6 +14,8 @@ private final class ScriptedAuthBackend: AuthBackend {
     private(set) var signOutCalls = 0
     private(set) var deleteAccountCalls = 0
     var onDeleteAccount: (() -> Void)?
+    /// Lets the store consume the events published by `onDeleteAccount` before the call returns.
+    var yieldsDuringDelete = false
     var signInGate: CheckedContinuation<Void, Never>?
     var onSignOut: (() -> Void)?
     var holdSignIn = false
@@ -50,6 +52,7 @@ private final class ScriptedAuthBackend: AuthBackend {
     func deleteAccount() async throws {
         deleteAccountCalls += 1
         onDeleteAccount?()
+        if yieldsDuringDelete { await Task.yield(); await Task.yield() }
         if let deleteAccountError { throw deleteAccountError }
     }
 
@@ -373,6 +376,8 @@ final class AuthStoreTests: XCTestCase {
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "signedIn"])?.auth, .signedIn)
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "signedIn"])?.fixture, .empty)
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "deleteFailing"])?.auth, .deleteFailing)
+        XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "deleteReauthCancelled"])?.auth,
+                       .deleteReauthCancelled)
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_FIXTURE": "empty"])?.auth, .signedOut)
         XCTAssertThrowsError(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "admin"])) { error in
             XCTAssertEqual(error as? UITestLaunchConfiguration.ParseError, .unknownAuthState("admin"))
@@ -442,6 +447,55 @@ final class AuthStoreTests: XCTestCase {
         await store.deleteAccount()
         XCTAssertEqual(store.state, .signedOut, "the retry succeeds")
         XCTAssertNil(store.errorMessage)
+    }
+
+    func testDeleteAccountReauthCancelledKeepsAccountSilently() async {
+        let backend = ScriptedAuthBackend(initial: account)
+        backend.deleteAccountError = ScriptedAuthBackend.Cancelled()
+        let spy = AppLogSpy()
+        let store = AuthStore(backend: backend, logger: spy)
+        var afterResults: [Bool] = []
+        store.afterAccountDeletion = { afterResults.append($0) }
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        await store.deleteAccount()
+
+        XCTAssertEqual(store.state, .signedIn(account))
+        XCTAssertNil(store.errorMessage)
+        XCTAssertFalse(store.isDeletingAccount)
+        XCTAssertEqual(afterResults, [false])
+        XCTAssertEqual(spy.events, [.authSignInCancelled])
+        XCTAssertEqual(spy.entries[0].properties[.operation], .name("delete_account"))
+    }
+
+    func testDeleteAccountAppleMismatchSignsOutAndKeepsMessage() async {
+        let backend = ScriptedAuthBackend(initial: account)
+        backend.deleteAccountError = AppleAccountMismatch()
+        backend.yieldsDuringDelete = true
+        // The re-auth publishes the other account (B), then the local sign-out, before throwing.
+        backend.onDeleteAccount = {
+            backend.emit(AuthAccount(userID: UUID(), email: "b@b.c", provider: .apple))
+        }
+        let spy = AppLogSpy()
+        let store = AuthStore(backend: backend, logger: spy)
+        var afterResults: [Bool] = []
+        var order: [String] = []
+        store.onAccountChange = { order.append($0 == nil ? "change(nil)" : "change(account)") }
+        store.afterAccountDeletion = { order.append("after(\($0))"); afterResults.append($0) }
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        order.removeAll()
+        await store.deleteAccount()
+        backend.emit(nil as AuthAccount?)
+        await Task.yield()
+
+        XCTAssertEqual(store.state, .signedOut)
+        XCTAssertEqual(store.errorMessage, "Sign in with the same Apple ID this account uses, then try again.")
+        XCTAssertEqual(afterResults, [false])
+        XCTAssertEqual(order, ["change(nil)", "after(false)"], "the foreign account never reaches onAccountChange")
+        XCTAssertEqual(spy.events, [.authFailed])
+        XCTAssertEqual(spy.entries[0].properties[.errorDomain], .name("AppleAccountMismatch"))
+        XCTAssertEqual(spy.entries[0].properties[.errorCode], .int(1))
     }
 
     func testDeleteAccountSucceedsEvenIfServerSignOutFails() async {

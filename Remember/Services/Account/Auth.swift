@@ -28,6 +28,8 @@ protocol AuthBackend: AnyObject {
     func signIn(with provider: AuthProvider) async throws
     func signOut() async throws
     /// Deletes the signed-in account on the server (and its synced data). Does not sign out locally.
+    /// An Apple account first shows the Apple sign-in: it throws a cancellation (see `isCancellation`)
+    /// when the user closes it, and `AppleAccountMismatch` (after a local sign-out) for another Apple ID.
     func deleteAccount() async throws
     /// True when the user closed the sign-in sheet; not an error worth showing.
     func isCancellation(_ error: Error) -> Bool
@@ -40,6 +42,12 @@ struct AccountDeletionFailure: Error, CustomNSError {
     let errorCode: Int
 }
 
+/// The Apple re-authentication for deletion returned a different account. Client-side only.
+struct AppleAccountMismatch: Error, CustomNSError {
+    static var errorDomain: String { "AppleAccountMismatch" }
+    var errorCode: Int { 1 }
+}
+
 /// In-memory backend without network: previews and DEBUG UI tests.
 @MainActor
 final class StaticAuthBackend: AuthBackend {
@@ -47,16 +55,20 @@ final class StaticAuthBackend: AuthBackend {
                                          email: "tester@example.com", provider: .google)
 
     struct SignInFailure: Error {}
+    struct ReauthCancelled: Error {}
 
     private var account: AuthAccount?
     private let failsSignIn: Bool
     private let failsDeleteAccount: Bool
+    private let cancelsDeleteReauth: Bool
     private var continuations: [UUID: AsyncStream<AuthUpdate>.Continuation] = [:]
 
-    init(account: AuthAccount? = nil, failsSignIn: Bool = false, failsDeleteAccount: Bool = false) {
+    init(account: AuthAccount? = nil, failsSignIn: Bool = false, failsDeleteAccount: Bool = false,
+         cancelsDeleteReauth: Bool = false) {
         self.account = account
         self.failsSignIn = failsSignIn
         self.failsDeleteAccount = failsDeleteAccount
+        self.cancelsDeleteReauth = cancelsDeleteReauth
     }
 
     func accountUpdates() -> AsyncStream<AuthUpdate> {
@@ -81,10 +93,11 @@ final class StaticAuthBackend: AuthBackend {
 
     /// Succeeds without publishing: the store's following `signOut()` publishes nil.
     func deleteAccount() async throws {
+        if cancelsDeleteReauth { throw ReauthCancelled() }
         if failsDeleteAccount { throw AccountDeletionFailure(errorCode: 503) }
     }
 
-    func isCancellation(_ error: Error) -> Bool { false }
+    func isCancellation(_ error: Error) -> Bool { error is ReauthCancelled }
 
     private func publish(_ account: AuthAccount?) {
         self.account = account

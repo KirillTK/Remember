@@ -160,4 +160,17 @@ final class AccountFlowTests: E2ETestCase {
         XCTAssertTrue(element("accountCard").exists, "the account must stay signed in")
         waitForEnabled(element("deleteAccountButton"))
     }
+
+    /// Closing the Apple re-auth shown on deletion keeps the account without an error.
+    @MainActor
+    func testDeleteAccountReauthCancelledKeepsAccount() {
+        launch(.empty, auth: .deleteReauthCancelled)
+        openAccount()
+        deleteAccountConfirmingDialog()
+
+        waitForEnabled(element("deleteAccountButton"))
+        XCTAssertTrue(element("accountCard").exists, "the account must stay signed in")
+        XCTAssertFalse(element("accountError").exists, "a cancelled re-auth shows no error")
+        XCTAssertFalse(element("accountDeletedNotice").exists, "nothing was deleted")
+    }
 }
