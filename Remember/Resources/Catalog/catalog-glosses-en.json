@@ -29,8 +29,8 @@
     },
     {
       "id": "shop.noun",
-      "gloss": "shop",
-      "example": "The shop is open until eight."
+      "gloss": "store",
+      "example": "The store is open until eight."
     },
     {
       "id": "house.noun",
@@ -44,8 +44,8 @@
     },
     {
       "id": "film.noun",
-      "gloss": "film",
-      "example": "This film is very funny."
+      "gloss": "movie",
+      "example": "This movie is very funny."
     },
     {
       "id": "work.noun",
@@ -140,7 +140,7 @@
     {
       "id": "good.adjective",
       "gloss": "good",
-      "example": "This is a good film."
+      "example": "This is a good movie."
     },
     {
       "id": "day.noun",
@@ -169,8 +169,8 @@
     },
     {
       "id": "flat.noun",
-      "gloss": "flat",
-      "example": "We have a new flat."
+      "gloss": "apartment",
+      "example": "We have a new apartment."
     },
     {
       "id": "three.numeral",
@@ -199,8 +199,8 @@
     },
     {
       "id": "ill.adjective",
-      "gloss": "ill",
-      "example": "I am ill, so I am staying at home."
+      "gloss": "sick",
+      "example": "I am sick, so I am staying at home."
     },
     {
       "id": "weather.noun",
@@ -270,7 +270,7 @@
     {
       "id": "hospital.noun",
       "gloss": "hospital",
-      "example": "Grandma is in hospital."
+      "example": "Grandma is in the hospital."
     },
     {
       "id": "what.pronoun",
@@ -310,7 +310,7 @@
     {
       "id": "good_morning.phrase",
       "gloss": "good morning",
-      "example": "Good morning, Mum!"
+      "example": "Good morning, Mom!"
     },
     {
       "id": "door.noun",
@@ -324,8 +324,8 @@
     },
     {
       "id": "cinema.noun",
-      "gloss": "cinema",
-      "example": "Shall we go to the cinema?"
+      "gloss": "movie theater",
+      "example": "Let's go to the movie theater."
     },
     {
       "id": "learn.verb",
@@ -375,7 +375,7 @@
     {
       "id": "yesterday.adverb",
       "gloss": "yesterday",
-      "example": "Yesterday we were at the cinema."
+      "example": "Yesterday we were at the movies."
     },
     {
       "id": "can.verb",
@@ -455,7 +455,7 @@
     {
       "id": "week.noun",
       "gloss": "week",
-      "example": "My holiday starts in a week."
+      "example": "My vacation starts in a week."
     },
     {
       "id": "kitchen.noun",
@@ -469,8 +469,8 @@
     },
     {
       "id": "sport.noun",
-      "gloss": "sport",
-      "example": "I do sport."
+      "gloss": "sports",
+      "example": "I play sports."
     },
     {
       "id": "student.noun",
@@ -485,7 +485,7 @@
     {
       "id": "hour.noun",
       "gloss": "hour",
-      "example": "The film lasts two hours."
+      "example": "The movie lasts two hours."
     },
     {
       "id": "meat.noun",
@@ -500,7 +500,7 @@
     {
       "id": "expensive.adjective",
       "gloss": "expensive",
-      "example": "This flat is too expensive."
+      "example": "This apartment is too expensive."
     },
     {
       "id": "do.verb",
@@ -550,7 +550,7 @@
     {
       "id": "watch.verb",
       "gloss": "to watch",
-      "example": "We are watching a film."
+      "example": "We are watching a movie."
     },
     {
       "id": "write.verb",
@@ -560,12 +560,12 @@
     {
       "id": "hotel.noun",
       "gloss": "hotel",
-      "example": "Our hotel is in the centre."
+      "example": "Our hotel is downtown."
     },
     {
       "id": "cheap.adjective",
       "gloss": "cheap",
-      "example": "This jumper is cheap."
+      "example": "This sweater is cheap."
     },
     {
       "id": "morning.noun",
@@ -634,8 +634,8 @@
     },
     {
       "id": "colour.noun",
-      "gloss": "colour",
-      "example": "What is your favourite colour?"
+      "gloss": "color",
+      "example": "What is your favorite color?"
     },
     {
       "id": "we.pronoun",
@@ -680,12 +680,12 @@
     {
       "id": "right.adverb",
       "gloss": "right",
-      "example": "Go right at the crossroads."
+      "example": "Go right at the intersection."
     },
     {
       "id": "red.adjective",
       "gloss": "red",
-      "example": "I like the colour red."
+      "example": "I like the color red."
     },
     {
       "id": "understand.verb",
@@ -764,8 +764,8 @@
     },
     {
       "id": "football.noun",
-      "gloss": "football",
-      "example": "Do you like football?"
+      "gloss": "soccer",
+      "example": "Do you like soccer?"
     },
     {
       "id": "office.noun",
@@ -814,8 +814,8 @@
     },
     {
       "id": "straight_on.adverb",
-      "gloss": "straight on",
-      "example": "Go straight on to the park."
+      "gloss": "straight ahead",
+      "example": "Go straight ahead to the park."
     },
     {
       "id": "shoes.noun",
@@ -935,7 +935,7 @@
     {
       "id": "flower.noun",
       "gloss": "flower",
-      "example": "I am buying flowers for Mum."
+      "example": "I am buying flowers for Mom."
     },
     {
       "id": "open.verb",
@@ -980,7 +980,7 @@
     {
       "id": "song.noun",
       "gloss": "song",
-      "example": "This is my favourite song."
+      "example": "This is my favorite song."
     },
     {
       "id": "answer.noun",
@@ -1100,12 +1100,12 @@
     {
       "id": "animal.noun",
       "gloss": "animal",
-      "example": "What is your favourite animal?"
+      "example": "What is your favorite animal?"
     },
     {
       "id": "boy.noun",
       "gloss": "boy",
-      "example": "The boy is playing football."
+      "example": "The boy is playing soccer."
     },
     {
       "id": "tasty.adjective",
@@ -1130,7 +1130,7 @@
     {
       "id": "university.noun",
       "gloss": "university",
-      "example": "I study at university."
+      "example": "I study at a university."
     },
     {
       "id": "cold.noun",
@@ -1140,7 +1140,7 @@
     {
       "id": "way.noun",
       "gloss": "way",
-      "example": "Is this the right way to the centre?"
+      "example": "Is this the right way downtown?"
     },
     {
       "id": "jacket.noun",
@@ -1150,7 +1150,7 @@
     {
       "id": "with.preposition",
       "gloss": "with",
-      "example": "I am going to the cinema with a friend."
+      "example": "I am going to the movies with a friend."
     },
     {
       "id": "wash.verb",
@@ -1204,8 +1204,8 @@
     },
     {
       "id": "holiday.noun",
-      "gloss": "holiday",
-      "example": "Where are you going on holiday?"
+      "gloss": "vacation",
+      "example": "Where are you going on vacation?"
     },
     {
       "id": "blue.adjective",
@@ -1240,7 +1240,7 @@
     {
       "id": "friday.noun",
       "gloss": "Friday",
-      "example": "On Friday we are going to the cinema."
+      "example": "On Friday we are going to the movies."
     },
     {
       "id": "beautiful.adjective",
@@ -1260,7 +1260,7 @@
     {
       "id": "there.adverb",
       "gloss": "there",
-      "example": "There is a shop there."
+      "example": "There is a store there."
     },
     {
       "id": "photo.noun",
@@ -1284,8 +1284,8 @@
     },
     {
       "id": "trousers.noun",
-      "gloss": "trousers",
-      "example": "I am looking for black trousers."
+      "gloss": "pants",
+      "example": "I am looking for black pants."
     },
     {
       "id": "stomach.noun",
@@ -1440,7 +1440,7 @@
     {
       "id": "clean.verb",
       "gloss": "to clean",
-      "example": "On Saturday I clean the flat."
+      "example": "On Saturday I clean the apartment."
     },
     {
       "id": "or.conjunction",
@@ -1460,7 +1460,7 @@
     {
       "id": "weekend.noun",
       "gloss": "weekend",
-      "example": "What are you doing at the weekend?"
+      "example": "What are you doing on the weekend?"
     },
     {
       "id": "restaurant.noun",
@@ -1529,8 +1529,8 @@
     },
     {
       "id": "centre.noun",
-      "gloss": "centre",
-      "example": "I live in the centre."
+      "gloss": "center",
+      "example": "I live in the city center."
     },
     {
       "id": "bag.noun",
@@ -1605,7 +1605,7 @@
     {
       "id": "body.noun",
       "gloss": "body",
-      "example": "Sport is good for the body."
+      "example": "Sports are good for the body."
     },
     {
       "id": "nothing.pronoun",
@@ -1694,8 +1694,8 @@
     },
     {
       "id": "autumn.noun",
-      "gloss": "autumn",
-      "example": "It often rains in autumn."
+      "gloss": "fall",
+      "example": "It often rains in the fall."
     },
     {
       "id": "difficult.adjective",
@@ -1739,8 +1739,8 @@
     },
     {
       "id": "neighbour.noun",
-      "gloss": "neighbour",
-      "example": "Our neighbour is very nice."
+      "gloss": "neighbor",
+      "example": "Our neighbor is very nice."
     },
     {
       "id": "later.adverb",
@@ -1840,7 +1840,7 @@
     {
       "id": "start.verb",
       "gloss": "to start",
-      "example": "The film starts at eight."
+      "example": "The movie starts at eight."
     },
     {
       "id": "guitar.noun",
@@ -1854,8 +1854,8 @@
     },
     {
       "id": "wardrobe.noun",
-      "gloss": "wardrobe",
-      "example": "The clothes are in the wardrobe."
+      "gloss": "closet",
+      "example": "The clothes are in the closet."
     },
     {
       "id": "clock.noun",
@@ -1869,8 +1869,8 @@
     },
     {
       "id": "jumper.noun",
-      "gloss": "jumper",
-      "example": "Grandma knitted me a jumper."
+      "gloss": "sweater",
+      "example": "Grandma knitted me a sweater."
     },
     {
       "id": "aunt.noun",
@@ -1914,8 +1914,8 @@
     },
     {
       "id": "theatre.noun",
-      "gloss": "theatre",
-      "example": "I like going to the theatre."
+      "gloss": "theater",
+      "example": "I like going to the theater."
     },
     {
       "id": "class.noun",
@@ -2109,8 +2109,8 @@
     },
     {
       "id": "rucksack.noun",
-      "gloss": "rucksack",
-      "example": "My rucksack is heavy."
+      "gloss": "backpack",
+      "example": "My backpack is heavy."
     },
     {
       "id": "team.noun",
@@ -2194,8 +2194,8 @@
     },
     {
       "id": "lift.noun",
-      "gloss": "lift",
-      "example": "The lift is not working."
+      "gloss": "elevator",
+      "example": "The elevator is not working."
     },
     {
       "id": "finger.noun",
@@ -2215,7 +2215,7 @@
     {
       "id": "police_officer.noun",
       "gloss": "police officer",
-      "example": "The police officer is standing at the crossroads."
+      "example": "The police officer is standing at the intersection."
     },
     {
       "id": "wedding.noun",
@@ -2224,8 +2224,8 @@
     },
     {
       "id": "timetable.noun",
-      "gloss": "timetable",
-      "example": "Check the timetable."
+      "gloss": "schedule",
+      "example": "Check the schedule."
     },
     {
       "id": "win.verb",
@@ -2285,7 +2285,7 @@
     {
       "id": "tram.noun",
       "gloss": "tram",
-      "example": "I take the tram to the centre."
+      "example": "I take the tram downtown."
     },
     {
       "id": "lose_game.verb",
@@ -2319,8 +2319,8 @@
     },
     {
       "id": "shop_assistant.noun",
-      "gloss": "shop assistant",
-      "example": "The shop assistant is very nice."
+      "gloss": "salesclerk",
+      "example": "The salesclerk is very nice."
     },
     {
       "id": "boyfriend.noun",
@@ -2329,8 +2329,8 @@
     },
     {
       "id": "underground.noun",
-      "gloss": "underground",
-      "example": "The underground is fast."
+      "gloss": "subway",
+      "example": "The subway is fast."
     },
     {
       "id": "nobody.pronoun",
@@ -2339,8 +2339,8 @@
     },
     {
       "id": "bill.noun",
-      "gloss": "bill",
-      "example": "The bill, please."
+      "gloss": "check",
+      "example": "The check, please."
     },
     {
       "id": "quarter_hour.noun",
@@ -2370,7 +2370,7 @@
     {
       "id": "open.adjective",
       "gloss": "open",
-      "example": "The shop is open."
+      "example": "The store is open."
     },
     {
       "id": "employee.noun",
@@ -2390,7 +2390,7 @@
     {
       "id": "ship.noun",
       "gloss": "ship",
-      "example": "We are travelling by ship."
+      "example": "We are traveling by ship."
     },
     {
       "id": "salad.noun",
@@ -2529,8 +2529,8 @@
     },
     {
       "id": "cooker.noun",
-      "gloss": "cooker",
-      "example": "The soup is on the cooker."
+      "gloss": "stove",
+      "example": "The soup is on the stove."
     },
     {
       "id": "try_on.verb",
@@ -2555,7 +2555,7 @@
     {
       "id": "flu.noun",
       "gloss": "flu",
-      "example": "I am in bed with flu."
+      "example": "I am in bed with the flu."
     },
     {
       "id": "mouse.noun",
@@ -2725,7 +2725,7 @@
     {
       "id": "form.noun",
       "gloss": "form",
-      "example": "Please fill in the form."
+      "example": "Please fill out the form."
     },
     {
       "id": "short.adjective",
@@ -2785,7 +2785,7 @@
     {
       "id": "loud.adjective",
       "gloss": "loud",
-      "example": "The neighbours are loud."
+      "example": "The neighbors are loud."
     },
     {
       "id": "slim.adjective",
@@ -2805,12 +2805,12 @@
     {
       "id": "mushroom.noun",
       "gloss": "mushroom",
-      "example": "In autumn we pick mushrooms."
+      "example": "In the fall we pick mushrooms."
     },
     {
       "id": "june.noun",
       "gloss": "June",
-      "example": "In June we go to the seaside."
+      "example": "In June we go to the beach."
     },
     {
       "id": "full.adjective",
@@ -2874,8 +2874,8 @@
     },
     {
       "id": "programme.noun",
-      "gloss": "programme",
-      "example": "This programme is boring."
+      "gloss": "program",
+      "example": "This program is boring."
     },
     {
       "id": "gloves.noun",
@@ -2920,7 +2920,7 @@
     {
       "id": "august.noun",
       "gloss": "August",
-      "example": "I am on holiday in August."
+      "example": "I am on vacation in August."
     },
     {
       "id": "beach.noun",
@@ -2945,7 +2945,7 @@
     {
       "id": "boring.adjective",
       "gloss": "boring",
-      "example": "The film was boring."
+      "example": "The movie was boring."
     },
     {
       "id": "chocolate.noun",
@@ -2960,7 +2960,7 @@
     {
       "id": "rent.verb",
       "gloss": "to rent",
-      "example": "We rent a flat in the centre."
+      "example": "We rent an apartment downtown."
     },
     {
       "id": "believe.verb",
@@ -3009,8 +3009,8 @@
     },
     {
       "id": "biscuit.noun",
-      "gloss": "biscuit",
-      "example": "Would you like a biscuit?"
+      "gloss": "cookie",
+      "example": "Would you like a cookie?"
     },
     {
       "id": "october.noun",
@@ -3019,13 +3019,13 @@
     },
     {
       "id": "move_house.verb",
-      "gloss": "to move house",
-      "example": "We are moving house tomorrow."
+      "gloss": "to move",
+      "example": "We are moving tomorrow."
     },
     {
       "id": "angry.adjective",
       "gloss": "angry",
-      "example": "Mum is angry with me."
+      "example": "Mom is angry with me."
     },
     {
       "id": "border.noun",
@@ -3045,7 +3045,7 @@
     {
       "id": "page.noun",
       "gloss": "page",
-      "example": "Open your books at page ten."
+      "example": "Open your books to page ten."
     },
     {
       "id": "fall.verb",
@@ -3070,7 +3070,7 @@
     {
       "id": "november.noun",
       "gloss": "November",
-      "example": "November is grey and cold."
+      "example": "November is gray and cold."
     },
     {
       "id": "wake_up.verb",
@@ -3089,8 +3089,8 @@
     },
     {
       "id": "crossroads.noun",
-      "gloss": "crossroads",
-      "example": "Turn left at the crossroads."
+      "gloss": "intersection",
+      "example": "Turn left at the intersection."
     },
     {
       "id": "watch.noun",
@@ -3145,7 +3145,7 @@
     {
       "id": "corner.noun",
       "gloss": "corner",
-      "example": "The shop is on the corner."
+      "example": "The store is on the corner."
     },
     {
       "id": "try.verb",
@@ -3209,8 +3209,8 @@
     },
     {
       "id": "grey.adjective",
-      "gloss": "grey",
-      "example": "I have a grey coat."
+      "gloss": "gray",
+      "example": "I have a gray coat."
     },
     {
       "id": "pencil.noun",
@@ -3220,7 +3220,7 @@
     {
       "id": "dish.noun",
       "gloss": "dish",
-      "example": "This is my favourite dish."
+      "example": "This is my favorite dish."
     },
     {
       "id": "midnight.noun",
@@ -3240,7 +3240,7 @@
     {
       "id": "band.noun",
       "gloss": "band",
-      "example": "My favourite band is playing a concert today."
+      "example": "My favorite band is playing a concert today."
     },
     {
       "id": "smile.verb",
@@ -3325,7 +3325,7 @@
     {
       "id": "pink.adjective",
       "gloss": "pink",
-      "example": "My daughter likes the colour pink."
+      "example": "My daughter likes the color pink."
     },
     {
       "id": "send.verb",
@@ -3349,8 +3349,8 @@
     },
     {
       "id": "rubbish.noun",
-      "gloss": "rubbish",
-      "example": "Take out the rubbish, please."
+      "gloss": "trash",
+      "example": "Take out the trash, please."
     },
     {
       "id": "walk.verb",
@@ -3369,8 +3369,8 @@
     },
     {
       "id": "car_park.noun",
-      "gloss": "car park",
-      "example": "The car park is behind the hotel."
+      "gloss": "parking lot",
+      "example": "The parking lot is behind the hotel."
     },
     {
       "id": "salty.adjective",
@@ -3384,7 +3384,7 @@
     },
     {
       "id": "orange.adjective",
-      "gloss": "orange (colour)",
+      "gloss": "orange (color)",
       "example": "I am buying an orange jacket."
     },
     {
@@ -3394,8 +3394,8 @@
     },
     {
       "id": "wash_up.verb",
-      "gloss": "to wash up",
-      "example": "Who is washing up today?"
+      "gloss": "to do the dishes",
+      "example": "Who is doing the dishes today?"
     },
     {
       "id": "health.noun",
@@ -3434,8 +3434,8 @@
     },
     {
       "id": "petrol_station.noun",
-      "gloss": "petrol station",
-      "example": "Where is the petrol station?"
+      "gloss": "gas station",
+      "example": "Where is the gas station?"
     },
     {
       "id": "use.verb",
@@ -3459,8 +3459,8 @@
     },
     {
       "id": "plaster.noun",
-      "gloss": "plaster",
-      "example": "I need a plaster."
+      "gloss": "bandage",
+      "example": "I need a bandage."
     },
     {
       "id": "wet.adjective",
@@ -3504,8 +3504,8 @@
     },
     {
       "id": "practise.verb",
-      "gloss": "to practise",
-      "example": "I am practising pronunciation."
+      "gloss": "to practice",
+      "example": "I am practicing pronunciation."
     },
     {
       "id": "comfortable.adjective",
@@ -3520,7 +3520,7 @@
     {
       "id": "bake.verb",
       "gloss": "to bake",
-      "example": "Mum bakes bread."
+      "example": "Mom bakes bread."
     },
     {
       "id": "every_day.adverb",
@@ -3585,7 +3585,7 @@
     {
       "id": "about.preposition",
       "gloss": "about",
-      "example": "We are talking about the film."
+      "example": "We are talking about the movie."
     },
     {
       "id": "computer_game.noun",
@@ -3630,7 +3630,7 @@
     {
       "id": "for.preposition",
       "gloss": "for",
-      "example": "The flowers are for Mum."
+      "example": "The flowers are for Mom."
     },
     {
       "id": "taste.verb",
@@ -3664,8 +3664,8 @@
     },
     {
       "id": "shopping_centre.noun",
-      "gloss": "shopping centre",
-      "example": "At the weekend we go to the shopping centre."
+      "gloss": "shopping mall",
+      "example": "On the weekend we go to the shopping mall."
     },
     {
       "id": "unemployed.adjective",
@@ -3675,7 +3675,7 @@
     {
       "id": "clean.adjective",
       "gloss": "clean",
-      "example": "The flat is clean."
+      "example": "The apartment is clean."
     },
     {
       "id": "recipe.noun",
@@ -3700,7 +3700,7 @@
     {
       "id": "between.preposition",
       "gloss": "between",
-      "example": "The bank is between the shop and the post office."
+      "example": "The bank is between the store and the post office."
     },
     {
       "id": "celebrate.verb",
@@ -3755,7 +3755,7 @@
     {
       "id": "season.noun",
       "gloss": "season",
-      "example": "What is your favourite season?"
+      "example": "What is your favorite season?"
     },
     {
       "id": "congratulations.phrase",
@@ -3764,8 +3764,8 @@
     },
     {
       "id": "public_holiday.noun",
-      "gloss": "public holiday",
-      "example": "Tomorrow is a public holiday."
+      "gloss": "national holiday",
+      "example": "Tomorrow is a national holiday."
     },
     {
       "id": "age.noun",
@@ -3779,8 +3779,8 @@
     },
     {
       "id": "queue.noun",
-      "gloss": "queue",
-      "example": "The queue is very long."
+      "gloss": "line",
+      "example": "The line is very long."
     },
     {
       "id": "hairdresser.noun",
@@ -3824,8 +3824,8 @@
     },
     {
       "id": "surname.noun",
-      "gloss": "surname",
-      "example": "What is your surname?"
+      "gloss": "last name",
+      "example": "What is your last name?"
     },
     {
       "id": "world.noun",
@@ -3849,8 +3849,8 @@
     },
     {
       "id": "yoghurt.noun",
-      "gloss": "yoghurt",
-      "example": "I eat yoghurt for breakfast."
+      "gloss": "yogurt",
+      "example": "I eat yogurt for breakfast."
     },
     {
       "id": "until.preposition",

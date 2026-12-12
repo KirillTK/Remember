@@ -167,6 +167,12 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
       скористатися`, `хочеться пити` + example, `одружений, заміжня`). Open: uk `відбуватися, статися`
       (pair unverified), ru/uk gloss clashes `с`/`з` (since/with), `что`/`що` (that/what). Native-speaker
       pass by the user is still the final gate
+- [x] Automated checks without paid linguists (2026-12-12): `lt_check.py` (LanguageTool, grammar of
+      examples) and `wikt_check.py` (Wiktionary translation tables, meaning) in the review skill. English
+      switched to American (color, apartment, movie, store, fall, Mom…; ids unchanged). Fixed: uk
+      `з грилю` → `з гриля`; soon: pl `zaraz` → `niedługo`, de `gleich` → `bald`. Kept on purpose: uk
+      `парковка` (colloquial but in dictionaries), de `das Glatteis`/`der Stadtplan`, pl `zdenerwowany`
+      (avoid clashes with ice cream / card / bad). Native-speaker pass via beta testers is still open
 - Sources: see roadmap › Content sources.
 
 ## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [x] merged (PR #33)
