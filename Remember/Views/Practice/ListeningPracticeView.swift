@@ -25,6 +25,7 @@ struct ListeningPracticeView: View {
     @State private var answerError: String?
     @State private var advanceTask: Task<Void, Never>?
     @State private var didFinishRun = false
+    @State private var didSpeak = false
     @FocusState private var answerFocused: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var resultIconSize: CGFloat = 40
     @ScaledMetric(relativeTo: .title) private var replaySize: CGFloat = 64
@@ -58,7 +59,8 @@ struct ListeningPracticeView: View {
         }
         .onDisappear {
             advanceTask?.cancel()
-            SpeechService.shared.stop()
+            // The next stage appears before this one disappears; stopping unconditionally would cut its speech.
+            if didSpeak { SpeechService.shared.stop() }
         }
         .sensoryFeedback(trigger: answerIsCorrect) { _, new -> SensoryFeedback? in
             guard let new else { return nil }
@@ -351,6 +353,7 @@ struct ListeningPracticeView: View {
 
     private func speakCurrentQuestion() {
         guard let question = currentQuestion, question.mode != .translation else { return }
+        didSpeak = true
         SpeechService.shared.speak(question.correctAnswer, language: workspaces.pair.term)
     }
 
