@@ -1,7 +1,7 @@
 # Remember
 
 Remember (`com.kirilltk.remember`): iPhone dictionary and practice app for Russian speakers learning Polish. SwiftUI, SwiftData,
-Swift 5.9, iOS 17+. Optional Supabase account (Apple/Google); words and folders sync offline-first,
+Swift 5.9, iOS 18+. Optional Supabase account (Apple/Google); words and folders sync offline-first,
 local vocabulary is the source of truth. UI copy: English source + Russian in String Catalogs.
 Code, comments, file names and instructions are English. Details per area:
 [docs/architecture.md](docs/architecture.md) (read only the part you touch); install: README.md.

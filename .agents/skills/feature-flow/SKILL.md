@@ -58,7 +58,7 @@ Models inherit the parent; do not use Claude model names or tools.
 9. After approval, inspect git status and record the starting HEAD. Preserve existing changes;
    never stash, reset, discard or switch over unfinished work. No automatic fetch,
    commit, push or PR: these require user authorization.
-10. `feature-implementer` implements model/services before SwiftUI. Preserve iOS 17
+10. `feature-implementer` implements model/services before SwiftUI. Preserve iOS 18
    support and existing SwiftData records. Resolve contradictions with real code
    before continuing rather than blindly implementing an invalid plan.
 11. For changed user-facing flows, add or update XCUITest E2E scenarios following

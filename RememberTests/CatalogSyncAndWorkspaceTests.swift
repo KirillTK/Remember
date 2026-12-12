@@ -324,6 +324,19 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         XCTAssertEqual(WorkspaceWizardSteps.steps(offersSignIn: true, includesTopics: false).count, 4)
     }
 
+    func testWizardStepsWithOfflinePack() {
+        XCTAssertEqual(WorkspaceWizardSteps.steps(offersSignIn: true, includesOfflinePack: true, includesTopics: true),
+                       [.signIn, .studied, .translation, .offlinePack, .topics, .dailyLoad])
+        XCTAssertEqual(WorkspaceWizardSteps.steps(offersSignIn: false, includesOfflinePack: true),
+                       [.studied, .translation, .offlinePack, .dailyLoad])
+        let steps = WorkspaceWizardSteps.steps(offersSignIn: false, includesOfflinePack: true)
+        XCTAssertEqual(WorkspaceWizardSteps.position(of: .offlinePack, in: steps).index, 3)
+        XCTAssertTrue(WorkspaceWizardSteps.includesOfflinePack(.notDownloaded, onStep: false))
+        XCTAssertFalse(WorkspaceWizardSteps.includesOfflinePack(.downloaded, onStep: false))
+        XCTAssertFalse(WorkspaceWizardSteps.includesOfflinePack(.hidden, onStep: false))
+        XCTAssertTrue(WorkspaceWizardSteps.includesOfflinePack(.downloaded, onStep: true), "no renumbering after a download")
+    }
+
     func testTopicsValueLabels() {
         XCTAssertEqual(WorkspaceLabels.topicsValue([]), "All topics")
         XCTAssertEqual(WorkspaceLabels.topicsValue([.home]), "Home")

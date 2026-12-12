@@ -16,16 +16,17 @@ final class WorkspaceFlowTests: E2ETestCase {
         XCTAssertTrue(kicker("Шаг 1 из 4").exists)
         XCTAssertTrue(element("signIn.google").exists)
         tapRow("wizardContinueWithoutAccount")
-        waitForHittable(element("wizardLanguage-de"))
+        waitForHittable(element("wizardLanguage-en"))
         XCTAssertFalse(element("wizardLanguage-fr").exists, "only pl, en and de are offered")
         XCTAssertFalse(element("wizardLanguage-ru").exists)
-        tapRow("wizardLanguage-de")
+        tapRow("wizardLanguage-en")
         tapRow("wizardNextButton")
         let russian = element("wizardTranslation-ru")
         waitForHittable(russian)
         XCTAssertTrue(russian.isSelected, "Russian is preselected")
-        XCTAssertTrue(element("wizardTranslation-en").exists)
-        XCTAssertFalse(element("wizardTranslation-pl").exists, "only ru, uk and en are offered")
+        XCTAssertTrue(element("wizardTranslation-pl").exists)
+        XCTAssertFalse(element("wizardTranslation-en").exists, "the studied language is not offered")
+        tapRow("wizardTranslation-de")
         tapRow("wizardTranslationNextButton")
         let typical = element("dailyLoad-10")
         waitForHittable(typical)
@@ -34,10 +35,37 @@ final class WorkspaceFlowTests: E2ETestCase {
         tapRow("wizardStartButton")
         waitForToday()
         waitForDictionary()
-        XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Здесь будут ваши слова"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars.buttons["🇬🇧 Английский"].waitForExistence(timeout: E2ETestCase.defaultTimeout))
+        XCTAssertTrue(app.staticTexts["Здесь будут ваши слова"].waitForExistence(timeout: E2ETestCase.defaultTimeout))
         openAccount()
         waitForValue(element("studyPlanPerDay"), equals: "20 мин · 20 слов")
+    }
+
+    @MainActor
+    func testOfflinePackStepShownAndSkipped() {
+        launch(.freshInstall, offlinePack: .supported)
+        tapRow("wizardContinueWithoutAccount")
+        tapRow("wizardNextButton")
+        tapRow("wizardTranslationNextButton")
+        waitForHittable(element("wizardOfflinePackSkip"))
+        XCTAssertTrue(element("wizardOfflinePackDownload").exists)
+        XCTAssertTrue(kicker("Шаг 4 из 5").exists)
+        tapRow("wizardOfflinePackSkip")
+        waitForHittable(element("dailyLoad-10"))
+        tapRow("wizardStartButton")
+        waitForToday()
+        openAccount()
+        XCTAssertTrue(element("offlineTranslationRow").waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testInstalledOfflinePackShowsDownloadedBadgeInAccount() {
+        launch(.basicVocabulary, offlinePack: .installed)
+        waitForDictionary()
+        openAccount()
+        XCTAssertTrue(element("offlineTranslationRow").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("offlineTranslationRow").staticTexts["Скачан"].waitForExistence(timeout: 10))
+        XCTAssertFalse(element("offlinePackDownload").exists)
     }
 
     @MainActor
