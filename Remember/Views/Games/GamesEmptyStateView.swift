@@ -16,14 +16,7 @@ struct GamesEmptyStateView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: AppSpacing.s) {
-                Image(systemName: "gamecontroller")
-                    .font(.title)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .frame(width: tile, height: tile)
-                    .background(Color.appAccentSoft,
-                                in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile("gamecontroller", size: tile, font: .title, radius: AppRadius.card)
                 switch reason {
                 case .notEnoughWords(let have):
                     Text("Not enough words for games yet")

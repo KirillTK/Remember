@@ -71,15 +71,8 @@ private struct GamePickerCard: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
         NavigationLink(value: GameRoute.play(kind)) {
             layout {
-                Image(systemName: kind.symbol)
-                    .font(.title2)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .frame(width: tile, height: tile)
-                    .background(Color.appAccentSoft,
-                                in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                IconTile(kind.symbol, size: tile, font: .title2)
                     .opacity(isPlayable ? 1 : 0.45)
-                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(kind.title).font(.headline).foregroundStyle(Color.appInk)
                         .opacity(isPlayable ? 1 : 0.45)

@@ -234,13 +234,7 @@ struct QuizView: View {
     private var resultView: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Image(systemName: score == questions.count ? "trophy" : "flag.checkered")
-                    .font(.system(size: resultIconSize))
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color.appInk)
-                    .padding(AppSpacing.m)
-                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
-                    .accessibilityHidden(true)
+                IconTile(score == questions.count ? "trophy" : "flag.checkered", size: resultIconSize + AppSpacing.m * 2, font: .system(size: resultIconSize), radius: AppRadius.card)
                 Text("\(score) of \(questions.count)")
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(Color.appInk)
