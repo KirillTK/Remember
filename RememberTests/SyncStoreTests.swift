@@ -191,6 +191,48 @@ final class SyncStoreTests: XCTestCase {
         XCTAssertEqual(remote.server.words.count, 1)
     }
 
+    // MARK: Import and remote tombstones
+
+    private func pairID() -> UUID { WorkspaceID.make(term: "pl", translation: "ru") }
+
+    /// Ordinary sync keeps the rule "delete wins": no Import choice, no exception.
+    func testRemoteTombstoneStillWinsOverConcurrentEditWithoutImport() async throws {
+        try state.save(SyncState(linkedAccountID: owner, capabilityVersion: SyncEngine.capabilityVersion))
+        remote.seed(workspaces: [Kit.remoteWorkspace(updatedAt: t0.addingTimeInterval(-60),
+                                                     deletedAt: t0.addingTimeInterval(-60))])
+        let store = makeStore()
+
+        store.accountDidChange(account)
+        await waitForSynced(store)
+
+        XCTAssertNotNil(try Kit.workspaces(container).first { $0.id == pairID() }?.deletedAt)
+    }
+
+    /// The Import exception ends with the first successful cycle: a later tombstone wins again.
+    func testImportExceptionEndsAfterFirstSuccessfulCycle() async throws {
+        try makeUnsyncedGuest()
+        remote.seed(workspaces: [Kit.remoteWorkspace(updatedAt: t0.addingTimeInterval(-60),
+                                                     deletedAt: t0.addingTimeInterval(-60))])
+        let store = makeStore()
+        store.accountDidChange(account)
+        store.confirmLinkToCurrentAccount()
+        await waitForSynced(store)
+        XCTAssertEqual(try Kit.workspaces(container).first { $0.id == pairID() }?.deletedAt, nil)
+        XCTAssertTrue(state.load().importedWorkspaceIDs.isEmpty)
+
+        // A local edit after the cycle, then a newer tombstone on the server.
+        let context = ModelContext(container)
+        for workspace in try context.fetch(FetchDescriptor<Workspace>()) { workspace.updatedAt = t0.addingTimeInterval(100) }
+        try context.save()
+        remote.seed(workspaces: [Kit.remoteWorkspace(updatedAt: t0.addingTimeInterval(300),
+                                                     deletedAt: t0.addingTimeInterval(300))])
+        store.syncNow()
+
+        await waitUntil("tombstone applied") {
+            (try? Kit.workspaces(self.container).first { $0.id == self.pairID() }?.deletedAt) != nil
+        }
+    }
+
     func testDeclineWithUnsyncedRowsAsksToConfirmAndCancelReturnsToThePopup() async throws {
         try makeUnsyncedGuest()
         let store = makeStore()

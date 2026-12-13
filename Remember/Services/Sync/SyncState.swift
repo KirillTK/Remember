@@ -17,13 +17,17 @@ struct SyncState: Codable, Equatable {
     /// Ids of server rows skipped as unreadable (a newer client may have written them). Their
     /// local rows are never pushed. Capped at `maxHeldIDs`.
     var heldIDs: Set<UUID>
+    /// Live local workspaces at an «Import» link; a remote tombstone does not hide them until the
+    /// first successful cycle.
+    var importedWorkspaceIDs: Set<UUID>
 
     static let maxHeldIDs = 5_000
 
     init(linkedAccountID: UUID? = nil, capabilityVersion: Int = 0, workspacesCursor: SyncCursor? = nil,
          foldersCursor: SyncCursor? = nil, wordsCursor: SyncCursor? = nil,
          membershipsCursor: SyncCursor? = nil, studyDaysCursor: SyncCursor? = nil, lastSyncedAt: Date? = nil,
-         linkedAt: Date? = nil, heldIDs: Set<UUID> = []) {
+         linkedAt: Date? = nil, heldIDs: Set<UUID> = [],
+         importedWorkspaceIDs: Set<UUID> = []) {
         self.linkedAccountID = linkedAccountID
         self.capabilityVersion = capabilityVersion
         self.workspacesCursor = workspacesCursor
@@ -34,11 +38,12 @@ struct SyncState: Codable, Equatable {
         self.lastSyncedAt = lastSyncedAt
         self.linkedAt = linkedAt
         self.heldIDs = heldIDs
+        self.importedWorkspaceIDs = importedWorkspaceIDs
     }
 
     enum CodingKeys: String, CodingKey {
         case linkedAccountID, capabilityVersion, workspacesCursor, foldersCursor, wordsCursor, membershipsCursor
-        case studyDaysCursor, lastSyncedAt, linkedAt, heldIDs
+        case studyDaysCursor, lastSyncedAt, linkedAt, heldIDs, importedWorkspaceIDs
     }
 
     init(from decoder: Decoder) throws {
@@ -53,6 +58,7 @@ struct SyncState: Codable, Equatable {
         lastSyncedAt = try container.decodeIfPresent(Date.self, forKey: .lastSyncedAt)
         linkedAt = try container.decodeIfPresent(Date.self, forKey: .linkedAt)
         heldIDs = try container.decodeIfPresent(Set<UUID>.self, forKey: .heldIDs) ?? []
+        importedWorkspaceIDs = try container.decodeIfPresent(Set<UUID>.self, forKey: .importedWorkspaceIDs) ?? []
     }
 }
 

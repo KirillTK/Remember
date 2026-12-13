@@ -437,6 +437,9 @@ enum UITestSyncState: String, CaseIterable, Sendable {
     /// For `freshInstall` + signed in: the server holds de ← ru at sort 0 («das Haus») and pl ← ru at
     /// sort 1 with the cloud words, so the opened workspace proves the pull (a local default would be pl).
     case remoteWorkspaces
+    /// The account deleted pl ← ru: a workspace tombstone at `WorkspaceID.legacy` and one LIVE cloud word
+    /// left under it (as `WorkspaceCatalog.delete` leaves it); no link.
+    case deletedPairOnServer
 
     static let otherAccountID = UUID(uuidString: "00000000-0000-4000-8000-0000000000e2")!
     static let cloudFolderID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F9")!
@@ -467,6 +470,12 @@ enum UITestSyncState: String, CaseIterable, Sendable {
                         Self.wordRecord(id: Self.cloudWordIDs[0], polish: "most", russian: "мост", category: "other", // l10n:data
                                         now: now, updatedAt: stamp),
                         Self.wordRecord(id: Self.cloudWordIDs[1], polish: "ser", russian: "сыр", category: "food", // l10n:data
+                                        now: now, updatedAt: stamp)])
+        case .deletedPairOnServer:
+            let stamp = UITestFixture.truncatedToMillis(now.addingTimeInterval(-600))
+            remote.seed(
+                workspaces: [Self.workspaceRecord(now: now, updatedAt: stamp, deletedAt: stamp)],
+                words: [Self.wordRecord(id: Self.cloudWordIDs[0], polish: "most", russian: "мост", category: "other", // l10n:data
                                         now: now, updatedAt: stamp)])
         case .failsOnce:
             remote.failNextCalls = 1
@@ -518,7 +527,7 @@ enum UITestSyncState: String, CaseIterable, Sendable {
     @MainActor
     func seedState(into repository: any SyncStateRepository, now: Date) {
         switch self {
-        case .empty, .remoteVocabulary, .failsOnce, .remoteWorkspaces:
+        case .empty, .remoteVocabulary, .failsOnce, .remoteWorkspaces, .deletedPairOnServer:
             break
         case .linkedToOtherAccount, .linkedToOtherAccountSynced:
             try? repository.save(SyncState(linkedAccountID: Self.otherAccountID,
@@ -539,10 +548,11 @@ enum UITestSyncState: String, CaseIterable, Sendable {
     @MainActor private static func workspaceRecord(id: UUID = WorkspaceID.legacy, term: String = "pl",
                                                    sortOrder: Int = 0, now: Date,
                                                    updatedAt: Date,
-                                                   dailyMinutes: Int? = nil) -> RemoteWorkspaceRecord {
+                                                   dailyMinutes: Int? = nil,
+                                                   deletedAt: Date? = nil) -> RemoteWorkspaceRecord {
         RemoteWorkspaceRecord(id: id, userID: owner, termLanguage: term, translationLanguage: "ru",
                               sortOrder: sortOrder, createdAt: now.addingTimeInterval(-7_200), updatedAt: updatedAt,
-                              deletedAt: nil, dailyMinutes: dailyMinutes)
+                              deletedAt: deletedAt, dailyMinutes: dailyMinutes)
     }
 
     @MainActor private static func wordRecord(id: UUID, polish: String, russian: String, category: String,

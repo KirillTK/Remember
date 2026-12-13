@@ -188,7 +188,7 @@ final class SyncStore {
     func confirmLinkToCurrentAccount() {
         guard status == .accountMismatch, let engine, let account else { return }
         do {
-            try engine.link(to: account.userID)
+            try engine.link(to: account.userID, importing: true)
             logger.log(.syncLinked, [.relink: .bool(linkChoice?.fromOtherAccount ?? true)])
         } catch {
             fail(error, trigger: .link)

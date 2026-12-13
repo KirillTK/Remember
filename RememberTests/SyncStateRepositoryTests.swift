@@ -47,6 +47,15 @@ final class SyncStateRepositoryTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(SyncState.self, from: Data("{}".utf8)), SyncState())
     }
 
+    func testOldStateJSONWithoutImportedWorkspacesDecodesToEmpty() throws {
+        let state = try JSONDecoder().decode(SyncState.self, from: Data(#"{"capabilityVersion":2,"heldIDs":[]}"#.utf8))
+        XCTAssertTrue(state.importedWorkspaceIDs.isEmpty)
+        let id = UUID()
+        let repository = UserDefaultsSyncStateRepository(defaults: defaults)
+        try repository.save(SyncState(importedWorkspaceIDs: [id]))
+        XCTAssertEqual(repository.load().importedWorkspaceIDs, [id])
+    }
+
     func testStoredUnderTheDocumentedKey() throws {
         try UserDefaultsSyncStateRepository(defaults: defaults).save(SyncState(capabilityVersion: 1))
         XCTAssertNotNil(defaults.data(forKey: "sync.v1"))

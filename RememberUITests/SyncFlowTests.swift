@@ -132,6 +132,24 @@ final class SyncFlowTests: E2ETestCase {
         waitForStatus(containing: "Синхронизировано")
     }
 
+    /// The account deleted pl ← ru; a guest who imports keeps the pair, and its old live cloud word returns.
+    @MainActor
+    func testImportKeepsPairDeletedInAccount() {
+        launch(.basicVocabulary, auth: .signedOut, sync: .deletedPairOnServer)
+        openAccount()
+        let google = element("signIn.google")
+        waitForHittable(google)
+        google.tap()
+        XCTAssertTrue(app.alerts["Импортировать слова с этого iPhone?"].waitForExistence(timeout: Self.defaultTimeout))
+        tapAlert("Импортировать 5 слов")
+        openAccount()
+        waitForStatus(containing: "Синхронизировано")
+        closeAccount()
+        waitForDictionary()
+        XCTAssertTrue(app.staticTexts["дом"].waitForExistence(timeout: Self.defaultTimeout), "Local word `дом` is hidden")
+        XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: Self.defaultTimeout), "Old cloud word `мост` missing")
+    }
+
     /// Every local row is already on the other account's server: no deletion warning.
     @MainActor
     func testOtherSyncedAccountReplacesWithoutConfirmation() {
