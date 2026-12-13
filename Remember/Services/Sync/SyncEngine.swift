@@ -62,10 +62,11 @@ final class SyncEngine {
     var linkedAccountID: UUID? { state.load().linkedAccountID }
 
     /// Links local data to `accountID`: per-row state is reset and the cursors are cleared.
-    func link(to accountID: UUID) throws {
-        try local.prepareLink()
+    /// `importing`: the user chose «Import», so live guest workspaces survive an account tombstone for one cycle.
+    func link(to accountID: UUID, importing: Bool = false) throws {
+        let guest = try local.prepareLink()
         try state.save(SyncState(linkedAccountID: accountID, capabilityVersion: Self.capabilityVersion,
-                                 linkedAt: now()))
+                                 linkedAt: now(), importedWorkspaceIDs: importing ? guest : []))
     }
 
     func localSummary() throws -> (activeWords: Int, fullySynced: Bool) {
@@ -113,6 +114,7 @@ final class SyncEngine {
         try await pushStudyDays(ownerID: ownerID, state: &current, report: &report)
         try await pushReviewLogs(ownerID: ownerID, report: &report)
         current.lastSyncedAt = now()
+        current.importedWorkspaceIDs = []
         try persist(current, startedUnder: link)
         return report
     }
@@ -133,6 +135,7 @@ final class SyncEngine {
         fresh.studyDaysCursor = owned.studyDaysCursor
         fresh.lastSyncedAt = owned.lastSyncedAt
         fresh.heldIDs = owned.heldIDs
+        fresh.importedWorkspaceIDs = owned.importedWorkspaceIDs
         try state.save(fresh)
     }
 
@@ -164,7 +167,8 @@ final class SyncEngine {
                 }
             }
             if !valid.isEmpty { announcePullOnce() }
-            let result = try await local.applyWorkspaces(valid, linkedAt: current.linkedAt)
+            let result = try await local.applyWorkspaces(valid, linkedAt: current.linkedAt,
+                                                       reviving: current.importedWorkspaceIDs)
             report.pulled += result.inserted + result.updated + result.softDeleted + result.adopted
             if result.changedAnything {
                 report.workspacesChanged = true

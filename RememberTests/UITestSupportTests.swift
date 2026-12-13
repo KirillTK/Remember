@@ -35,7 +35,7 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "linkedToTestAccount", "linkedFailsOnce",
                         "linkedToOtherAccountSynced", "syncedThenRemoteChanges",
-                        "remoteWorkspaces"])
+                        "remoteWorkspaces", "deletedPairOnServer"])
     }
 
     func testEmptyFixtureHasNoData() throws {

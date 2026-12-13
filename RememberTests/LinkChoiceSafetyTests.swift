@@ -231,6 +231,95 @@ final class LinkChoiceSafetyTests: XCTestCase {
         XCTAssertEqual(try Kit.workspaces(container).filter { $0.deletedAt != nil }.count, 0)
     }
 
+    // MARK: Import revives a guest pair the account deleted
+
+    private let pairID = WorkspaceID.make(term: "pl", translation: "ru")
+    private let setFolderID = CatalogFolderID.make(workspaceID: WorkspaceID.make(term: "pl", translation: "ru"),
+                                                   setRawValue: "a1.food")
+
+    private func serverWorkspace(_ id: UUID) -> RemoteWorkspaceRecord? {
+        remote.server.workspaces[InMemorySyncRemote.Key(userID: accountB, id: id)]
+    }
+
+    func testImportRevivesAPairDeletedInTheAccount() async throws {
+        try Kit.insertWorkspace(container)
+        try Kit.insertWord(container, russian: "гость", polish: "gosc")
+        try Kit.insertFolder(container, name: "a1.food", id: setFolderID)
+        try mutate(WordFolder.self) { $0.catalogSetRawValue = "a1.food" }
+        let oldLive = UUID(), oldDead = UUID()
+        remote.seed(
+            workspaces: [Kit.remoteWorkspace(updatedAt: synced, deletedAt: synced)],
+            words: [Kit.remoteWord(id: oldLive, term: "old", translation: "старый", updatedAt: synced),
+                    Kit.remoteWord(id: oldDead, term: "dead", translation: "мертвый", updatedAt: synced, deletedAt: synced)],
+            folders: [RemoteFolderRecord(id: setFolderID, userID: accountB, workspaceID: pairID, name: "a1.food",
+                                         sortOrder: 0, createdAt: synced, updatedAt: synced, deletedAt: synced,
+                                         catalogSet: "a1.food")])
+        let before = remote.server
+        let (store, _) = try makeStore()
+
+        store.accountDidChange(accountBAuth)
+        store.confirmLinkToCurrentAccount()
+        await waitForSynced(store)
+
+        XCTAssertEqual(try Kit.workspaces(container).filter { $0.id == pairID }.map { $0.deletedAt == nil }, [true])
+        XCTAssertEqual(try Kit.words(container).filter(\.isActive).map(\.polish).sorted(), ["gosc", "old"])
+        XCTAssertEqual(try Kit.folders(container).first { $0.id == setFolderID }?.deletedAt, nil)
+        XCTAssertNil(serverWorkspace(pairID)?.deletedAt)
+        XCTAssertNotNil(serverWorkspace(pairID))
+        XCTAssertNil(remote.server.folders[InMemorySyncRemote.Key(userID: accountB, id: setFolderID)]?.deletedAt)
+        XCTAssertTrue(remote.server.words.values.contains { $0.term == "gosc" && $0.deletedAt == nil })
+        for id in [oldLive, oldDead] {
+            let key = InMemorySyncRemote.Key(userID: accountB, id: id)
+            XCTAssertEqual(remote.server.words[key], before.words[key], "old server words are not modified")
+        }
+        XCTAssertEqual(state.load().importedWorkspaceIDs, [])
+    }
+
+    func testImportDoesNotReviveAPairAlreadyDeletedLocally() async throws {
+        try Kit.insertWorkspace(container, deletedAt: t0)
+        try Kit.insertWorkspace(container, term: "de", translation: "ru")
+        try Kit.insertWord(container, polish: "haus", workspace: WorkspaceID.make(term: "de", translation: "ru"))
+        remote.seed(workspaces: [Kit.remoteWorkspace(updatedAt: synced, deletedAt: synced)])
+        let (store, _) = try makeStore()
+
+        store.accountDidChange(accountBAuth)
+        XCTAssertNotNil(store.linkChoice)
+        store.confirmLinkToCurrentAccount()
+        await waitForSynced(store)
+
+        XCTAssertNotNil(try Kit.workspaces(container).first { $0.id == pairID }?.deletedAt)
+        let pushedLive = remote.upsertedWorkspaceBatches.flatMap { $0 }.filter { $0.id == pairID && $0.deletedAt == nil }
+        XCTAssertTrue(pushedLive.isEmpty, "a pair deleted before the import is never revived")
+    }
+
+    /// Scope decision: only guest (never synced) pairs are covered; a pair linked to another account follows the normal rule.
+    func testImportDoesNotReviveAPairLinkedToAnotherAccount() async throws {
+        try Kit.insertWorkspace(container, syncedAt: synced)
+        try Kit.insertWord(container, polish: "kot", syncedAt: synced)
+        try state.save(SyncState(linkedAccountID: accountA, capabilityVersion: SyncEngine.capabilityVersion))
+        remote.seed(workspaces: [Kit.remoteWorkspace(updatedAt: synced, deletedAt: synced)])
+        let (store, _) = try makeStore()
+
+        store.accountDidChange(accountBAuth)
+        store.confirmLinkToCurrentAccount()
+        await waitForSynced(store)
+
+        XCTAssertNotNil(try Kit.workspaces(container).first { $0.id == pairID }?.deletedAt)
+        XCTAssertEqual(state.load().importedWorkspaceIDs, [])
+    }
+
+    func testLinkWithoutPopupRecordsNoImportedWorkspaces() async throws {
+        try Kit.insertWorkspace(container)
+        let (store, _) = try makeStore()
+
+        store.accountDidChange(accountBAuth)
+
+        XCTAssertNil(store.linkChoice, "no active words: no popup")
+        XCTAssertEqual(state.load().linkedAccountID, accountB)
+        XCTAssertTrue(state.load().importedWorkspaceIDs.isEmpty)
+        await waitForSynced(store)
+    }
+
     func testFailedReplaceKeepsTheChoiceOpen() async throws {
         try unsyncedGuest()
         let flaky = FlakyState(inner: state)

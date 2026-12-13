@@ -109,9 +109,13 @@ actor SwiftDataSyncStore {
     /// Resets per-row sync state for a new link. Clean, previously synced rows get the sentinel
     /// (the account's version wins unless the account lacks the row); every other row gets nil
     /// (real local changes: uploaded and merged by last write). Existing sentinels stay.
-    nonisolated func prepareLink() throws {
+    /// Returns the ids of live, never-synced (guest) workspaces, for an «Import» link.
+    @discardableResult
+    nonisolated func prepareLink() throws -> Set<UUID> {
         let context = makeContext()
+        var guestWorkspaceIDs: Set<UUID> = []
         for workspace in try context.fetch(FetchDescriptor<Workspace>()) {
+            if workspace.deletedAt == nil, workspace.serverUpdatedAt == nil { guestWorkspaceIDs.insert(workspace.id) }
             workspace.serverUpdatedAt = Self.linkedState(workspace.serverUpdatedAt, dirty: workspace.isSyncDirty)
         }
         for word in try context.fetch(FetchDescriptor<Word>()) {
@@ -129,6 +133,7 @@ actor SwiftDataSyncStore {
         // The log is append-only: every entry goes up again to the new account (duplicates ignored).
         for entry in try context.fetch(FetchDescriptor<ReviewLogEntry>()) { entry.uploadedAt = nil }
         try save(context)
+        return guestWorkspaceIDs
     }
 
     /// Active words and whether every row is already on a server (stamped, not sentinel, not dirty;
@@ -222,7 +227,8 @@ actor SwiftDataSyncStore {
 
     // MARK: Apply (pull)
 
-    func applyWorkspaces(_ rows: [ValidatedRemoteWorkspace], linkedAt: Date? = nil) throws -> SyncApplyResult {
+    func applyWorkspaces(_ rows: [ValidatedRemoteWorkspace], linkedAt: Date? = nil,
+                         reviving: Set<UUID> = []) throws -> SyncApplyResult {
         guard !rows.isEmpty else { return SyncApplyResult() }
         let context = makeContext()
         var seen = SeenRows()
@@ -234,6 +240,13 @@ actor SwiftDataSyncStore {
         }
         var result = SyncApplyResult()
         for remote in rows {
+            // The user chose Import: the live pair overrides the account's tombstone; the next push revives it.
+            // shortcut: with duplicate rows per id only the live one is kept; dedupe rows if duplicates appear in practice
+            if remote.deletedAt != nil, reviving.contains(remote.id),
+               let live = workspaces.first(where: { $0.id == remote.id && $0.deletedAt == nil }) {
+                live.updatedAt = now()
+                continue
+            }
             let local = byID[remote.id]
             switch RemoteMergePolicy.decide(local: local?.localRecordState(linkedAt: linkedAt), remote: remote) {
             case .insert, .insertTombstone:

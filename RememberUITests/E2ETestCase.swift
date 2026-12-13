@@ -16,7 +16,7 @@ class E2ETestCase: XCTestCase {
 
     /// Mirrors the app-side `UITestSyncState` (a network-free sync server model).
     enum SyncState: String {
-        case empty, remoteVocabulary, failsOnce, linkedToOtherAccount, linkedToTestAccount, linkedFailsOnce, linkedToOtherAccountSynced, syncedThenRemoteChanges, remoteWorkspaces
+        case empty, remoteVocabulary, failsOnce, linkedToOtherAccount, linkedToTestAccount, linkedFailsOnce, linkedToOtherAccountSynced, syncedThenRemoteChanges, remoteWorkspaces, deletedPairOnServer
     }
 
     /// Mirrors the app-side `UITestCatalog` (the bundled word catalog source; default none).
