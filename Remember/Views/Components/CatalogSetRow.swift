@@ -42,13 +42,7 @@ struct CatalogSetRowLabel: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
         layout {
-            Image(systemName: summary.set.topic.catalogSymbol)
-                .font(.body)
-                .fontWeight(.medium)
-                .foregroundStyle(Color.appInk)
-                .frame(width: tile, height: tile)
-                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                .accessibilityHidden(true)
+            IconTile(summary.set.topic.catalogSymbol, size: tile, font: .body)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(verbatim: summary.set.topic.title)
                     .font(.body)

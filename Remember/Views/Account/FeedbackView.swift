@@ -70,7 +70,7 @@ struct FeedbackView: View {
     private var signedOutState: some View {
         ScrollView {
             VStack(spacing: AppSpacing.m) {
-                iconTile("bubble.left.and.text.bubble.right", background: .appAccentSoft, tint: .appInk)
+                IconTile("bubble.left.and.text.bubble.right", size: tileSize, font: .largeTitle, radius: AppRadius.card)
                     .padding(.top, AppSpacing.s)
                 Text("Sign in to send feedback")
                     .font(.title3.bold())
@@ -91,16 +91,6 @@ struct FeedbackView: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("feedbackSignedOut")
         }
-    }
-
-    private func iconTile(_ systemName: String, background: Color, tint: Color) -> some View {
-        Image(systemName: systemName)
-            .font(.largeTitle)
-            .fontWeight(.medium)
-            .foregroundStyle(tint)
-            .frame(width: tileSize, height: tileSize)
-            .background(background, in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
-            .accessibilityHidden(true)
     }
 
     // MARK: - Form
@@ -367,7 +357,7 @@ struct FeedbackView: View {
 
     private func sentState(fileCount: Int) -> some View {
         VStack(spacing: AppSpacing.m) {
-            iconTile("checkmark", background: .appMasterySurface, tint: .appMastery)
+            IconTile("checkmark", size: tileSize, font: .largeTitle, radius: AppRadius.card, background: .appMasterySurface, glyph: .appMastery)
             Text("Thank you!")
                 .font(.title3.bold())
                 .foregroundStyle(Color.appInk)
