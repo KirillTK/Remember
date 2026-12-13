@@ -278,6 +278,20 @@ class E2ETestCase: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: E2ETestCase.defaultTimeout), "Account sheet did not open")
     }
 
+    /// Opens the add-word sheet from the Dictionary toolbar and returns its source field.
+    @MainActor
+    @discardableResult
+    func openAddWord() -> XCUIElement {
+        let button = element("addWordButton")
+        let source = element("sourceField")
+        waitForHittable(button)
+        button.tap()
+        // On a cold CI simulator (the shard's first test) the first tap can be swallowed; tap once more.
+        if !source.waitForExistence(timeout: Self.firstTapRetryDelay), button.isHittable { button.tap() }
+        XCTAssertTrue(source.waitForExistence(timeout: E2ETestCase.defaultTimeout), "sourceField did not appear")
+        return source
+    }
+
     /// Leaves a pushed screen through its back button (the first navigation-bar button).
     @MainActor
     func goBack(file: StaticString = #filePath, line: UInt = #line) {

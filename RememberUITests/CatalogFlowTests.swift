@@ -21,16 +21,6 @@ final class CatalogFlowTests: E2ETestCase {
                 file: file, line: line)
     }
 
-    @MainActor
-    func testDayOneWithCatalogShowsNewWordsPlan() {
-        launch(.catalogStart, catalog: .sample)
-        waitForToday()
-        waitForLabel(element("todaySplitNew"), equals: "5 новых")
-        XCTAssertFalse(element("todayEmptyTitle").exists, "a pair with a catalog has a plan on day 1")
-        let start = element("practiceStartButton")
-        waitForEnabled(start)
-        XCTAssertEqual(start.label, "Начать")
-    }
 
     /// Sets are virtual rows: every topic is listed (empty ones too), a row opens the Set screen and
     /// never filters the Dictionary.
@@ -105,10 +95,14 @@ final class CatalogFlowTests: E2ETestCase {
                       "an own word follows the intro")
     }
 
+    /// Day 1 with a catalog has a plan; Undo brings the card back, and Known again commits when the
+    /// session is left while the banner is still up.
     @MainActor
-    func testIKnowItUndoRestoresTheCard() {
+    func testIKnowItUndoRestoresTheCardAndLeavingCommits() {
         launch(.catalogStart, catalog: .sample, undoSeconds: Self.catalogUndoSeconds)
         waitForToday()
+        waitForLabel(element("todaySplitNew"), equals: "5 новых")
+        XCTAssertFalse(element("todayEmptyTitle").exists, "a pair with a catalog has a plan on day 1")
         tap("practiceStartButton")
         waitForIntro(containing: "woda")
         tap("catalogKnownButton")
@@ -119,6 +113,14 @@ final class CatalogFlowTests: E2ETestCase {
         XCTAssertTrue(element("catalogUndoBanner").wait(for: \.exists, toEqual: false, timeout: Self.defaultTimeout),
                       "the banner disappears after Undo")
         waitForIntro(containing: "woda")
+
+        tap("catalogKnownButton")
+        XCTAssertTrue(element("catalogUndoBanner").waitForExistence(timeout: Self.defaultTimeout),
+                      "the undo banner appears again")
+        goBack()
+        waitForDictionary()
+        XCTAssertTrue(app.staticTexts["woda"].waitForExistence(timeout: Self.defaultTimeout),
+                      "leaving the session commits the known word")
     }
 
     /// Known on the very last card: the guided session waits for the undo banner instead of moving
@@ -138,20 +140,6 @@ final class CatalogFlowTests: E2ETestCase {
         waitForIntro(containing: "woda")
     }
 
-    @MainActor
-    func testIKnowItCommitsWhenLeavingTheSession() {
-        launch(.catalogStart, catalog: .sample, undoSeconds: Self.catalogUndoSeconds)
-        waitForToday()
-        tap("practiceStartButton")
-        waitForIntro(containing: "woda")
-        tap("catalogKnownButton")
-        XCTAssertTrue(element("catalogUndoBanner").waitForExistence(timeout: Self.defaultTimeout),
-                      "the undo banner appears")
-        goBack()
-        waitForDictionary()
-        XCTAssertTrue(app.staticTexts["woda"].waitForExistence(timeout: Self.defaultTimeout),
-                      "leaving the session commits the known word")
-    }
 
     @MainActor
     func testAccountTopicsRowSavesSelection() {

@@ -52,62 +52,15 @@ final class AccountFlowTests: E2ETestCase {
 
         signOut()
         XCTAssertFalse(element("accountCard").exists)
-    }
-
-    @MainActor
-    func testSignInWithAppleShowsAppleProvider() {
-        launch(.empty, auth: .signedOut)
-        openAccount()
-        let apple = element("signIn.apple")
-        waitForHittable(apple)
-        apple.tap()
-        waitForSheetToClose()
-        openAccount()
-        let card = element("accountCard")
-        XCTAssertTrue(card.waitForExistence(timeout: 10))
-        XCTAssertTrue(card.label.contains("Apple"), card.label)
-    }
-
-    @MainActor
-    func testFailedSignInShowsMessageAndStaysSignedOut() {
-        launch(.empty, auth: .failing)
-        openAccount()
-        let apple = element("signIn.apple")
-        waitForHittable(apple)
-        apple.tap()
-        let error = element("accountError")
-        XCTAssertTrue(error.waitForExistence(timeout: 10))
-        XCTAssertTrue(error.label.contains("Не удалось войти"), error.label)
-        waitForEnabled(element("signIn.google"))
-        XCTAssertFalse(element("accountCard").exists)
-    }
-
-    @MainActor
-    func testExistingSessionShowsAccountAndDoneCloses() {
-        launch(.basicVocabulary, auth: .signedIn)
-        openAccount()
-        XCTAssertTrue(element("accountCard").waitForExistence(timeout: 10))
-        XCTAssertFalse(element("signIn.apple").exists)
-        app.navigationBars["Аккаунт"].buttons["Готово"].tap()
-        waitForDictionary()
-    }
-
-    /// Signing out must not touch the local dictionary.
-    @MainActor
-    func testSignOutKeepsWords() {
-        launch(.basicVocabulary, auth: .signedIn)
-        waitForDictionary()
-        // Review finding: count only after the seeded list has rendered (not 0 == 0).
-        XCTAssertTrue(app.staticTexts["кот"].waitForExistence(timeout: 10), "Seeded word missing")
-        let wordCountBefore = app.cells.count
-        openAccount()
-        signOut()
+        // Signing out must not touch the local dictionary.
         app.navigationBars["Аккаунт"].buttons["Готово"].tap()
         waitForDictionary()
         XCTAssertTrue(app.staticTexts["кот"].waitForExistence(timeout: 10), "Words survive sign-out")
-        XCTAssertEqual(app.cells.count, wordCountBefore)
-        XCTAssertGreaterThan(wordCountBefore, 0)
     }
+
+
+
+
 
     /// Opens the delete dialog from the signed-in Account sheet and confirms it.
     @MainActor

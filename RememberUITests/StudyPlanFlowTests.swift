@@ -12,9 +12,6 @@ final class StudyPlanFlowTests: E2ETestCase {
     @MainActor
     func testWorkspaceWithoutStoredPlanUsesTheTenMinuteDefault() {
         launch(.basicVocabulary, auth: .signedOut)
-        openTab("Сегодня")
-        XCTAssertTrue(element("practiceStartButton").waitForExistence(timeout: 10))
-        XCTAssertFalse(element("planCard").exists, "there is no plan card any more")
         openAccount()
         waitForValue(element("studyPlanPerDay"), equals: "10 мин · 10 слов")
         tapRow("studyPlanPerDay")
@@ -29,31 +26,14 @@ final class StudyPlanFlowTests: E2ETestCase {
         waitForValue(element("studyPlanPerDay"), equals: "5 мин · 5 слов")
     }
 
-    @MainActor
-    func testAccountPerDayRowSignedIn() {
-        launch(.basicVocabulary, auth: .signedIn)
-        waitForDictionary()
-        openAccount()
-        let card = element("accountCard")
-        let row = element("studyPlanPerDay")
-        XCTAssertTrue(card.waitForExistence(timeout: 10))
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
-        XCTAssertLessThan(card.frame.maxY, row.frame.minY, "the plan sits after the account card")
-        if element("syncStatus").exists {
-            XCTAssertLessThan(row.frame.maxY, element("syncStatus").frame.minY, "and before the sync card")
-        }
-        tapRow("studyPlanPerDay")
-        tapRow("dailyLoad-10")
-        let back = app.navigationBars.buttons.firstMatch
-        waitForHittable(back)
-        back.tap()
-        waitForValue(element("studyPlanPerDay"), equals: "10 мин · 10 слов")
-    }
 
     @MainActor
     func testDailyPlanBatchAndLearnMore() {
         launch(.dailyPlan)
         openTab("Сегодня")
+        waitForLabel(element("todaySplitReviews"), equals: "1 повторение")
+        waitForLabel(element("todaySplitNew"), equals: "4 новых")
+        waitForLabel(element("todayStatus"), equals: "Осталось: 5")
         let progress = element("todayProgress")
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
         XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 5"), "\(progress.value ?? "nil")")

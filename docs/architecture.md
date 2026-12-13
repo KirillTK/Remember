@@ -238,10 +238,11 @@ time (`35F9.1`, `GameClock`), and the collected data. App Store Connect answers 
   `UITEST_CATALOG`, `UITEST_UNDO_SECONDS`, `UITEST_FEEDBACK`, `UITEST_GAMES` (see
   `Services/UITestSupport/`). New fixtures get unit tests. Typed E2E input must be ASCII.
 - Manual only: network translation, camera, OCR, device-only behavior.
-- CI (`.github/workflows/ci.yml`): macOS jobs pin one image, bump all at once. E2E is built once and
-  sharded; the `dictionary` shard is the catch-all, and moving a class to a named shard means adding it
+- CI (`.github/workflows/ci.yml`): macOS jobs pin one image, bump all at once. A run uses at most 5
+  macOS jobs (the free plan's concurrency): build-and-test also builds the E2E products, then 4 shards;
+  the `dictionary` shard is the catch-all, and moving a class to a named shard means adding it
   to that shard's `-only-testing` and to `dictionary`'s `-skip-testing`
-  (`.github/scripts/check-e2e-shards.sh` enforces it). Keep shards under ~18 tests.
+  (`.github/scripts/check-e2e-shards.sh` enforces it). Balance shards by CI time (~18 min each).
 - On PRs, E2E is skipped for docs-only changes or the `skip-e2e` label; `e2e:<shard>` labels select
-  shards. `ci-passed` is the single required check (`.github/rulesets/main.json`).
+  shards. Pushes to main skip E2E; the full suite runs nightly (schedule) and on manual runs. `ci-passed` is the single required check (`.github/rulesets/main.json`).
 - Follow-up: on-device FSRS optimizer over the review log, per-user retention, fuzz, log retention.

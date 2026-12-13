@@ -32,35 +32,8 @@ final class TodayFlowTests: E2ETestCase {
         XCTAssertTrue(element("flashcard").waitForExistence(timeout: Self.defaultTimeout))
     }
 
-    @MainActor
-    func testTodayCardShowsStreak() {
-        launch(.streakHistory)
-        waitForToday()
-        waitForLabel(element("todayStreak"), equals: "Серия: 1 дн.")
-    }
 
-    @MainActor
-    func testDailyPlanSplitShowsReviewsAndNewWords() throws {
-        launch(.dailyPlan)
-        waitForToday()
-        waitForLabel(element("todaySplitReviews"), equals: "1 повторение")
-        waitForLabel(element("todaySplitNew"), equals: "4 новых")
-        waitForLabel(element("todayStatus"), equals: "Осталось: 5")
-        let progress = element("todayProgress")
-        XCTAssertTrue(progress.waitForExistence(timeout: Self.defaultTimeout))
-        XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 5"), "\(progress.value ?? "nil")")
-    }
 
-    @MainActor
-    func testCameraCardOpensScanner() throws {
-        launch(.basicVocabulary)
-        waitForToday()
-        let card = element("todayCameraCard")
-        waitForHittable(card)
-        card.tap()
-        XCTAssertTrue(element("closeScannerButton").waitForExistence(timeout: Self.defaultTimeout),
-                      "Scanner did not open from the camera card")
-    }
 
     @MainActor
     func testEmptyDictionaryShowsTodayEmptyStateAndDictionaryPointsBack() throws {

@@ -8,6 +8,9 @@ on:
     # labeled/unlabeled: toggling the skip-e2e label re-runs CI (see Change scope).
     types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
+  # Full E2E on main once a night: pushes to main skip E2E (the PR already ran it).
+  schedule:
+    - cron: '0 3 * * *'
 
 permissions:
   contents: read
@@ -17,17 +20,21 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALL_CLEANUP: 1
 
+# The event is part of the group so a push to main does not replace a queued nightly run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Decides whether the E2E jobs run and checks the shard layout. PRs skip E2E with the
   # skip-e2e label (read live from the API, so re-runs see the current labels) or when every
-  # changed path is documentation (.github/scripts/e2e-needed.sh). Push and manual runs always
-  # run E2E. Any failure here leaves run_e2e empty, which fails ci-passed.
-  # e2e:<shard> labels (e.g. e2e:dictionary) limit a PR run to those shards; without them,
-  # or on push/manual runs, every shard runs. An unknown e2e:* label fails this job.
+  # changed path is documentation (.github/scripts/e2e-needed.sh). Pushes to main skip E2E: the
+  # PR ran it and branch-freshness keeps PRs close to main; the nightly schedule and manual runs
+  # run every shard. Free accounts get 5 concurrent macOS jobs, and re-running E2E on every merge
+  # left jobs "not acquired by Runner" (Dec 2026). Any failure here leaves run_e2e empty, which
+  # fails ci-passed.
+  # e2e:<shard> labels (e.g. e2e:dictionary) limit a PR run to those shards; without them every
+  # shard runs. An unknown e2e:* label fails this job.
   changes:
     name: Change scope
     runs-on: ubuntu-latest
@@ -62,7 +69,9 @@ jobs:
         run: |
           set -euo pipefail
           SHARDS=all
-          if [ "$EVENT" != "pull_request" ]; then
+          if [ "$EVENT" = "push" ]; then
+            RUN=false; WHY="push to main (E2E ran on the PR; full suite nightly)"
+          elif [ "$EVENT" != "pull_request" ]; then
             RUN=true; WHY="$EVENT always runs E2E"
           else
             # Current labels, not the event payload: a re-run after removing the label must run E2E.
@@ -93,79 +102,17 @@ jobs:
           echo "e2e_shards=$SHARDS" >> "$GITHUB_OUTPUT"
           if [ "$RUN" = "true" ]; then echo "::notice::E2E runs: $WHY"; else echo "::notice::E2E skipped: $WHY"; fi
 
+  # One macOS job builds the app and the UI-test runner (RememberE2E builds the same targets as
+  # the Remember scheme), packs the E2E products for the shards when E2E runs, then runs the unit
+  # tests. A separate E2E build job started the shards ~5 min earlier but cost a 7th macOS job,
+  # above the free plan's 5 concurrent macOS jobs.
   build-and-test:
     name: Build & unit tests
+    needs: changes
     # Pinned image (not macos-latest) so the build and E2E jobs share an OS/Xcode family;
-    # bump deliberately in all three jobs together (docs/architecture.md › Tests and CI).
+    # bump deliberately in both jobs together (docs/architecture.md › Tests and CI).
     runs-on: macos-26
     timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Select latest stable Xcode
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-        with:
-          xcode-version: latest-stable
-
-      - name: Install XcodeGen and xcbeautify
-        run: brew install xcodegen xcbeautify
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Pick iPhone simulator
-        id: sim
-        run: echo "destination=$(.github/scripts/pick-simulator.sh)" >> "$GITHUB_OUTPUT"
-
-      # Builds the app and compiles the UI-test target without running it.
-      # Warnings-as-errors comes from project.yml (project-level settings), not command-line
-      # overrides: those would also reach Swift package targets, which Xcode builds with
-      # -suppress-warnings, and fail with "conflicting options".
-      - name: Build app (warnings as errors)
-        run: |
-          set -o pipefail
-          xcodebuild build-for-testing \
-            -project Remember.xcodeproj \
-            -scheme Remember \
-            -destination '${{ steps.sim.outputs.destination }}' \
-            -derivedDataPath DerivedData \
-            -onlyUsePackageVersionsFromResolvedFile \
-            CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
-
-      - name: Check localization keys
-        run: scripts/check-localization.sh DerivedData
-
-      - name: Run unit tests
-        run: |
-          set -o pipefail
-          xcodebuild test \
-            -project Remember.xcodeproj \
-            -scheme RememberUnitTests \
-            -destination '${{ steps.sim.outputs.destination }}' \
-            -derivedDataPath DerivedData \
-            -onlyUsePackageVersionsFromResolvedFile \
-            -resultBundlePath TestResults.xcresult \
-            CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
-
-      - name: Upload test results
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: TestResults
-          path: TestResults.xcresult
-          retention-days: 7
-
-  # Builds the app, the UI-test runner and the .xctestrun once; the shards download them and
-  # run test-without-building. Separate from build-and-test so the shards start without
-  # waiting for the unit tests (a needs dependency waits for the whole job).
-  e2e-build:
-    name: E2E build
-    needs: changes
-    if: needs.changes.outputs.run_e2e == 'true'
-    runs-on: macos-26
-    timeout-minutes: 25
     outputs:
       xcode: ${{ steps.xcode.outputs.version }}
     steps:
@@ -194,8 +141,12 @@ jobs:
         id: sim
         run: echo "destination=$(.github/scripts/pick-simulator.sh)" >> "$GITHUB_OUTPUT"
 
-      # No CODE_SIGNING_ALLOWED=NO here: UI-test runners need default ad-hoc simulator signing.
-      - name: Build E2E products
+      # Warnings-as-errors comes from project.yml (project-level settings), not command-line
+      # overrides: those would also reach Swift package targets, which Xcode builds with
+      # -suppress-warnings, and fail with "conflicting options".
+      # No CODE_SIGNING_ALLOWED=NO: UI-test runners need default ad-hoc simulator signing, and
+      # the unit-test step must use the same settings to reuse this build.
+      - name: Build app and E2E products (warnings as errors)
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
@@ -205,10 +156,15 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             | xcbeautify --renderer github-actions
 
+      - name: Check localization keys
+        run: scripts/check-localization.sh DerivedData
+
       # tar keeps executable bits and bundle structure (upload-artifact's zip drops permissions).
       # The whole Products directory is packed (app, UI-test runner, embedded frameworks and the
       # __TESTROOT__-relative xctestrun) rather than picking bundles, so nothing a run needs is missed.
+      # Packed before the unit tests add their bundle to Products.
       - name: Package E2E products
+        if: needs.changes.outputs.run_e2e == 'true'
         run: |
           set -euo pipefail
           cd DerivedData/Build/Products
@@ -218,6 +174,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE/e2e-products.tgz"
 
       - name: Upload E2E products
+        if: needs.changes.outputs.run_e2e == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-products
@@ -227,22 +184,42 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-  # Shards run prebuilt products from e2e-build. `dictionary` is the catch-all: everything not
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Remember.xcodeproj \
+            -scheme RememberUnitTests \
+            -destination '${{ steps.sim.outputs.destination }}' \
+            -derivedDataPath DerivedData \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -resultBundlePath TestResults.xcresult \
+            | xcbeautify --renderer github-actions
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TestResults
+          path: TestResults.xcresult
+          retention-days: 7
+
+  # Shards run prebuilt products from build-and-test. `dictionary` is the catch-all: everything not
   # listed in another shard, so new test classes are never left unrun. To move a class into a
   # named shard, add it to that shard's -only-testing list AND to dictionary's -skip-testing
   # list; .github/scripts/check-e2e-shards.sh (Change scope) enforces this.
-  # Balanced by test count: on CI every test costs ~1 min (app launch + ~4-5 s per tap) and a
-  # shard spends ~7 min on boot, download, warm-up and xcodebuild start before the first test,
-  # so a shard holds at most ~18 tests to stay well under its 30-minute timeout (Dec 2026).
-  # practice = Flashcards + Quiz + Today + GuidedSession + StreakCalendar (15);
-  # workspace = Workspace + Account (19); study = StudyProgress + StudyPlan + Games (15);
-  # catalog = Catalog + Sync (17); dictionary = everything else (13).
+  # Four shards: with build-and-test that is 5 macOS jobs, the free plan's concurrency limit.
+  # Balanced by CI time from the shard logs (Dec 2026, ~16-18 min of tests each; a shard also
+  # spends ~6 min on boot, download, warm-up and xcodebuild start, hence the 35-minute timeout):
+  # practice = Flashcards + Quiz + Today + GuidedSession + StreakCalendar + Catalog (20);
+  # workspace = Workspace + Account (16); study = StudyProgress + StudyPlan + Games + Sync (17);
+  # dictionary = everything else (16).
   e2e:
     name: E2E (${{ matrix.shard.name }})
-    needs: [changes, e2e-build]
+    needs: [changes, build-and-test]
     if: needs.changes.outputs.run_e2e == 'true'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -254,6 +231,7 @@ jobs:
               -only-testing:RememberUITests/TodayFlowTests
               -only-testing:RememberUITests/GuidedSessionFlowTests
               -only-testing:RememberUITests/StreakCalendarFlowTests
+              -only-testing:RememberUITests/CatalogFlowTests
           - name: workspace
             selector: >-
               -only-testing:RememberUITests/WorkspaceFlowTests
@@ -263,9 +241,6 @@ jobs:
               -only-testing:RememberUITests/StudyProgressFlowTests
               -only-testing:RememberUITests/StudyPlanFlowTests
               -only-testing:RememberUITests/GamesFlowTests
-          - name: catalog
-            selector: >-
-              -only-testing:RememberUITests/CatalogFlowTests
               -only-testing:RememberUITests/SyncFlowTests
           - name: dictionary
             selector: >-
@@ -303,7 +278,7 @@ jobs:
         if: steps.pick.outputs.run == 'true'
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
-          xcode-version: ${{ needs.e2e-build.outputs.xcode }}
+          xcode-version: ${{ needs.build-and-test.outputs.xcode }}
 
       - name: Pick iPhone simulator
         if: steps.pick.outputs.run == 'true'
@@ -506,7 +481,7 @@ jobs:
     # always(), not !cancelled(): a skipped required check counts as passing, so a cancelled
     # run must still report a red ci-passed. A superseding run reports its own result.
     if: always()
-    needs: [changes, build-and-test, e2e-build, e2e, backend-checks, branch-freshness]
+    needs: [changes, build-and-test, e2e, backend-checks, branch-freshness]
     runs-on: ubuntu-latest
     steps:
       - name: Require all jobs to succeed
@@ -516,14 +491,14 @@ jobs:
         run: |
           echo "$NEEDS"
           # branch-freshness only runs on pull_request; elsewhere it is legitimately skipped.
-          # e2e-build/e2e may be skipped only when Change scope decided so (run_e2e == "false");
+          # e2e may be skipped only when Change scope decided so (run_e2e == "false");
           # a skip caused by a failed dependency (run_e2e "true" or missing) fails the check.
           echo "$NEEDS" | jq -e --arg event "$EVENT" '
             (.changes.outputs.run_e2e // "") as $run_e2e
             | to_entries | all(
                 .value.result == "success"
                 or (.key == "branch-freshness" and .value.result == "skipped" and $event != "pull_request")
-                or ((.key == "e2e-build" or .key == "e2e") and .value.result == "skipped" and $run_e2e == "false"))
+                or (.key == "e2e" and .value.result == "skipped" and $run_e2e == "false"))
           ' > /dev/null || { echo "::error::A required job did not succeed"; exit 1; }
           if [ "$(echo "$NEEDS" | jq -r '.changes.outputs.run_e2e // ""')" = "false" ]; then
             echo "::notice::E2E intentionally skipped (see Change scope)"
