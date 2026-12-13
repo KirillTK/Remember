@@ -16,6 +16,66 @@ final class SwiftDataSyncStoreTests: XCTestCase {
         try Kit.insertWorkspace(container)
     }
 
+    // MARK: localSummary and replaceAllLocalData
+
+    /// Makes the setUp workspace clean (it starts dirty).
+    private func cleanWorkspaces() throws {
+        let context = ModelContext(container)
+        for workspace in try context.fetch(FetchDescriptor<Workspace>()) {
+            workspace.serverUpdatedAt = workspace.lastModifiedAt
+        }
+        try context.save()
+    }
+
+    func testLocalSummaryCountsActiveWordsAndDetectsEveryUnsyncedKind() throws {
+        let synced = t0.addingTimeInterval(-600)
+        try cleanWorkspaces()
+        try Kit.insertWord(container, polish: "clean", syncedAt: synced)
+        try Kit.insertWord(container, polish: "gone", syncedAt: synced, deletedAt: synced)
+        var summary = try store.localSummary()
+        XCTAssertEqual(summary.activeWords, 1, "tombstones are not counted")
+        XCTAssertTrue(summary.fullySynced)
+
+        let dirty = try Kit.insertWord(container, polish: "new")
+        XCTAssertFalse(try store.localSummary().fullySynced, "never synced")
+        try Kit.edit(container, dirty, at: t0) { $0.serverUpdatedAt = .distantPast }
+        XCTAssertFalse(try store.localSummary().fullySynced, "sentinel")
+        try Kit.edit(container, dirty, at: t0) { $0.serverUpdatedAt = synced }
+        XCTAssertFalse(try store.localSummary().fullySynced, "edited since the server version")
+        try Kit.edit(container, dirty, at: synced) { $0.serverUpdatedAt = synced }
+        summary = try store.localSummary()
+        XCTAssertEqual(summary.activeWords, 2)
+        XCTAssertTrue(summary.fullySynced)
+
+        let log = ReviewLogEntry(wordID: dirty, workspaceID: WorkspaceID.legacy, mode: .flashcards,
+                                 transition: SRSEngine.transition(.good, from: SRSState(word: try XCTUnwrap(Kit.word(container, dirty))), now: t0),
+                                 rating: .good, affectsSchedule: true, reviewedAt: t0)
+        let context = ModelContext(container)
+        context.insert(log)
+        try context.save()
+        XCTAssertFalse(try store.localSummary().fullySynced, "a review log not uploaded")
+    }
+
+    func testReplaceAllLocalDataRefusesUnsyncedRowsUnlessAllowed() throws {
+        try Kit.insertWord(container, polish: "new")
+        XCTAssertFalse(try store.replaceAllLocalData(allowingUnsynced: false))
+        XCTAssertEqual(try Kit.words(container).count, 1, "nothing deleted")
+
+        XCTAssertTrue(try store.replaceAllLocalData(allowingUnsynced: true))
+        let context = ModelContext(container)
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Word>()).isEmpty)
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Workspace>()).isEmpty)
+    }
+
+    func testReplaceAllLocalDataDeletesTombstonesOfAFullySyncedStore() throws {
+        let synced = t0.addingTimeInterval(-600)
+        try cleanWorkspaces()
+        try Kit.insertWord(container, syncedAt: synced)
+        try Kit.insertWord(container, polish: "gone", syncedAt: synced, deletedAt: synced)
+        XCTAssertTrue(try store.replaceAllLocalData(allowingUnsynced: false))
+        XCTAssertTrue(try ModelContext(container).fetch(FetchDescriptor<Word>()).isEmpty)
+    }
+
     // MARK: prepareLink
 
     func testPrepareLinkGivesSentinelToCleanSyncedRowsAndNilToTheRest() throws {

@@ -425,6 +425,12 @@ enum UITestSyncState: String, CaseIterable, Sendable {
     case failsOnce
     /// Local data is linked to another account.
     case linkedToOtherAccount
+    /// Linked to the signed-in test account, empty server: words on the iPhone just sync (no popup).
+    case linkedToTestAccount
+    /// `linkedToTestAccount` whose first server call fails.
+    case linkedFailsOnce
+    /// Linked to another account, server as `remoteVocabulary`; with `syncedVocabulary` every local row is clean.
+    case linkedToOtherAccountSynced
     /// For the `syncedVocabulary` fixture: the server mirrors it, linked, and after the first
     /// successful cycle two newer server versions appear (`dom` deleted, `kot` renamed).
     case syncedThenRemoteChanges
@@ -445,8 +451,10 @@ enum UITestSyncState: String, CaseIterable, Sendable {
     func makeRemote(now: Date) -> InMemorySyncRemote {
         let remote = InMemorySyncRemote(currentUserID: Self.owner)
         switch self {
-        case .empty, .linkedToOtherAccount:
+        case .empty, .linkedToOtherAccount, .linkedToTestAccount:
             break
+        case .linkedFailsOnce:
+            remote.failNextCalls = 1
         case .remoteWorkspaces:
             let stamp = UITestFixture.truncatedToMillis(now.addingTimeInterval(-600))
             let german = WorkspaceID.make(term: "de", translation: "ru")
@@ -462,7 +470,7 @@ enum UITestSyncState: String, CaseIterable, Sendable {
                                         now: now, updatedAt: stamp)])
         case .failsOnce:
             remote.failNextCalls = 1
-        case .remoteVocabulary:
+        case .remoteVocabulary, .linkedToOtherAccountSynced:
             let stamp = UITestFixture.truncatedToMillis(now.addingTimeInterval(-600))
             remote.seed(
                 workspaces: [Self.workspaceRecord(now: now, updatedAt: stamp)],
@@ -512,8 +520,11 @@ enum UITestSyncState: String, CaseIterable, Sendable {
         switch self {
         case .empty, .remoteVocabulary, .failsOnce, .remoteWorkspaces:
             break
-        case .linkedToOtherAccount:
+        case .linkedToOtherAccount, .linkedToOtherAccountSynced:
             try? repository.save(SyncState(linkedAccountID: Self.otherAccountID,
+                                           capabilityVersion: SyncEngine.capabilityVersion))
+        case .linkedToTestAccount, .linkedFailsOnce:
+            try? repository.save(SyncState(linkedAccountID: Self.owner,
                                            capabilityVersion: SyncEngine.capabilityVersion))
         case .syncedThenRemoteChanges:
             let newest = UITestFixture.syncedWords(now: now).max { $0.syncedAt < $1.syncedAt }

@@ -91,9 +91,9 @@ final class AppLogTests: XCTestCase {
     }
 
     func testSyncEventsAndKeysMatchTheServerContract() {
-        let events: [LogEvent] = [.syncCompleted, .syncFailed, .syncRowsSkipped, .syncLinked, .syncAccountMismatch]
+        let events: [LogEvent] = [.syncCompleted, .syncFailed, .syncRowsSkipped, .syncLinked, .syncLinkChoice, .syncReplaced]
         XCTAssertEqual(events.map(\.rawValue),
-                       ["sync.completed", "sync.failed", "sync.rows_skipped", "sync.linked", "sync.account_mismatch"])
+                       ["sync.completed", "sync.failed", "sync.rows_skipped", "sync.linked", "sync.link_choice", "sync.replaced"])
         for event in events {
             XCTAssertNotNil(event.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
         }

@@ -9,6 +9,25 @@ final class SyncFlowTests: E2ETestCase {
         waitForDictionary()
     }
 
+    /// Taps a button of the root link-choice alert (system alerts expose labels, not ids).
+    @MainActor
+    private func tapAlert(_ label: String) {
+        let button = app.alerts.buttons[label].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: Self.defaultTimeout), "No alert button '\(label)'")
+        button.tap()
+    }
+
+    /// Signs in as a guest with words; the Account sheet closes and the import popup shows.
+    @MainActor
+    private func signInAsGuestWithWords() {
+        launch(.basicVocabulary, auth: .signedOut, sync: .remoteVocabulary)
+        openAccount()
+        let google = element("signIn.google")
+        waitForHittable(google)
+        google.tap()
+        XCTAssertTrue(app.alerts["Импортировать слова с этого iPhone?"].waitForExistence(timeout: Self.defaultTimeout))
+    }
+
     /// Polls the status line (label) until it contains `text`.
     @MainActor
     private func waitForStatus(containing text: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -20,11 +39,8 @@ final class SyncFlowTests: E2ETestCase {
 
     @MainActor
     func testSignInDownloadsAccountWords() {
-        launch(.basicVocabulary, auth: .signedOut, sync: .remoteVocabulary)
-        openAccount()
-        let google = element("signIn.google")
-        waitForHittable(google)
-        google.tap()
+        signInAsGuestWithWords()
+        tapAlert("Импортировать 5 слов")
         waitForDictionary()
 
         XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 20), "Account word missing")
@@ -42,6 +58,32 @@ final class SyncFlowTests: E2ETestCase {
         XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 10), "The member word must stay")
         XCTAssertTrue(app.staticTexts["сыр"].waitForNonExistence(timeout: Self.defaultTimeout),
                       "A word outside the folder is still shown")
+    }
+
+    @MainActor
+    func testGuestDontImportDeletesLocalWordsAfterConfirmation() {
+        signInAsGuestWithWords()
+        tapAlert("Не импортировать")
+        XCTAssertTrue(app.alerts["Удалить 5 слов с этого iPhone?"].waitForExistence(timeout: Self.defaultTimeout))
+        tapAlert("Удалить")
+        waitForDictionary()
+        XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 20), "Account word missing")
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                             object: app.staticTexts["дом"])
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: Self.defaultTimeout), .completed, "`дом` is still shown")
+    }
+
+    @MainActor
+    func testCancellingDeletionKeepsLocalWords() {
+        signInAsGuestWithWords()
+        tapAlert("Не импортировать")
+        XCTAssertTrue(app.alerts["Удалить 5 слов с этого iPhone?"].waitForExistence(timeout: Self.defaultTimeout))
+        tapAlert("Отмена")
+        XCTAssertTrue(app.alerts["Импортировать слова с этого iPhone?"].waitForExistence(timeout: Self.defaultTimeout))
+        tapAlert("Импортировать 5 слов")
+        waitForDictionary()
+        XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 20), "Account word missing")
+        XCTAssertTrue(app.staticTexts["дом"].exists, "Local word was lost")
     }
 
 
@@ -71,7 +113,7 @@ final class SyncFlowTests: E2ETestCase {
 
     @MainActor
     func testFailedSyncRecoversWithManualSync() {
-        launch(.basicVocabulary, auth: .signedIn, sync: .failsOnce)
+        launch(.basicVocabulary, auth: .signedIn, sync: .linkedFailsOnce)
         openAccount()
         waitForStatus(containing: "Не удалось синхронизировать")
         let syncNow = element("syncNowButton")
@@ -80,40 +122,28 @@ final class SyncFlowTests: E2ETestCase {
         waitForStatus(containing: "Синхронизировано")
     }
 
-    /// Cancelling the confirmation keeps sync paused; confirming it merges.
+    /// A restored session with another account's words shows the popup over the tabs.
     @MainActor
-    func testOtherLinkedAccountAsksBeforeMerging() {
+    func testOtherLinkedAccountAsksBeforeImporting() {
         launch(.basicVocabulary, auth: .signedIn, sync: .linkedToOtherAccount)
+        XCTAssertTrue(app.alerts["На этом iPhone слова другого аккаунта"].waitForExistence(timeout: Self.defaultTimeout))
+        tapAlert("Импортировать 5 слов")
         openAccount()
-        XCTAssertTrue(element("syncMismatch").waitForExistence(timeout: Self.defaultTimeout))
-        XCTAssertFalse(element("syncNowButton").exists, "no manual sync while paused")
-        let merge = element("syncMergeButton")
-        waitForEnabled(merge)
-        merge.tap()
-        let title = app.staticTexts["Объединить словари?"]
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Слова и папки с этого iPhone попадут в аккаунт, а слова аккаунта появятся на iPhone. Ничего не удаляется."].exists)
-        // iOS 26+ presents the dialog as a popover without the cancel button; tapping outside cancels.
-        let cancel = app.buttons["Отмена"]
-        if cancel.waitForExistence(timeout: 2) {
-            waitForHittable(cancel)
-            cancel.tap()
-        } else {
-            let dismissRegion = app.otherElements["PopoverDismissRegion"]
-            XCTAssertTrue(dismissRegion.waitForExistence(timeout: 5), "No way to cancel the merge dialog")
-            dismissRegion.tap()
-        }
-        XCTAssertTrue(title.waitForNonExistence(timeout: 10), "Dialog is still shown")
-        XCTAssertTrue(element("syncMismatch").exists)
-        XCTAssertFalse(element("syncNowButton").exists)
-
-        waitForEnabled(merge)
-        merge.tap()
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        let confirm = app.buttons["Объединить"]
-        waitForHittable(confirm)
-        confirm.tap()
         waitForStatus(containing: "Синхронизировано")
+    }
+
+    /// Every local row is already on the other account's server: no deletion warning.
+    @MainActor
+    func testOtherSyncedAccountReplacesWithoutConfirmation() {
+        launch(.syncedVocabulary, auth: .signedIn, sync: .linkedToOtherAccountSynced)
+        XCTAssertTrue(app.alerts["На этом iPhone слова другого аккаунта"].waitForExistence(timeout: Self.defaultTimeout))
+        tapAlert("Не импортировать")
+        waitForDictionary()
+        XCTAssertFalse(app.alerts["Удалить 5 слов с этого iPhone?"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 20), "Account word missing")
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                             object: app.staticTexts["дом"])
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: Self.defaultTimeout), .completed, "`дом` is still shown")
     }
 
 }

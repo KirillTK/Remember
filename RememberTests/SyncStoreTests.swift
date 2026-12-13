@@ -138,14 +138,115 @@ final class SyncStoreTests: XCTestCase {
     }
 
     func testFirstAccountLinksThenSyncs() async throws {
-        try Kit.insertWord(container, polish: "kot")
         let store = makeStore()
         store.accountDidChange(account)
         await waitForSynced(store)
         XCTAssertEqual(state.load().linkedAccountID, owner)
-        XCTAssertEqual(remote.server.words.count, 1)
         XCTAssertEqual(spy.events.filter { $0 == .syncLinked }.count, 1)
         XCTAssertEqual(spy.entries.first { $0.event == .syncLinked }?.properties[.relink], .bool(false))
+    }
+
+    // MARK: Link choice
+
+    private func makeUnsyncedGuest() throws {
+        try workspaces.load()
+        try Kit.insertWord(container, polish: "kot")
+    }
+
+    func testGuestWithWordsAsksBeforeLinkingAndStartsNoCycle() async throws {
+        try makeUnsyncedGuest()
+        let store = makeStore()
+        store.accountDidChange(account)
+        XCTAssertEqual(store.status, .accountMismatch)
+        XCTAssertEqual(store.linkChoice, SyncStore.LinkChoice(words: 1, fromOtherAccount: false, fullySynced: false))
+        XCTAssertTrue(store.isPresentingLinkChoice)
+        XCTAssertNil(state.load().linkedAccountID)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(remote.callCount, 0)
+    }
+
+    func testNoWordsLinksAutomaticallyForGuestAndOtherAccount() async throws {
+        let guest = makeStore()
+        guest.accountDidChange(account)
+        await waitForSynced(guest)
+        XCTAssertNil(guest.linkChoice)
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+
+        try state.save(SyncState(linkedAccountID: UUID(), capabilityVersion: SyncEngine.capabilityVersion))
+        let other = makeStore()
+        other.accountDidChange(account)
+        await waitForSynced(other)
+        XCTAssertFalse(other.isPresentingLinkChoice)
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+    }
+
+    func testImportClearsThePopupAndUploads() async throws {
+        try makeUnsyncedGuest()
+        let store = makeStore()
+        store.accountDidChange(account)
+        store.confirmLinkToCurrentAccount()
+        XCTAssertFalse(store.isPresentingLinkChoice)
+        XCTAssertNil(store.linkChoice)
+        await waitForSynced(store)
+        XCTAssertEqual(remote.server.words.count, 1)
+    }
+
+    func testDeclineWithUnsyncedRowsAsksToConfirmAndCancelReturnsToThePopup() async throws {
+        try makeUnsyncedGuest()
+        let store = makeStore()
+        store.accountDidChange(account)
+        store.declineImport()
+        await Task.yield()
+        XCTAssertTrue(store.isConfirmingDiscard)
+        XCTAssertEqual(try Kit.words(container).count, 1, "nothing deleted yet")
+        store.isPresentingLinkChoice = false
+        store.cancelDiscard()
+        XCTAssertFalse(store.isConfirmingDiscard)
+        await Task.yield()
+        XCTAssertTrue(store.isPresentingLinkChoice)
+        XCTAssertEqual(try Kit.words(container).count, 1)
+        XCTAssertNil(state.load().linkedAccountID)
+    }
+
+    func testConfirmDiscardReplacesLocalDataAndLinks() async throws {
+        try makeUnsyncedGuest()
+        remote.seed(workspaces: [Kit.remoteWorkspace(updatedAt: t0.addingTimeInterval(-60))])
+        let store = makeStore()
+        store.accountDidChange(account)
+        store.declineImport()
+        store.confirmDiscard()
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+        XCTAssertTrue(try Kit.words(container).isEmpty)
+        XCTAssertNil(workspaces.activeID, "the gate waits for the account's workspaces")
+        XCTAssertFalse(store.isPresentingLinkChoice)
+        XCTAssertFalse(store.isConfirmingDiscard)
+        await waitForSynced(store)
+        XCTAssertEqual(spy.entries.first { $0.event == .syncReplaced }?.properties[.relink], .bool(true))
+    }
+
+    func testFullySyncedOtherAccountCopyIsReplacedWithoutConfirmation() async throws {
+        try state.save(SyncState(linkedAccountID: UUID(), capabilityVersion: SyncEngine.capabilityVersion))
+        let stamp = t0.addingTimeInterval(-600)
+        let context = ModelContext(container)
+        for workspace in try context.fetch(FetchDescriptor<Workspace>()) { workspace.serverUpdatedAt = workspace.lastModifiedAt }
+        try context.save()
+        try Kit.insertWord(container, polish: "kot", syncedAt: stamp)
+        let store = makeStore()
+        store.accountDidChange(account)
+        XCTAssertEqual(store.linkChoice, SyncStore.LinkChoice(words: 1, fromOtherAccount: true, fullySynced: true))
+        store.declineImport()
+        XCTAssertFalse(store.isConfirmingDiscard)
+        XCTAssertTrue(try Kit.words(container).isEmpty)
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+    }
+
+    func testSigningOutClearsThePopup() throws {
+        try makeUnsyncedGuest()
+        let store = makeStore()
+        store.accountDidChange(account)
+        store.accountDidChange(nil)
+        XCTAssertFalse(store.isPresentingLinkChoice)
+        XCTAssertNil(store.linkChoice)
     }
 
     func testSameAccountAfterRelaunchDoesNotRelink() async throws {
@@ -168,7 +269,7 @@ final class SyncStoreTests: XCTestCase {
         await store.syncBeforeLeaving()
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertEqual(remote.callCount, 0)
-        XCTAssertEqual(spy.events.filter { $0 == .syncAccountMismatch }.count, 1)
+        XCTAssertEqual(spy.events.filter { $0 == .syncLinkChoice }.count, 1)
         XCTAssertFalse(store.canSyncNow)
         XCTAssertFalse(store.isLinkedToCurrentAccount, "the gate must not wait for a pull that never runs")
     }
@@ -462,10 +563,11 @@ final class SyncStoreTests: XCTestCase {
         XCTAssertFalse(spy.events.contains(.syncFailed))
     }
 
-    func testFinishedDeletionResetsSyncStateAndNextSignInLinksAutomatically() async throws {
+    func testFinishedDeletionResetsSyncStateAndNextSignInAsksBeforeUploading() async throws {
         try Kit.insertWord(container, polish: "kot")
         let store = makeStore()
         store.accountDidChange(account)
+        store.confirmLinkToCurrentAccount()
         await waitForSynced(store)
         XCTAssertEqual(state.load().linkedAccountID, owner)
         XCTAssertNotNil(state.load().lastSyncedAt)
@@ -482,20 +584,21 @@ final class SyncStoreTests: XCTestCase {
         let other = UUID()
         remote.currentUserID = other
         store.accountDidChange(AuthAccount(userID: other, email: nil, provider: .apple))
-        XCTAssertNotEqual(store.status, .accountMismatch)
+        XCTAssertEqual(store.status, .accountMismatch, "the words belong to no account now")
+        store.confirmLinkToCurrentAccount()
         await waitForSynced(store)
         XCTAssertEqual(state.load().linkedAccountID, other)
         XCTAssertEqual(remote.server.words.count, 1, "the local words are uploaded to the new account")
         XCTAssertEqual(remote.server.words.values.first?.userID, other)
         XCTAssertEqual(try Kit.words(container).count, 1)
         XCTAssertEqual(spy.events.filter { $0 == .syncLinked }.count, 2)
-        XCTAssertFalse(spy.events.contains(.syncAccountMismatch))
     }
 
     func testFailedDeletionResumesSyncForTheAccount() async throws {
         try Kit.insertWord(container, polish: "kot")
         let store = makeStore()
         store.accountDidChange(account)
+        store.confirmLinkToCurrentAccount()
         await waitForSynced(store)
         let linked = state.load()
         let calls = remote.callCount
@@ -591,7 +694,7 @@ final class SyncStoreTests: XCTestCase {
         XCTAssertEqual(SyncStore.text(for: .syncing), "Syncing…")
         XCTAssertEqual(SyncStore.text(for: .failed), "Couldn’t sync. We’ll try again later.")
         XCTAssertEqual(SyncStore.text(for: .accountMismatch),
-                       "The dictionary on this iPhone is linked to a different account. Sync is turned off.")
+                       "Choose what to do with the words on this iPhone. Sync is paused.")
         XCTAssertTrue(SyncStore.text(for: .synced(date)).hasPrefix("Synced: "))
         XCTAssertFalse(SyncStore.text(for: .unavailable).isEmpty)
         XCTAssertFalse(SyncStore.text(for: .signedOut).isEmpty)
@@ -678,6 +781,7 @@ final class SyncStoreTests: XCTestCase {
         }
         let store = makeStore(achievements: achievements)
         store.accountDidChange(account)
+        store.confirmLinkToCurrentAccount()
         await waitForSynced(store)
 
         XCTAssertNotNil(achievements.unlocked["w1"])
@@ -695,6 +799,7 @@ final class SyncStoreTests: XCTestCase {
                                            category: "future_cat", updatedAt: t0.addingTimeInterval(-60))])
         let store = makeStore()
         store.accountDidChange(account)
+        store.confirmLinkToCurrentAccount()
         await waitForSynced(store)
         remote.failAll = URLError(.timedOut)
         store.syncNow()
@@ -716,6 +821,6 @@ final class SyncStoreTests: XCTestCase {
         let uuidPattern = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
         XCTAssertNil(encoded.range(of: uuidPattern, options: .regularExpression), "log contains a uuid")
         XCTAssertTrue(spy.events.contains(.syncRowsSkipped))
-        XCTAssertTrue(spy.events.contains(.syncAccountMismatch))
+        XCTAssertTrue(spy.events.contains(.syncLinkChoice))
     }
 }

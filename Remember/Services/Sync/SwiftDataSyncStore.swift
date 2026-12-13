@@ -131,6 +131,42 @@ actor SwiftDataSyncStore {
         try save(context)
     }
 
+    /// Active words and whether every row is already on a server (stamped, not sentinel, not dirty;
+    /// review logs uploaded). One context.
+    nonisolated func localSummary() throws -> (activeWords: Int, fullySynced: Bool) {
+        try summary(in: makeContext())
+    }
+
+    private nonisolated func summary(in context: ModelContext) throws -> (activeWords: Int, fullySynced: Bool) {
+        let words = try context.fetch(FetchDescriptor<Word>())
+        func clean(_ stamp: Date?, dirty: Bool) -> Bool {
+            stamp != nil && stamp != Self.relinkSentinel && !dirty
+        }
+        var synced = try context.fetch(FetchDescriptor<Workspace>()).allSatisfy { clean($0.serverUpdatedAt, dirty: $0.isSyncDirty) }
+        synced = try synced && context.fetch(FetchDescriptor<WordFolder>()).allSatisfy { clean($0.serverUpdatedAt, dirty: $0.isSyncDirty) }
+        synced = synced && words.allSatisfy { clean($0.serverUpdatedAt, dirty: $0.isSyncDirty) }
+        synced = try synced && context.fetch(FetchDescriptor<FolderMembership>()).allSatisfy { clean($0.serverUpdatedAt, dirty: $0.isSyncDirty) }
+        synced = try synced && context.fetch(FetchDescriptor<StudyDay>()).allSatisfy { clean($0.serverUpdatedAt, dirty: $0.isSyncDirty) }
+        synced = try synced && context.fetch(FetchDescriptor<ReviewLogEntry>()).allSatisfy { $0.uploadedAt != nil }
+        return (words.filter(\.isActive).count, synced)
+    }
+
+    /// Hard-deletes every synced-model row (the "Don't import" choice). Refuses (false) when
+    /// `allowingUnsynced` is off and a row is not on a server. Tombstones go too: they must not reach the new account.
+    nonisolated func replaceAllLocalData(allowingUnsynced: Bool) throws -> Bool {
+        // The check and the delete share one context, so an edit in between fails the save instead of being lost.
+        let context = makeContext()
+        if !allowingUnsynced, try !summary(in: context).fullySynced { return false }
+        try context.delete(model: Workspace.self)
+        try context.delete(model: WordFolder.self)
+        try context.delete(model: Word.self)
+        try context.delete(model: FolderMembership.self)
+        try context.delete(model: StudyDay.self)
+        try context.delete(model: ReviewLogEntry.self)
+        try save(context)
+        return true
+    }
+
     private static func linkedState(_ current: Date?, dirty: Bool) -> Date? {
         guard let current else { return nil }
         if current == relinkSentinel { return relinkSentinel }

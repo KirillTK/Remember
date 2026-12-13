@@ -2431,6 +2431,22 @@
         }
       }
     },
+    "Choose what to do with the words on this iPhone. Sync is paused." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose what to do with the words on this iPhone. Sync is paused."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, что сделать со словами на этом iPhone. Синхронизация приостановлена."
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "en" : {
@@ -3242,6 +3258,59 @@
         }
       }
     },
+    "Delete %lld words from this iPhone?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld word from this iPhone?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld words from this iPhone?"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld слово с этого iPhone?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld слова с этого iPhone?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld слов с этого iPhone?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld слова с этого iPhone?"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Alert title (plural): confirms deleting the words stored only on this iPhone"
+    },
     "Delete “%@”?" : {
       "comment" : "Confirmation title for deleting a language workspace: its name",
       "localizations" : {
@@ -3450,6 +3519,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
+          }
+        }
+      }
+    },
+    "Don’t import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t import"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не импортировать"
           }
         }
       }
@@ -4454,6 +4539,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Я уже знаю это"
+          }
+        }
+      }
+    },
+    "Import %lld words" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import %lld words"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импортировать %lld слово"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импортировать %lld слова"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импортировать %lld слов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импортировать %lld слова"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Alert button (plural): uploads the words on this iPhone to the signed-in account"
+    },
+    "Import adds them to this account. Don’t import replaces them with the account’s words." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import adds them to this account. Don’t import replaces them with the account’s words."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт добавит их в этот аккаунт. Если не импортировать, их заменят слова аккаунта."
+          }
+        }
+      }
+    },
+    "Import words from this iPhone?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import words from this iPhone?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать слова с этого iPhone?"
           }
         }
       }
@@ -6170,54 +6340,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Память"
-          }
-        }
-      }
-    },
-    "Merge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merge"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Объединить"
-          }
-        }
-      }
-    },
-    "Merge dictionaries" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merge dictionaries"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Объединить словари"
-          }
-        }
-      }
-    },
-    "Merge dictionaries?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merge dictionaries?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Объединить словари?"
           }
         }
       }
@@ -8937,6 +9059,38 @@
         }
       }
     },
+    "They are not saved in any account and cannot be restored." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are not saved in any account and cannot be restored."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они не сохранены ни в одном аккаунте, восстановить их будет нельзя."
+          }
+        }
+      }
+    },
+    "This iPhone has another account’s words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone has another account’s words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом iPhone слова другого аккаунта"
+          }
+        }
+      }
+    },
     "Świetnie! Perfect!" : {
       "localizations" : {
         "en" : {
@@ -9159,22 +9313,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спасибо!"
-          }
-        }
-      }
-    },
-    "The dictionary on this iPhone is linked to a different account. Sync is turned off." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The dictionary on this iPhone is linked to a different account. Sync is turned off."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Словарь на этом iPhone связан с другим аккаунтом. Синхронизация выключена."
           }
         }
       }
@@ -10286,22 +10424,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слова · %lld"
-          }
-        }
-      }
-    },
-    "Words and folders from this iPhone will go to the account, and the account’s words will appear on this iPhone. Nothing is deleted." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Words and folders from this iPhone will go to the account, and the account’s words will appear on this iPhone. Nothing is deleted."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Слова и папки с этого iPhone попадут в аккаунт, а слова аккаунта появятся на iPhone. Ничего не удаляется."
           }
         }
       }
