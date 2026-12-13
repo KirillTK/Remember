@@ -24,7 +24,18 @@ final class SyncStore {
         case link, account, change, foreground, manual, leaving, followUp = "follow_up", sessionEnd = "session_end"
     }
 
+    /// Local words the signed-in account does not own: the root popup asks what to do with them.
+    struct LinkChoice: Equatable {
+        let words: Int
+        let fromOtherAccount: Bool
+        let fullySynced: Bool
+    }
+
     private(set) var status: Status
+    private(set) var linkChoice: LinkChoice?
+    /// View-bound alert flags (`LinkChoicePrompt`).
+    var isPresentingLinkChoice = false
+    var isConfirmingDiscard = false
     /// True once a cycle finished its workspace pull; reset when the account changes (the phase-4
     /// gate waits for it).
     private(set) var workspacePullFinished = false
@@ -103,18 +114,33 @@ final class SyncStore {
             status = .unavailable
             return
         }
+        clearLinkChoice()
         guard let account, let engine else {
             status = .signedOut
             return
         }
         let current = state.load()
-        if let linked = current.linkedAccountID, linked != account.userID {
-            status = .accountMismatch
-            logger.log(.syncAccountMismatch)
-            return
-        }
-        status = current.lastSyncedAt.map(Status.synced) ?? .idle
-        if current.linkedAccountID == nil {
+        let mismatch = current.linkedAccountID.map { $0 != account.userID } ?? false
+        if mismatch || current.linkedAccountID == nil {
+            let summary: (activeWords: Int, fullySynced: Bool)
+            do { summary = try engine.localSummary() } catch {
+                fail(error, trigger: .link)
+                return
+            }
+            if summary.activeWords > 0 {
+                status = .accountMismatch
+                linkChoice = LinkChoice(words: summary.activeWords, fromOtherAccount: mismatch,
+                                        fullySynced: summary.fullySynced)
+                isPresentingLinkChoice = true
+                logger.log(.syncLinkChoice, [.reason: .name(mismatch ? "other" : "guest")])
+                return
+            }
+            if mismatch {
+                // Another account's leftovers (tombstones, folders, logs) must not reach this account: no active word to lose.
+                replace(allowingUnsynced: true)
+                return
+            }
+            status = .idle
             do {
                 try engine.link(to: account.userID)
                 logger.log(.syncLinked, [.relink: .bool(false)])
@@ -124,6 +150,7 @@ final class SyncStore {
             }
             startCycle(.link)
         } else {
+            status = current.lastSyncedAt.map(Status.synced) ?? .idle
             startCycle(.account)
         }
     }
@@ -147,6 +174,7 @@ final class SyncStore {
             // Encoding an empty state cannot fail.
             try? state.save(SyncState())
             account = nil
+            clearLinkChoice()
             workspacePullFinished = false
             lastFailure = nil
             status = engine == nil ? .unavailable : .signedOut
@@ -161,12 +189,74 @@ final class SyncStore {
         guard status == .accountMismatch, let engine, let account else { return }
         do {
             try engine.link(to: account.userID)
-            logger.log(.syncLinked, [.relink: .bool(true)])
+            logger.log(.syncLinked, [.relink: .bool(linkChoice?.fromOtherAccount ?? true)])
         } catch {
             fail(error, trigger: .link)
             return
         }
+        clearLinkChoice()
         status = .idle
+        startCycle(.link)
+    }
+
+    /// "Don't import": replaces the local data with the account's. Unsynced rows need a second confirmation.
+    func declineImport() {
+        guard status == .accountMismatch, let linkChoice else { return }
+        if linkChoice.fullySynced { replace(allowingUnsynced: false) } else { presentDiscardConfirmation() }
+    }
+
+    func confirmDiscard() {
+        guard status == .accountMismatch else { return }
+        replace(allowingUnsynced: true)
+    }
+
+    func cancelDiscard() {
+        isConfirmingDiscard = false
+        // Deferred: an alert presented in the tick another one dismisses can be dropped.
+        Task { @MainActor in
+            if linkChoice != nil { isPresentingLinkChoice = true }
+        }
+    }
+
+    private func presentDiscardConfirmation() {
+        Task { @MainActor in
+            if linkChoice != nil { isConfirmingDiscard = true }
+        }
+    }
+
+    private func clearLinkChoice() {
+        linkChoice = nil
+        isPresentingLinkChoice = false
+        isConfirmingDiscard = false
+    }
+
+    private func replace(allowingUnsynced: Bool) {
+        guard let engine, let account else { return }
+        do {
+            guard try engine.replaceLocal(linkingTo: account.userID, allowingUnsynced: allowingUnsynced) else {
+                // A row became unsynced since the summary: ask first.
+                presentDiscardConfirmation()
+                return
+            }
+        } catch {
+            // Keep the choice open so the user is not stuck.
+            if linkChoice == nil { fail(error, trigger: .link) } else {
+                status = .accountMismatch
+                isPresentingLinkChoice = true
+            }
+            return
+        }
+        logger.log(.syncReplaced, [.relink: .bool(allowingUnsynced)])
+        clearLinkChoice()
+        // Workspaces first: loading them re-points the folder store at the active workspace.
+        try? workspaces.load()
+        try? folders.load()
+        if let studyHistory {
+            studyHistory.reload()
+            achievements?.reconcileStreak(with: studyHistory.studiedDays, silently: true, now: now())
+        }
+        status = .idle
+        workspacePullFinished = false
         startCycle(.link)
     }
 
@@ -347,7 +437,7 @@ final class SyncStore {
         case .synced(let date):
             String(localized: "Synced: \(whenText(date, now: now, calendar: calendar, locale: locale))")
         case .failed: String(localized: "Couldn’t sync. We’ll try again later.")
-        case .accountMismatch: String(localized: "The dictionary on this iPhone is linked to a different account. Sync is turned off.")
+        case .accountMismatch: String(localized: "Choose what to do with the words on this iPhone. Sync is paused.")
         }
     }
 

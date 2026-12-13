@@ -8,7 +8,6 @@ struct AccountView: View {
     @Environment(SyncStore.self) private var sync
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
-    @State private var confirmingMerge = false
     @State private var confirmingDeletion = false
     @State private var showingFeedback = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
@@ -485,24 +484,6 @@ extension AccountView {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             calmNote(sync.statusText)
                 .accessibilityIdentifier("syncMismatch")
-            Button {
-                confirmingMerge = true
-            } label: {
-                Text("Merge dictionaries")
-                    .font(.body.weight(.semibold))
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            }
-            .tint(Color.appAccentText)
-            .disabled(auth.isDeletingAccount)
-            .accessibilityIdentifier("syncMergeButton")
-            .confirmationDialog("Merge dictionaries?",
-                                isPresented: $confirmingMerge, titleVisibility: .visible) {
-                Button("Merge") { sync.confirmLinkToCurrentAccount() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Words and folders from this iPhone will go to the account, and the account’s words will appear on this iPhone. Nothing is deleted.")
-            }
         }
     }
 }

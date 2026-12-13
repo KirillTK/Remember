@@ -50,6 +50,29 @@ final class SyncEngineTests: XCTestCase {
 
     // MARK: First link and push
 
+    func testReplaceLocalKeepsTheLinkWhenRefusedAndRelinksWhenDone() throws {
+        let other = UUID()
+        try state.save(SyncState(linkedAccountID: other, capabilityVersion: SyncEngine.capabilityVersion,
+                                 wordsCursor: SyncCursor(updatedAt: t0, id: UUID())))
+        try Kit.insertWord(container, polish: "new")
+        XCTAssertFalse(try engine.replaceLocal(linkingTo: owner, allowingUnsynced: false))
+        XCTAssertEqual(state.load().linkedAccountID, other)
+        XCTAssertEqual(try Kit.words(container).count, 1)
+
+        XCTAssertTrue(try engine.replaceLocal(linkingTo: owner, allowingUnsynced: true))
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+        XCTAssertNil(state.load().wordsCursor)
+        XCTAssertTrue(try Kit.words(container).isEmpty)
+    }
+
+    func testLocalSummaryIsNeverFullySyncedWithoutALink() throws {
+        try Kit.insertWord(container, syncedAt: t0.addingTimeInterval(-600))
+        XCTAssertFalse(try engine.localSummary().fullySynced)
+        try state.save(SyncState(linkedAccountID: owner, capabilityVersion: SyncEngine.capabilityVersion))
+        XCTAssertEqual(try engine.localSummary().activeWords, 1)
+        XCTAssertTrue(try engine.localSummary().fullySynced)
+    }
+
     func testFirstLinkUploadsEveryRowWithTheV2WireMapping() async throws {
         let folder = try Kit.insertFolder(container, name: " Урок ")
         let word = try Kit.insertWord(container, russian: "кот ", polish: " kot", source: .translation,

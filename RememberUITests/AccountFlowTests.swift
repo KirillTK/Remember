@@ -32,7 +32,7 @@ final class AccountFlowTests: E2ETestCase {
 
     @MainActor
     func testSignInWithGoogleClosesSheetThenSignOut() {
-        launch(.basicVocabulary, auth: .signedOut)
+        launch(.basicVocabulary, auth: .signedOut, sync: .linkedToTestAccount)
         openAccount()
 
         waitForHittable(element("signIn.apple"))
@@ -79,7 +79,7 @@ final class AccountFlowTests: E2ETestCase {
     /// Deleting the account signs out in place with a calm notice and keeps the local words.
     @MainActor
     func testDeleteAccountSignsOutAndKeepsWords() {
-        launch(.basicVocabulary, auth: .signedIn)
+        launch(.basicVocabulary, auth: .signedIn, sync: .linkedToTestAccount)
         waitForDictionary()
         XCTAssertTrue(app.staticTexts["кот"].wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
                       "Seeded word missing")

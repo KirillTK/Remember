@@ -188,8 +188,11 @@ Paths are relative to `Remember/` unless stated otherwise.
   topic ids are kept verbatim.
 - Conflicts (`RemoteMergePolicy`): clean local follows server; dirty local is kept and pushed (last
   device wins), except a remote tombstone beats a local edit. Workspace tombstones are stored even
-  without a local row. Nothing hard-deletes a local word. SRS merges per whole row.
-- Linking: the first account links automatically; a different account pauses sync until «Merge».
+  without a local row. Nothing hard-deletes a local word, except «Don't import» on sign-in (second confirmation when any row is unsynced). SRS merges per whole row.
+- Linking: one local store, owned by one account (`linkedAccountID`). Sign-in with 0 active words links
+  automatically. With words the account does not own (guest or another account) sync pauses
+  (`.accountMismatch`) and a root alert (`LinkChoicePrompt`) asks: Import (link and merge) or Don't import
+  (hard-delete all local rows, link fresh, pull; confirmed first unless every row is already synced).
   Sign-out keeps data and link; account deletion resets `sync.v1`.
 - Schema changes that the client writes (new columns in upserts) must be deployed before the build.
   No compatibility with pre-FSRS or pre-workspace builds.

@@ -33,7 +33,8 @@ final class UITestSupportTests: XCTestCase {
                         "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets", "guidedSession",
                         "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue", "wordGames", "streakHistory"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
-                       ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
+                       ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "linkedToTestAccount", "linkedFailsOnce",
+                        "linkedToOtherAccountSynced", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
     }
 

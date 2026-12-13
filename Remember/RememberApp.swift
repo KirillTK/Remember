@@ -65,6 +65,7 @@ struct RememberApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabView()
+                .linkChoicePrompt()
                 .environment(workspaces)
                 .environment(folders)
                 .environment(vocabulary)

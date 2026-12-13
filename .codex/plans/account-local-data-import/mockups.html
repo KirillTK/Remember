@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Импорт слов при входе</title>
+<style>
+:root{--bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--sub:#6B675C;--border:#E7E2D5;--sec:#F0ECE1;--accent:#FFD43B;--soft:#FFF3BF;--err:#B3261E;--ok:#25704C;--alert:rgba(242,242,242,.96);--alertLine:rgba(60,60,67,.29);--blue:#007AFF;--dim:rgba(0,0,0,.35)}
+:root[data-theme=dark]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--border:#2E2C26;--sec:#2A2823;--soft:#3A3318;--err:#FF8A80;--ok:#8BD3A8;--alert:rgba(37,37,37,.96);--alertLine:rgba(84,84,88,.6);--blue:#0A84FF;--dim:rgba(0,0,0,.55)}
+*{box-sizing:border-box}body{margin:0;background:#d9d6cf;font:15px -apple-system,system-ui,sans-serif;color:#222;padding:16px}
+:root[data-theme=dark] body{background:#000;color:#ddd}
+h1{font-size:20px;margin:0 0 4px}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+button.t{padding:6px 12px;border-radius:8px;border:1px solid #888;background:none;color:inherit}
+.grid{display:flex;flex-wrap:wrap;gap:28px}.cap{max-width:300px;font-size:13px;margin-top:8px;line-height:1.35}
+.phone{width:300px;height:620px;border-radius:44px;background:var(--bg);border:10px solid #111;position:relative;overflow:hidden;color:var(--ink)}
+.status{height:40px;font-size:13px;font-weight:600;padding:14px 26px 0;display:flex;justify-content:space-between}
+.sheet{position:absolute;inset:52px 0 0;background:var(--bg);border-radius:14px 14px 0 0;padding:14px 16px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.nav b{font-size:16px}.nav span{color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}.av{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.sub{color:var(--sub);font-size:13px}.note{font-size:13px;color:var(--sub);background:var(--sec);border-radius:10px;padding:8px 10px}
+.title{font-size:26px;font-weight:700;padding:4px 16px 8px}.w{display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border)}.w:last-child{border:0}
+.list{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:0 16px}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:62px;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding-top:8px;font-size:10px;color:var(--sub);background:var(--bg)}
+.tabs .on{color:var(--ink);font-weight:600}
+.dim{position:absolute;inset:0;background:var(--dim);display:grid;place-items:center}
+.alert{width:250px;background:var(--alert);backdrop-filter:blur(20px);border-radius:14px;text-align:center;overflow:hidden;color:var(--ink)}
+.alert .h{padding:18px 16px 14px}.alert b{display:block;font-size:16px;margin-bottom:4px}.alert p{margin:0;font-size:13px;line-height:1.3}
+.alert .btn{border-top:.5px solid var(--alertLine);padding:11px;color:var(--blue);font-size:16px}
+.alert .pair{display:flex}.alert .pair .btn{flex:1}.alert .pair .btn+.btn{border-left:.5px solid var(--alertLine)}
+.bold{font-weight:600}.red{color:#FF3B30!important}
+.empty{text-align:center;padding:60px 24px;color:var(--sub)}.spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--ink);border-radius:50%;margin:0 auto 12px}
+</style></head><body>
+<div class="top"><div><h1>Импорт слов при входе в аккаунт</h1><div>Сценарий: гость → аккаунт A → выход → аккаунт B</div></div>
+<button class="t" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Светлая / тёмная</button></div>
+<div class="grid">
+
+<div><div class="phone"><div class="status"><span>9:41</span><span>●●● 100%</span></div>
+<div class="title">Словарь</div>
+<div class="list"><div class="w"><span>dom</span><span class="sub">дом</span></div><div class="w"><span>kot</span><span class="sub">кот</span></div><div class="w"><span>most</span><span class="sub">мост</span></div></div>
+<div class="tabs"><span>Сегодня</span><span class="on">Словарь</span><span>Игры</span></div>
+<div class="dim"><div class="alert"><div class="h"><b>Импортировать слова с этого iPhone?</b><p>Импорт добавит их в этот аккаунт. Если не импортировать, их заменят слова аккаунта.</p></div>
+<div class="btn bold">Импортировать 24 слова</div><div class="btn">Не импортировать</div></div></div></div>
+<div class="cap"><b>1. Гость входит в аккаунт A.</b> Экран «Аккаунт» закрывается после входа, и попап появляется на главном экране. Отмены нет, только два варианта. «Импортировать» → слова уходят на сервер A.</div></div>
+
+<div><div class="phone"><div class="status"><span>9:41</span><span>●●● 100%</span></div>
+<div class="title">Словарь</div>
+<div class="list"><div class="w"><span>dom</span><span class="sub">дом</span></div><div class="w"><span>kot</span><span class="sub">кот</span></div><div class="w"><span>most</span><span class="sub">мост</span></div></div>
+<div class="tabs"><span>Сегодня</span><span class="on">Словарь</span><span>Игры</span></div>
+<div class="dim"><div class="alert"><div class="h"><b>На этом iPhone слова другого аккаунта</b><p>Импорт добавит их в этот аккаунт. Если не импортировать, их заменят слова аккаунта.</p></div>
+<div class="btn bold">Импортировать 24 слова</div><div class="btn">Не импортировать</div></div></div></div>
+<div class="cap"><b>2. После выхода из A вход в аккаунт B.</b> Все слова уже на сервере A → «Не импортировать» сразу очищает iPhone, второго вопроса нет.</div></div>
+
+<div><div class="phone"><div class="status"><span>9:41</span><span>●●● 100%</span></div>
+<div class="title">Словарь</div>
+<div class="list"><div class="w"><span>dom</span><span class="sub">дом</span></div><div class="w"><span>kot</span><span class="sub">кот</span></div><div class="w"><span>most</span><span class="sub">мост</span></div></div>
+<div class="tabs"><span>Сегодня</span><span class="on">Словарь</span><span>Игры</span></div>
+<div class="dim"><div class="alert"><div class="h"><b>Удалить 3 слова с этого iPhone?</b><p>Они не сохранены ни в одном аккаунте, восстановить их не получится.</p></div>
+<div class="pair"><div class="btn bold">Отмена</div><div class="btn red">Удалить</div></div></div></div></div>
+<div class="cap"><b>3. Второе подтверждение.</b> Только если на iPhone есть что-то, чего нет ни на одном сервере (гость или слова, добавленные после выхода). «Отмена» → снова попап 1/2.</div></div>
+
+<div><div class="phone"><div class="status"><span>9:41</span><span>●●● 100%</span></div>
+<div class="title">Словарь</div>
+<div class="empty"><div class="spin"></div>Загружаем слова аккаунта…</div>
+<div class="tabs"><span>Сегодня</span><span class="on">Словарь</span><span>Игры</span></div></div>
+<div class="cap"><b>4. После «Не импортировать».</b> Локальные данные удалены, приложение ждёт слова аккаунта B (тот же экран ожидания, что при первом входе). У нового аккаунта дальше будет мастер выбора языков.</div></div>
+
+<div><div class="phone"><div class="status"><span>9:41</span><span>●●● 100%</span></div>
+<div class="title">Словарь</div>
+<div class="list"><div class="w"><span>dom</span><span class="sub">дом</span></div><div class="w"><span>kot</span><span class="sub">кот</span></div><div class="w"><span>most</span><span class="sub">мост</span></div><div class="w"><span>okno</span><span class="sub">окно</span></div></div>
+<div class="tabs"><span>Сегодня</span><span class="on">Словарь</span><span>Игры</span></div>
+<div class="dim"><div class="alert"><div class="h"><b>На этом iPhone слова другого аккаунта</b><p>Импорт добавит их в этот аккаунт. Если не импортировать, их заменят слова аккаунта.</p></div>
+<div class="btn bold">Импортировать 4 слова</div><div class="btn">Не импортировать</div></div></div></div>
+<div class="cap"><b>5. Сессия восстановилась при запуске</b> (вход был в другом месте / токен сменился). Тот же попап на главном экране.</div></div>
+
+</div></body></html>

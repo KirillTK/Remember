@@ -68,6 +68,19 @@ final class SyncEngine {
                                  linkedAt: now()))
     }
 
+    func localSummary() throws -> (activeWords: Int, fullySynced: Bool) {
+        let summary = try local.localSummary()
+        return (summary.activeWords, summary.fullySynced && state.load().linkedAccountID != nil)
+    }
+
+    /// Replaces all local data and links to `accountID` with a fresh state. False: unsynced rows and not allowed.
+    func replaceLocal(linkingTo accountID: UUID, allowingUnsynced: Bool) throws -> Bool {
+        guard try local.replaceAllLocalData(allowingUnsynced: allowingUnsynced) else { return false }
+        try state.save(SyncState(linkedAccountID: accountID, capabilityVersion: Self.capabilityVersion,
+                                 linkedAt: now()))
+        return true
+    }
+
     func run(ownerID: UUID) async throws -> SyncReport {
         var current = state.load()
         guard current.linkedAccountID == ownerID else { throw SyncEngineError.notLinked }
