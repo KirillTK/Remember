@@ -49,6 +49,8 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
     case feedbackFailed = "feedback.failed"
     case studyHistoryBackfilled = "study_history.backfilled"
     case studyDayPlanDone = "study_day.plan_done"
+    case remindersRescheduled = "reminders.rescheduled"
+    case remindersPermission = "reminders.permission"
 
     /// Same pattern as the CHECK constraint on public.app_logs.event.
     static let serverPattern = #"^[a-z][a-z0-9_]{0,31}(\.[a-z][a-z0-9_]{0,31}){1,2}$"#
@@ -62,6 +64,7 @@ enum LogKey: String, CaseIterable, Sendable {
     case inFolder = "in_folder"
     case durationMs = "duration_ms"
     case included
+    case enabled, granted
     case known
     case game, green, record, missed
     case scoreBucket = "score_bucket"

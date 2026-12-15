@@ -11,6 +11,7 @@ struct TodayView: View {
     @Environment(FolderLibraryStore.self) private var folders
     @Environment(CatalogStore.self) private var catalog
     @Environment(GameStore.self) private var games
+    @Environment(ReminderStore.self) private var reminders
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -125,6 +126,10 @@ struct TodayView: View {
                     .padding(.top, AppSpacing.xs)
                 }
                 .floatingActionsBottomMargin()
+                // Today's reminder is skipped once the plan is done.
+                .onChange(of: status.progress.isDone, initial: true) { _, done in
+                    Task { await reminders.markPlanDone(done) }
+                }
             }
             .floatingActionButtons(.today, onScan: openScanner, onAdd: { showAddSheet = true })
             .catalogDestinations()

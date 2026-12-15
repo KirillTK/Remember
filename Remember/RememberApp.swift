@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 @main
 @MainActor
@@ -17,22 +18,28 @@ struct RememberApp: App {
     @State private var sync: SyncStore
     @State private var feedback: FeedbackStore
     @State private var quickActions: QuickActionStore
+    @State private var reminders: ReminderStore
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
     private let logger: any AppLogging
 
     init() {
         let quickActions = QuickActionStore()
+        var reminderService = ReminderService(center: UNUserNotificationCenter.current())
         do {
             #if DEBUG
             let resources: AppResources
             if let configuration = try UITestLaunchConfiguration.parse(ProcessInfo.processInfo.environment) {
                 resources = try AppResources.uiTest(configuration)
+                reminderService = ReminderService(center: UITestNotificationCenter(configuration.notifications),
+                                                  defaults: UserDefaults(suiteName: UITestLaunchConfiguration.defaultsSuite)!)
                 if let action = configuration.quickAction {
                     quickActions.handle(shortcutType: action.shortcutType)
                 }
             } else if AppResources.isUnitTestHost {
                 resources = try AppResources.unitTestHost()
+                reminderService = ReminderService(center: UITestNotificationCenter(.denied),
+                                                  defaults: UserDefaults(suiteName: "Remember.UnitTestHost")!)
             } else {
                 resources = try AppResources.production()
             }
@@ -53,6 +60,7 @@ struct RememberApp: App {
             _feedback = State(initialValue: resources.feedback)
             logger = resources.logger
             _quickActions = State(initialValue: quickActions)
+            _reminders = State(initialValue: ReminderStore(service: reminderService))
             QuickActionSceneDelegate.store = quickActions
             AppLog.shared = resources.logger
             // Once per process (here, not in a view's .task that runs per scene).
@@ -78,6 +86,7 @@ struct RememberApp: App {
                 .environment(sync)
                 .environment(feedback)
                 .environment(quickActions)
+                .environment(reminders)
                 .task { auth.start() }
         }
         .modelContainer(container)
@@ -89,6 +98,7 @@ struct RememberApp: App {
                 BackgroundLogFlush.run(name: "sync") { await sync.syncBeforeLeaving() }
             case .active:
                 sync.sceneDidBecomeActive()
+                Task { await reminders.refresh() }
             default:
                 break
             }
