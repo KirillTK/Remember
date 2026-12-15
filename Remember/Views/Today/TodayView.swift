@@ -225,11 +225,6 @@ struct TodayView: View {
             if split.total > 0 {
                 splitLine(split)
             }
-            MarkerProgressBar(value: progress.fraction, track: Color.appOnAccent.opacity(0.12), fill: .appOnAccent)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Reviewed today")
-                .accessibilityValue("\(progress.completed) of \(progress.total). Remaining: \(progress.remaining)")
-                .accessibilityIdentifier("todayProgress")
             practiceButton(action: action, canPractice: canPractice)
         }
         .foregroundStyle(Color.appOnAccent)
@@ -330,6 +325,10 @@ struct TodayView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Reviewed today")
+        .accessibilityValue("\(progress.completed) of \(progress.total). Remaining: \(progress.remaining)")
+        .accessibilityIdentifier("todayProgress")
     }
 
     private func practiceButton(action: DailyPlan.HeroAction, canPractice: Bool) -> some View {
@@ -502,7 +501,7 @@ struct TodayView: View {
     }
 }
 
-/// One set in the Today carousel: topic tile, title, "3 of 6" and a knowledge bar. Tiles in a row
+/// One set in the Today carousel: topic tile, title and "3 of 6". Tiles in a row
 /// share the tallest height.
 private struct SetTile: View {
     let summary: CatalogSetSummary
@@ -524,8 +523,6 @@ private struct SetTile: View {
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Color.subtleText)
-                Spacer(minLength: 0)
-                ProgressSegmentsBar(segments: summary.barSegments, height: 4)
             }
             .padding(AppSpacing.s)
             .frame(width: width)

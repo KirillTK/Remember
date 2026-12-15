@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Full-width primary action. `.accent` is the yellow fill; `.inverse` is only for use inside the yellow hero.
+/// Full-width primary action. `.accent` is the yellow fill; `.inverse` (light fill, ink text) is only for use inside the yellow hero.
 /// `.ink` and `.card` are the non-accent sign-in buttons of the account sheet (Apple / Google).
 struct PrimaryButtonStyle: ButtonStyle {
     enum Kind { case accent, inverse, ink, card }
@@ -22,7 +22,7 @@ private struct PrimaryButtonBody: View {
         switch (kind, isEnabled) {
         case (.accent, true): .appAccent
         case (.accent, false): .appSecondarySurface
-        case (.inverse, true): .appInverseSurface
+        case (.inverse, true): .appOnInverse  // light in both appearances, like the hero it sits on
         case (.inverse, false): Color.appOnAccent.opacity(0.12)
         case (.ink, _): .appInverseSurface
         case (.card, _): .cardBackground
@@ -41,7 +41,7 @@ private struct PrimaryButtonBody: View {
         switch (kind, isEnabled) {
         case (.accent, true): .appOnAccent
         case (.accent, false): .subtleText
-        case (.inverse, true): .appAccent
+        case (.inverse, true): .appOnAccent
         case (.inverse, false): Color.appOnAccent.opacity(0.5)
         case (.ink, _): .appOnInverse
         case (.card, _): .appInk

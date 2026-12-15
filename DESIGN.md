@@ -112,7 +112,7 @@ Reusable primitives in `Views/Components` and `Theme/`. Screen-specific layouts 
 
 | Component | Rule |
 |---|---|
-| `PrimaryButtonStyle(kind:)` | full width, min height 50, radius button. `.accent` yellow + `appOnAccent` (one per screen state); `.inverse` only inside a yellow hero; `.ink` / `.card` neutral (sign-in, answer buttons). Pressed: scale 0.97 (opacity only with Reduce Motion) |
+| `PrimaryButtonStyle(kind:)` | full width, min height 50, radius button. `.accent` yellow + `appOnAccent` (one per screen state); `.inverse` only inside a yellow hero (`appOnInverse` fill + `appOnAccent` text, 15.3:1); `.ink` / `.card` neutral (sign-in, answer buttons). Pressed: scale 0.97 (opacity only with Reduce Motion) |
 | Secondary action | system `Button`, `appAccentText`, min 44 pt; no custom secondary button |
 | `chipStyle(isSelected:)` | capsule, 44 pt hit frame; selected yellow + `appOnAccent`, else `appSecondarySurface` + `appInk`; callers set no colours |
 | `cardStyle()` | `cardBackground` + 1 pt `appCardEdge`, no shadow |
