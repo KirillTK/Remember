@@ -94,6 +94,7 @@ final class AppLogQueue: AppLogging {
         let row = AppLogRow(occurredAt: now(), sessionID: sessionID, level: level, event: event,
                             properties: Dictionary(uniqueKeysWithValues: properties.map { ($0.key.rawValue, $0.value) }),
                             appVersion: appVersion, osVersion: osVersion)
+        PostHogConfiguration.capture(event, properties: properties)
         let account = currentAccountID()
         pending.append(Entry(id: UUID(), row: row, accountID: account))
         if pending.count > Self.maxStoredRows {

@@ -31,6 +31,9 @@ xcuserdata/
 # macOS
 .DS_Store
 
+# Local environment (PostHog keys); .env.example is the committed template
+.env
+
 # Supabase CLI cache
 supabase/.temp/
 

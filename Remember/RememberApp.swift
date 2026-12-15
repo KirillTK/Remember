@@ -191,6 +191,7 @@ struct AppResources {
         self.feedback = feedback
         // Sign-out or a different account drops the feedback draft (it belongs to the account that wrote it).
         auth.onAccountChange = { [weak sync, weak feedback] account in
+            PostHogConfiguration.accountDidChange(account)  // no-op until the SDK is set up (tests, previews)
             sync?.accountDidChange(account)
             feedback?.accountChanged(account?.userID)
         }
@@ -203,6 +204,7 @@ struct AppResources {
 
     /// The app's real wiring: on-disk log queue uploading to Supabase while signed in.
     static func production() throws -> AppResources {
+        PostHogConfiguration.setup()
         let supabase = SupabaseClientProvider()
         let queue = AppLogQueue(fileURL: AppLogQueue.defaultFileURL())
         queue.uploader = SupabaseLogUploader(provider: supabase)
