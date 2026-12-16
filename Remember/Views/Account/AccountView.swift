@@ -8,6 +8,7 @@ struct AccountView: View {
     @Environment(SyncStore.self) private var sync
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
+    @Environment(AnalyticsConsentStore.self) private var analyticsConsent
     @State private var confirmingDeletion = false
     @State private var showingFeedback = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
@@ -45,6 +46,7 @@ struct AccountView: View {
             // The request cannot be interrupted: keep the sheet until it ends.
             .interactiveDismissDisabled(auth.isDeletingAccount)
             .background(Color.appBackground.ignoresSafeArea())
+            .logsScreen(.account)
             // Outside the signed-in/out switch so it survives the auth state change.
             .sheet(isPresented: $showingFeedback) { FeedbackView() }
             .onDisappear { auth.dismissError() }
@@ -279,7 +281,7 @@ extension AccountView {
 
     private var studyPlanSectionVisible: Bool { workspaces.active != nil }
 
-    /// "Support": Feedback (opens the form sheet) and Privacy policy (opens the hosted page in the browser).
+    /// "Support": Feedback (opens the form sheet), the usage statistics switch and Privacy policy (opens the hosted page in the browser).
     @ViewBuilder fileprivate var supportSection: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             Text("Support")
@@ -295,11 +297,9 @@ extension AccountView {
                            isLink: false, identifier: "supportFeedbackRow") {
                     showingFeedback = true
                 }
-                Rectangle()
-                    .fill(Color.appBorder)
-                    .frame(height: 1)
-                    .padding(.leading, AppSpacing.m)
-                    .accessibilityHidden(true)
+                divider
+                analyticsRow
+                divider
                 supportRow(icon: "hand.raised", title: "Privacy policy", subtitle: Text(verbatim: "kirilltk.github.io/Remember"), subtitleHiddenFromVoiceOver: true,
                            trailing: "arrow.up.right", isLink: true, identifier: "supportPrivacyRow") {
                     openURL(SupportLinks.privacyPolicy(preferredLocalization: Bundle.main.preferredLocalizations.first))
@@ -307,6 +307,38 @@ extension AccountView {
             }
             .cardStyle()
         }
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(Color.appBorder)
+            .frame(height: 1)
+            .padding(.leading, AppSpacing.m)
+            .accessibilityHidden(true)
+    }
+
+    /// The anonymous usage statistics switch (on by default). At accessibility sizes the icon sits above the texts.
+    private var analyticsRow: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.s))
+        return Toggle(isOn: Bindable(analyticsConsent).isEnabled) {
+            layout {
+                if !dynamicTypeSize.isAccessibilitySize { IconTile("chart.bar", size: 36, font: .body) }
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    Text("Share anonymous usage statistics")
+                        .font(.body)
+                        .foregroundStyle(Color.appInk)
+                    Text("Which features you use. Not linked to your account, never your words.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.subtleText)
+                }
+            }
+        }
+        .tint(Color.appAccentStrong)
+        .padding(AppSpacing.m)
+        .frame(minHeight: 44)
+        .accessibilityIdentifier("analyticsToggle")
     }
 
     fileprivate func supportRow(icon: String, title: LocalizedStringKey, subtitle: Text, subtitleHiddenFromVoiceOver: Bool,
@@ -492,7 +524,7 @@ extension AuthProvider {
     return AccountView().environment(auth).environment(AppResources.preview.sync)
         .environment(AppResources.preview.studyHistory).environment(AppResources.preview.achievements)
         .environment(AppResources.preview.workspaces)
-        .environment(AppResources.preview.catalog)
+        .environment(AppResources.preview.catalog).environment(AppResources.preview.analyticsConsent)
 }
 
 #Preview("Signed in") {
@@ -501,5 +533,5 @@ extension AuthProvider {
     return AccountView().environment(auth).environment(AppResources.preview.sync)
         .environment(AppResources.preview.studyHistory).environment(AppResources.preview.achievements)
         .environment(AppResources.preview.workspaces)
-        .environment(AppResources.preview.catalog)
+        .environment(AppResources.preview.catalog).environment(AppResources.preview.analyticsConsent)
 }

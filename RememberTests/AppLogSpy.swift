@@ -63,3 +63,18 @@ struct UserTextError: LocalizedError {
     let text: String
     var errorDescription: String? { "Failed to save \(text)" }
 }
+
+/// Records analytics captures and consent changes; no network.
+@MainActor
+final class FakeAnalyticsSink: ProductAnalyticsSink {
+    private(set) var captures: [(name: String, properties: [String: LogValue])] = []
+    private(set) var enabledCalls: [Bool] = []
+
+    func capture(_ name: String, properties: [String: LogValue]) {
+        captures.append((name, properties))
+    }
+
+    func setEnabled(_ enabled: Bool) {
+        enabledCalls.append(enabled)
+    }
+}

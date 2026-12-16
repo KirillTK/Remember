@@ -31,6 +31,23 @@ final class AccountFlowTests: E2ETestCase {
     }
 
     @MainActor
+    func testUsageStatisticsToggleSwitchesOff() {
+        launch(.basicVocabulary, auth: .signedOut)
+        openAccount()
+        let toggle = app.switches["analyticsToggle"]
+        scrollTo(toggle)
+        waitForValue(toggle, equals: "1")
+        toggle.tap()
+        waitForValue(toggle, equals: "0")
+
+        app.navigationBars["Аккаунт"].buttons["Готово"].tap()
+        waitForDictionary()
+        openAccount()
+        scrollTo(toggle)
+        waitForValue(toggle, equals: "0")
+    }
+
+    @MainActor
     func testSignInWithGoogleClosesSheetThenSignOut() {
         launch(.basicVocabulary, auth: .signedOut, sync: .linkedToTestAccount)
         openAccount()

@@ -56,6 +56,25 @@ final class AddWordDraftTests: XCTestCase {
         XCTFail("Translation did not start")
     }
 
+    func testLogPropertiesTellWhereTheTranslationCameFrom() async {
+        let stub = TranslatorStub()
+        let alts = AlternativesStub()
+        let draft = makeDraft(translate: stub.translate, alternatives: alts.fetch)
+        draft.setSource("kot")
+        await waitForRequests(1, in: stub)
+        await waitForAlternatives(1, in: alts)
+        stub.requests[0].resume(returning: "кот")
+        alts.requests[0].resume(returning: [[alt("кошка")]])
+        await settle()
+        XCTAssertEqual(draft.logProperties, [.translation: .name("auto"), .dictated: .bool(false)])
+        draft.select(alt("кошка"))
+        XCTAssertEqual(draft.logProperties[.translation], .name("alternative"))
+        draft.setTranslation("my own")
+        XCTAssertEqual(draft.logProperties[.translation], .name("manual"))
+        draft.commitDictation("dog")
+        XCTAssertEqual(draft.logProperties[.dictated], .bool(true))
+    }
+
     func testIdenticalDictationRestartsPendingTranslationOnlyOnceAndRejectsStaleError() async {
         let stub = TranslatorStub()
         let draft = makeDraft(translate: stub.translate)

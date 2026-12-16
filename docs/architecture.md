@@ -232,7 +232,16 @@ Paths are relative to `Remember/` unless stated otherwise.
 
 `PrivacyInfo.xcprivacy` declares no tracking, required-reason APIs UserDefaults (`CA92.1`) and boot
 time (`35F9.1`, `GameClock`), and the collected data. App Store Connect answers must match;
-`SourceHygieneTests` fails on undeclared required-reason APIs.
+`SourceHygieneTests` fails on undeclared required-reason APIs. Usage statistics: see Analytics.
+
+## Analytics
+
+Anonymous PostHog EU statistics via `Backend/PostHogAnalytics` (the only `import PostHog`), release builds only
+(`AppResources.production()` under `#if !DEBUG`). `AppLogQueue.analytics` forwards `ProductAnalytics.events`
+(snake_case names) for guests and signed-in users alike. Consent: `AnalyticsConsentStore` (`analytics.enabled`,
+default on, Account toggle). No identify/alias/reset, `personProfiles = .never`, so account deletion has nothing
+to delete in PostHog. `practice.session_finished` comes from `DailyStudyStore.begin/endPracticeSession`;
+`screen.viewed` from `logsScreen`. Analytics-only events (`ProductAnalytics.analyticsOnly`) skip app_logs.
 
 ## Testing and CI
 

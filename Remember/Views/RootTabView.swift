@@ -1,4 +1,3 @@
-import PostHog
 import SwiftUI
 
 /// Shows the tabs once a workspace exists. Before that: a waiting state while the session is restored
@@ -81,12 +80,12 @@ struct RootTabView: View {
     private var tabs: some View {
         TabView(selection: $selectedTab) {
             TodayView(openScanner: { showScanner = true })
-                .postHogScreenView("Today")
+                .logsScreen(.today)
                 .tabItem { Label("Today", systemImage: "sun.max") }
                 .tag(RootTab.today)
 
             WordListView(openScanner: { showScanner = true }, openToday: { selectedTab = .today })
-                .postHogScreenView("Dictionary")
+                .logsScreen(.dictionary)
                 .tabItem { Label("Dictionary", systemImage: "character.book.closed") }
                 .tag(RootTab.dictionary)
         }

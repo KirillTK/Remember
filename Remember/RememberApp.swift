@@ -16,6 +16,7 @@ struct RememberApp: App {
     @State private var auth: AuthStore
     @State private var sync: SyncStore
     @State private var feedback: FeedbackStore
+    @State private var analyticsConsent: AnalyticsConsentStore
     @State private var quickActions: QuickActionStore
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
@@ -51,6 +52,7 @@ struct RememberApp: App {
             _auth = State(initialValue: resources.auth)
             _sync = State(initialValue: resources.sync)
             _feedback = State(initialValue: resources.feedback)
+            _analyticsConsent = State(initialValue: resources.analyticsConsent)
             logger = resources.logger
             _quickActions = State(initialValue: quickActions)
             QuickActionSceneDelegate.store = quickActions
@@ -78,6 +80,7 @@ struct RememberApp: App {
                 .environment(sync)
                 .environment(feedback)
                 .environment(quickActions)
+                .environment(analyticsConsent)
                 .task { auth.start() }
         }
         .modelContainer(container)
@@ -110,6 +113,7 @@ struct AppResources {
     let auth: AuthStore
     let sync: SyncStore
     let feedback: FeedbackStore
+    let analyticsConsent: AnalyticsConsentStore
     let logger: any AppLogging
     /// Not placed in the environment; creates its client lazily (first auth/log use).
     let supabase: SupabaseClientProvider
@@ -121,8 +125,10 @@ struct AppResources {
          catalogSource: (any CatalogSource)? = nil, undoWindow: Duration = .seconds(4),
          feedbackBackend: (any FeedbackSubmitting)? = nil,
          gameRepository: (any GameRecordRepository)? = nil,
-         gameEnvironment: GameRoundEnvironment = .live) throws {
+         gameEnvironment: GameRoundEnvironment = .live,
+         analytics: (any ProductAnalyticsSink)? = nil) throws {
         let supabase = supabase ?? SupabaseClientProvider()
+        analyticsConsent = AnalyticsConsentStore(defaults: defaults, sink: analytics)
         let logger = logger ?? NoopAppLogger()
         if let configuration {
             container = try ModelContainer(for: AppSchema.schema, configurations: configuration)
@@ -191,7 +197,6 @@ struct AppResources {
         self.feedback = feedback
         // Sign-out or a different account drops the feedback draft (it belongs to the account that wrote it).
         auth.onAccountChange = { [weak sync, weak feedback] account in
-            PostHogConfiguration.accountDidChange(account)  // no-op until the SDK is set up (tests, previews)
             sync?.accountDidChange(account)
             feedback?.accountChanged(account?.userID)
         }
@@ -204,13 +209,19 @@ struct AppResources {
 
     /// The app's real wiring: on-disk log queue uploading to Supabase while signed in.
     static func production() throws -> AppResources {
-        PostHogConfiguration.setup()
         let supabase = SupabaseClientProvider()
         let queue = AppLogQueue(fileURL: AppLogQueue.defaultFileURL())
         queue.uploader = SupabaseLogUploader(provider: supabase)
+        #if DEBUG
+        let analytics: (any ProductAnalyticsSink)? = nil  // simulator/debug runs never send to PostHog
+        #else
+        let analytics: (any ProductAnalyticsSink)? = PostHogAnalytics()
+        #endif
+        queue.analytics = analytics
         let resources = try AppResources(supabase: supabase, logger: queue,
                                          syncRemote: SupabaseSyncRemote(provider: supabase),
-                                         feedbackBackend: SupabaseFeedbackBackend(provider: supabase))
+                                         feedbackBackend: SupabaseFeedbackBackend(provider: supabase),
+                                         analytics: analytics)
         queue.currentAccountID = { [weak auth = resources.auth] in auth?.account?.userID }
         return resources
     }

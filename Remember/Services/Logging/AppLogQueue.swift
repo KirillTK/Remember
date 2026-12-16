@@ -53,6 +53,8 @@ final class AppLogQueue: AppLogging {
 
     private(set) var pending: [Entry]
     var uploader: (any AppLogUploading)?
+    /// Anonymous product analytics; independent of sign-in and of the app_logs upload.
+    var analytics: (any ProductAnalyticsSink)?
     /// The signed-in account, if any; set by the app root once auth is wired.
     var currentAccountID: () -> UUID? = { nil }
 
@@ -94,7 +96,10 @@ final class AppLogQueue: AppLogging {
         let row = AppLogRow(occurredAt: now(), sessionID: sessionID, level: level, event: event,
                             properties: Dictionary(uniqueKeysWithValues: properties.map { ($0.key.rawValue, $0.value) }),
                             appVersion: appVersion, osVersion: osVersion)
-        PostHogConfiguration.capture(event, properties: properties)
+        if let analytics, let name = ProductAnalytics.eventName(for: event) {
+            analytics.capture(name, properties: row.properties)
+        }
+        if ProductAnalytics.analyticsOnly.contains(event) { return }
         let account = currentAccountID()
         pending.append(Entry(id: UUID(), row: row, accountID: account))
         if pending.count > Self.maxStoredRows {
