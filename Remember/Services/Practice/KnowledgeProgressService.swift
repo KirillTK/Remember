@@ -1,6 +1,6 @@
 import Foundation
 
-enum KnowledgeAnswer {
+enum KnowledgeAnswer: Equatable {
     case choice(isCorrect: Bool)
     case typed(expected: String, submitted: String)
 }
@@ -15,19 +15,21 @@ struct KnowledgeSteps: Equatable {
 
 /// A practice that grades single answers. Adding one = a case plus its row in `steps`.
 enum PracticeExercise: Equatable {
-    case quiz, listeningChoice, dictation, typing
+    case quiz, listeningChoice, dictation, typing, letters
 
     /// The one coefficient table (D2 of knowledge-scoring-service.md), in quarters.
     var steps: KnowledgeSteps {
         switch self {
         case .quiz:            KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2) // +0.5 / -0.5 / -0.5
         case .listeningChoice: KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2) // +0.5 / -0.5 / -0.5
-        case .dictation:       KnowledgeSteps(correct: 4, nearMiss: -2, miss: -4) // +1 / -0.5 / -1
+        case .dictation:       KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2) // +0.5 / -0.5 / -0.5
+        case .letters:         KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2) // +0.5 / -0.5 / -0.5
         case .typing:          KnowledgeSteps(correct: 4, nearMiss: -1, miss: -2) // +1 / -0.25 / -0.5
         }
     }
 
-    /// Persisted in the review log and logged; only the quiz is `.quiz`.
+    /// Persisted in the review log and logged; only the quiz is `.quiz`. `.letters` logs as listening,
+    /// while achievements use `ListeningAnswerMode.achievementMode` (D7).
     var mode: PracticeMode { self == .quiz ? .quiz : .listening }
 }
 

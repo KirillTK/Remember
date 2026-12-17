@@ -554,6 +554,7 @@ final class DailyStudyStoreTests: XCTestCase {
             (.dictation, .typed(expected: "kotek", submitted: "kotek")),
             (.dictation, .typed(expected: "kotek", submitted: "kotex")),
             (.dictation, .typed(expected: "kotek", submitted: "xyz")),
+            (.letters, .choice(isCorrect: true)), (.letters, .choice(isCorrect: false)),
             (.typing, .typed(expected: "kotek", submitted: "kotek")),
             (.typing, .typed(expected: "kotek", submitted: "kotex")),
             (.typing, .typed(expected: "kotek", submitted: "xyz")),
@@ -613,8 +614,10 @@ final class DailyStudyStoreTests: XCTestCase {
         let state = SRSState(word: word)
         let completed = try XCTUnwrap(repository.stored).completedIDs
         let later = now
-        try answerOnly(store, word, .typed(expected: "słowo", submitted: "xyz"), container: container,
-                       exercise: .dictation, at: later)
+        for _ in 0..<2 {   // -0.5 each
+            try answerOnly(store, word, .typed(expected: "słowo", submitted: "xyz"), container: container,
+                           exercise: .dictation, at: later)
+        }
 
         XCTAssertEqual(word.knowledgeTier, 1)
         XCTAssertEqual(try XCTUnwrap(repository.stored).completedIDs, completed)

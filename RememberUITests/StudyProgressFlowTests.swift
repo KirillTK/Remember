@@ -85,7 +85,7 @@ final class StudyProgressFlowTests: E2ETestCase {
         }
 
         // The four folder words allow the quiz, so the cards flow straight into it.
-        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 4 · Викторина")
+        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 5 · Викторина")
         goBack()
 
         waitForLabel(element("practiceStartButton"), equals: "Свободная практика")

@@ -22,7 +22,7 @@ final class TodayFlowTests: E2ETestCase {
         XCTAssertEqual(scan.label, "Сканировать текст")
         waitForHittable(element("todayAddWordButton"))
 
-        for id in ["flashcardsModeRow", "quizModeRow", "listeningModeRow", "achievementsRow"] {
+        for id in ["flashcardsModeRow", "quizModeRow", "lettersModeRow", "listeningModeRow", "spellingModeRow", "achievementsRow"] {
             scrollTo(element(id))
         }
         app.swipeDown()

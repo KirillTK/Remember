@@ -31,7 +31,7 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
                         "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets", "guidedSession",
-                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue", "wordGames", "streakHistory"])
+                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue", "wordGames", "streakHistory", "buildWord"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "linkedToTestAccount", "linkedFailsOnce",
                         "linkedToOtherAccountSynced", "syncedThenRemoteChanges",
@@ -50,6 +50,15 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(all.count, 5)
         XCTAssertEqual(all.filter { $0.dueDate <= now }.count, 0)
         XCTAssertEqual(Set(all.map(\.polish)), ["kot", "dom", "woda", "chleb", "książka"])
+    }
+
+    func testBuildWordHasOnlyKot() throws {
+        let container = try seeded(.buildWord)
+        let all = try words(container)
+        XCTAssertEqual(all.map(\.polish), ["kot"])
+        XCTAssertTrue(all.allSatisfy { $0.dueDate > now })
+        XCTAssertEqual(KnowledgeProgressService.tier(for: all[0]), 2)
+        XCTAssertEqual(LetterTilesPuzzle(term: "kot", language: .polish)?.tiles, ["d", "g", "k", "o", "ó", "t"])
     }
 
     func testDueForReviewHasExactlyTwoDueWords() throws {

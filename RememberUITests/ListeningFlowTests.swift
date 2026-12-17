@@ -37,4 +37,49 @@ final class ListeningFlowTests: E2ETestCase {
                       "The spelling field is not focused on the next question")
         waitForValue(element("sessionProgress"), equals: "Ответов: 1 из 5")
     }
+
+    /// The Spelling row (Other practice) asks the typed task and grades the word. One-word fixture;
+    /// the correct answer moves on to the result by itself.
+    @MainActor
+    func testSpellingRowGradesTheTypedWord() {
+        launch(.buildWord)
+        waitForToday()
+        waitForHittable(todayTab)
+        let row = element("spellingModeRow")
+        scrollTo(row)
+        row.tap()
+        waitForTabBarHidden()
+
+        let field = element("listeningAnswer")
+        waitForHittable(field)
+        field.tap()
+        field.typeText("kot")
+        let check = element("listeningCheckButton")
+        waitForEnabled(check)
+        check.tap()
+        waitForLabel(element("listeningResultScore"), equals: "1 из 1")
+    }
+
+    /// The Build the word row: tiles fill the cells in order, Check grades the built word and the
+    /// result screen follows the auto-advance (no Next tap, so no race with the timer).
+    @MainActor
+    func testBuildTheWordRowSolvesAndShowsTheResult() {
+        launch(.buildWord)
+        waitForToday()
+        waitForHittable(todayTab)
+        let row = element("lettersModeRow")
+        scrollTo(row)
+        row.tap()
+        waitForTabBarHidden()
+
+        for letter in ["k", "o", "t"] {
+            let tile = element("letterTile-\(letter)-0")
+            waitForHittable(tile)
+            tile.tap()
+        }
+        let check = element("listeningCheckButton")
+        waitForEnabled(check)
+        check.tap()
+        waitForLabel(element("listeningResultScore"), equals: "1 из 1")
+    }
 }

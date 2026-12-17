@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The guided Today session: flashcards, then a quiz, listening and spelling with the words just
+/// The guided Today session: flashcards, then a quiz, word building, listening and spelling with the words just
 /// graded, as one workout under a persistent step header. Reinforcement answers
 /// (`PracticeRun`) change only the word's knowledge, never today's plan; stage rules live in
 /// `GuidedSession`.
@@ -29,6 +29,7 @@ struct TodaySessionView: View {
     @State private var remaining: [GuidedSession.Stage] = []
     @State private var quizAvailable = false
     @State private var quizScore: (correct: Int, total: Int)?
+    @State private var lettersScore: (correct: Int, total: Int)?
     @State private var typingScore: (correct: Int, total: Int)?
     @State private var listeningScore: (correct: Int, total: Int)?
     @AccessibilityFocusState private var doneTitleFocused: Bool
@@ -81,6 +82,12 @@ struct TodaySessionView: View {
                          quizScore = (correct, total)
                          advance()
                      })
+        case .letters:
+            ListeningPracticeView(folderID: folderID,
+                                  run: PracticeRun(wordIDs: reinforcement, format: .letters) { correct, total in
+                                      lettersScore = (correct, total)
+                                      advance()
+                                  })
         case .typing:
             ListeningPracticeView(folderID: folderID,
                                   run: PracticeRun(wordIDs: reinforcement, format: .typing) { correct, total in
@@ -158,6 +165,7 @@ struct TodaySessionView: View {
         switch stage {
         case .cards, .done: String(localized: "Flashcards")
         case .quiz: String(localized: "Quiz")
+        case .letters: String(localized: "Build the word")
         case .typing: String(localized: "Spelling")
         case .listening: String(localized: "Listening")
         }
@@ -251,11 +259,14 @@ struct TodaySessionView: View {
         if let quizScore, quizScore.total > 0 {
             scoreCapsule(Text("Quiz: \(quizScore.correct) of \(quizScore.total)"), icon: "checklist")
         }
+        if let lettersScore, lettersScore.total > 0 {
+            scoreCapsule(Text("Build the word: \(lettersScore.correct) of \(lettersScore.total)"), icon: "textformat")
+        }
         if let listeningScore, listeningScore.total > 0 {
             scoreCapsule(Text("Listening: \(listeningScore.correct) of \(listeningScore.total)"), icon: "ear")
         }
         if let typingScore, typingScore.total > 0 {
-            scoreCapsule(Text("Spelling: \(typingScore.correct) of \(typingScore.total)"), icon: "pencil")
+            scoreCapsule(Text("Spelling: \(typingScore.correct) of \(typingScore.total)"), icon: "keyboard")
         }
     }
 

@@ -54,6 +54,193 @@
         }
       }
     },
+    "Build the word" : {
+      "comment" : "Row title, stage name and navigation title of the letter-tiles practice",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build the word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соберите слово"
+          }
+        }
+      }
+    },
+    "Build the word %@" : {
+      "comment" : "Row subtitle and prompt of Build the word; %@ is the adverb form of the studied language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build the word %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соберите слово %@"
+          }
+        }
+      }
+    },
+    "Build the word: %lld of %lld" : {
+      "comment" : "Guided session summary capsule",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build the word: %lld of %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соберите слово: %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "comment" : "Clears all letters in Build the word",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стереть"
+          }
+        }
+      }
+    },
+    "Flashcards, then a quiz, word building, listening and spelling with the same words" : {
+      "comment" : "Accessibility hint of the Today start button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flashcards, then a quiz, word building, listening and spelling with the same words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточки, потом викторина, сборка слова, «На слух» и написание с теми же словами"
+          }
+        }
+      }
+    },
+    "Letter %lld of %lld, empty" : {
+      "comment" : "VoiceOver label of an empty letter cell",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letter %lld of %lld, empty"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буква %1$lld из %2$lld, пусто"
+          }
+        }
+      }
+    },
+    "Letter %lld of %lld: %@" : {
+      "comment" : "VoiceOver label of a filled letter cell; %@ is the letter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letter %lld of %lld: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буква %1$lld из %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "Listen and choose the word %@" : {
+      "comment" : "Listening choices prompt; %@ is the adverb form of the studied language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen and choose the word %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослушайте и выберите слово %@"
+          }
+        }
+      }
+    },
+    "Puts the letter in the next empty cell" : {
+      "comment" : "VoiceOver hint of a letter tile",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts the letter in the next empty cell"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставит букву в следующую пустую клетку"
+          }
+        }
+      }
+    },
+    "Returns the letter to the tiles" : {
+      "comment" : "VoiceOver hint of a filled letter cell",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns the letter to the tiles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращает букву к плиткам"
+          }
+        }
+      }
+    },
+    "Type the word %@" : {
+      "comment" : "Spelling row subtitle and typed-task prompt; %@ is the adverb form of the studied language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the word %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напишите слово %@"
+          }
+        }
+      }
+    },
     "A few minutes now keeps your words fresh." : {
       "localizations" : {
         "en" : {
@@ -3876,22 +4063,6 @@
         }
       }
     },
-    "Enter the translation into Polish" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter the translation into Polish"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Введите перевод на польский"
-          }
-        }
-      }
-    },
     "Excellent result" : {
       "localizations" : {
         "en" : {
@@ -4177,23 +4348,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Карточки помогут запомнить лучше"
-          }
-        }
-      }
-    },
-    "Flashcards, then a quiz, listening and spelling with the same words" : {
-      "comment" : "Accessibility hint of the Today start button",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flashcards, then a quiz, listening and spelling with the same words"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Карточки, потом викторина, «На слух» и написание с теми же словами"
           }
         }
       }
@@ -6291,22 +6445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Достигнут лимит"
-          }
-        }
-      }
-    },
-    "Listen and choose the Polish word" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listen and choose the Polish word"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прослушайте и выберите польское слово"
           }
         }
       }

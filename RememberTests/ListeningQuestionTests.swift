@@ -203,5 +203,54 @@ final class ListeningQuestionTests: XCTestCase {
         XCTAssertEqual(ListeningAnswerMode.choices.exercise, .listeningChoice)
         XCTAssertEqual(ListeningAnswerMode.translation.exercise, .typing)
         XCTAssertEqual(ListeningAnswerMode.dictation.exercise, .dictation)
+        XCTAssertEqual(ListeningAnswerMode.letters.exercise, .letters)
+    }
+
+    func testOnlyAudioAnswersCountAsListeningForAchievements() {
+        XCTAssertEqual(ListeningAnswerMode.choices.achievementMode, .listening)
+        XCTAssertEqual(ListeningAnswerMode.dictation.achievementMode, .listening)
+        XCTAssertEqual(ListeningAnswerMode.letters.achievementMode, .quiz)
+        XCTAssertEqual(ListeningAnswerMode.translation.achievementMode, .quiz)
+    }
+
+    func testLettersFormatAsksTheTranslationWithAPuzzle() {
+        for tier in [0, 3] {
+            let words = fourWords(tier: tier)
+            let question = ListeningQuestion.question(for: words[0], among: words, format: .letters)
+            XCTAssertEqual(question.mode, .letters, "tier \(tier)")
+            XCTAssertEqual(question.prompt, words[0].translation)
+            XCTAssertEqual(question.correctAnswer, "dom")
+            XCTAssertNotNil(question.letters)
+            XCTAssertTrue(question.options.isEmpty)
+        }
+    }
+
+    func testLettersFormatFallsBackToTypingWithoutLetters() {
+        let word = makeWord("три", "123")
+        let question = ListeningQuestion.question(for: word, among: [word], format: .letters)
+        XCTAssertEqual(question.mode, .translation)
+        XCTAssertNil(question.letters)
+    }
+
+    func testOnlyLettersQuestionsCarryAPuzzle() {
+        let words = fourWords(tier: 3)
+        for format in [ListeningFormat.audio, .typing, .adaptive] {
+            XCTAssertNil(ListeningQuestion.question(for: words[0], among: words, format: format).letters)
+        }
+    }
+
+    func testKnowledgeAnswerPerMode() {
+        let words = fourWords(tier: 0)
+        let kot = makeWord("кот", "kot")
+        let letters = ListeningQuestion.question(for: kot, among: words, format: .letters)
+        XCTAssertEqual(letters.knowledgeAnswer("kot"), .choice(isCorrect: true))
+        XCTAssertEqual(letters.knowledgeAnswer(" KOT "), .choice(isCorrect: true))
+        XCTAssertEqual(letters.knowledgeAnswer("tok"), .choice(isCorrect: false))
+        let choices = ListeningQuestion(wordID: kot.persistentModelID, mode: .choices, prompt: "kot",
+                                        correctAnswer: "kot", translation: "кот", options: [])
+        XCTAssertEqual(choices.knowledgeAnswer("kot"), .choice(isCorrect: true))
+        XCTAssertEqual(choices.knowledgeAnswer("KOT"), .choice(isCorrect: false))
+        let typing = ListeningQuestion.question(for: kot, among: words, format: .typing)
+        XCTAssertEqual(typing.knowledgeAnswer("kto"), .typed(expected: "kot", submitted: "kto"))
     }
 }
