@@ -112,7 +112,8 @@ final class WorkspaceFlowTests: E2ETestCase {
 
     @MainActor
     func testDeleteAndRestoreWorkspace() {
-        launch(.multiWorkspace)
+        // Free: restoring a deleted pair never needs Premium.
+        launch(.multiWorkspace, premium: .free)
         waitForDictionary()
         openTitleMenu("🇵🇱 Польский")
         let manage = app.buttons["Управлять языками"]

@@ -7,6 +7,9 @@ options:
   createIntermediateGroups: true
   # Matches the Xcode recommended-settings upgrade so it is not offered again.
   xcodeVersion: "27.2"
+# Local StoreKit testing configuration (outside Remember/, so it is not bundled).
+fileGroups:
+  - StoreKit
 settings:
   base:
     SWIFT_VERSION: "5.9"
@@ -98,6 +101,7 @@ schemes:
         RememberUITests: [test]
     run:
       config: Debug
+      storeKitConfiguration: StoreKit/Remember.storekit
     test:
       config: Debug
       targets:

@@ -5,10 +5,13 @@ import SwiftData
 /// words and folders are hidden with the workspace and return when the pair is added again.
 struct WorkspaceManagerView: View {
     @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(PremiumStore.self) private var premium
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var storedWords: [Word]
     @Query private var storedFolders: [WordFolder]
+    @Query private var storedWorkspaces: [Workspace]
+    @State private var paywall: PremiumFeature?
     @State private var editMode: EditMode = .inactive
     @State private var pendingDelete: WorkspaceStore.Option?
     @State private var showWizard = false
@@ -16,6 +19,10 @@ struct WorkspaceManagerView: View {
 
     private var isEditing: Bool { editMode == .active }
     private var isOnlyActive: Bool { workspaces.options.count <= 1 }
+    private var canAddLanguage: Bool {
+        premium.canOpenAddWorkspace(activeCount: workspaces.options.count,
+                                    hasDeletedPairs: storedWorkspaces.contains { !$0.isActive })
+    }
 
     var body: some View {
         NavigationStack {
@@ -33,10 +40,16 @@ struct WorkspaceManagerView: View {
                     .onMove(perform: move)
                 }
                 Section {
-                    Button { showWizard = true } label: {
-                        Label("Add language", systemImage: "plus")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    Button {
+                        if canAddLanguage { showWizard = true } else { paywall = .languages }
+                    } label: {
+                        HStack {
+                            Label("Add language", systemImage: "plus")
+                                .font(.body.weight(.semibold))
+                            Spacer(minLength: AppSpacing.xs)
+                            if !canAddLanguage { SoftPill("Premium") }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
                     .tint(Color.appAccentText)
                     .listRowBackground(Color.cardBackground)
@@ -81,6 +94,7 @@ struct WorkspaceManagerView: View {
                 Text("Words and folders will be hidden. Add this pair again and everything comes back.")
             }
             .sheet(isPresented: $showWizard) { WorkspaceWizardView(presentation: .sheet) }
+            .sheet(item: $paywall) { PaywallView(context: .feature($0)) }
             .errorAlert(title: "Couldn’t change languages", error: $errorMessage)
         }
         .tint(.appAccentText)

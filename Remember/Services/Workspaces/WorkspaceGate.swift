@@ -15,19 +15,20 @@ enum WorkspaceGatePhase: Equatable {
 
 /// Steps of the language wizard.
 enum WizardStep: Hashable {
-    case signIn, studied, translation, offlinePack, topics, dailyLoad
+    case signIn, studied, translation, offlinePack, topics, dailyLoad, paywall
 }
 
 enum WorkspaceWizardSteps {
     /// Sign-in (first launch while signed out only), the languages, the optional topics step (only
     /// for a pair that has a word catalog) and the daily load.
     static func steps(offersSignIn: Bool, includesOfflinePack: Bool = false,
-                      includesTopics: Bool = false) -> [WizardStep] {
+                      includesTopics: Bool = false, includesPaywall: Bool = false) -> [WizardStep] {
         var steps: [WizardStep] = offersSignIn ? [.signIn] : []
         steps += [.studied, .translation]
         if includesOfflinePack { steps.append(.offlinePack) }
         if includesTopics { steps.append(.topics) }
         steps.append(.dailyLoad)
+        if includesPaywall { steps.append(.paywall) }
         return steps
     }
 
@@ -72,6 +73,12 @@ enum WorkspaceGate {
     /// signed in counts, including a late session restore from `.unknown`.
     static func restartsWaitAfterSignIn(from previous: Auth, to current: Auth, phase: WorkspaceGatePhase) -> Bool {
         current == .signedIn && previous != .signedIn && phase == .needsSetup
+    }
+
+    /// The paywall closes the first-launch wizard for a free user whose plans loaded; once the user is on
+    /// the step it stays counted (a purchase or a late status must not renumber it).
+    static func includesPaywall(firstLaunch: Bool, isPremium: Bool, hasPlans: Bool, onStep: Bool) -> Bool {
+        firstLaunch && (onStep || (!isPremium && hasPlans))
     }
 
     /// The seconds after which waiting gives up (loading and waiting share one timer).

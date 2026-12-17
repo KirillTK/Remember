@@ -20,6 +20,7 @@ struct RememberApp: App {
     @State private var analyticsConsent: AnalyticsConsentStore
     @State private var quickActions: QuickActionStore
     @State private var reminders: ReminderStore
+    @State private var premium: PremiumStore
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
     private let logger: any AppLogging
@@ -60,6 +61,7 @@ struct RememberApp: App {
             _sync = State(initialValue: resources.sync)
             _feedback = State(initialValue: resources.feedback)
             _analyticsConsent = State(initialValue: resources.analyticsConsent)
+            _premium = State(initialValue: resources.premium)
             logger = resources.logger
             _quickActions = State(initialValue: quickActions)
             _reminders = State(initialValue: ReminderStore(service: reminderService))
@@ -90,7 +92,11 @@ struct RememberApp: App {
                 .environment(quickActions)
                 .environment(reminders)
                 .environment(analyticsConsent)
-                .task { auth.start() }
+                .environment(premium)
+                .task {
+                    auth.start()
+                    premium.start()
+                }
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in
@@ -102,6 +108,8 @@ struct RememberApp: App {
             case .active:
                 sync.sceneDidBecomeActive()
                 Task { await reminders.refresh() }
+                // An expiry does not fire `Transaction.updates`; look again on return.
+                Task { await premium.refresh() }
             default:
                 break
             }
@@ -124,6 +132,7 @@ struct AppResources {
     let sync: SyncStore
     let feedback: FeedbackStore
     let analyticsConsent: AnalyticsConsentStore
+    let premium: PremiumStore
     let logger: any AppLogging
     /// Not placed in the environment; creates its client lazily (first auth/log use).
     let supabase: SupabaseClientProvider
@@ -134,6 +143,7 @@ struct AppResources {
          authBackend: (any AuthBackend)? = nil, syncRemote: (any SyncRemote)? = nil,
          catalogSource: (any CatalogSource)? = nil, undoWindow: Duration = .seconds(4),
          feedbackBackend: (any FeedbackSubmitting)? = nil,
+         subscriptionBackend: (any SubscriptionBackend)? = nil,
          gameRepository: (any GameRecordRepository)? = nil,
          gameEnvironment: GameRoundEnvironment = .live,
          analytics: (any ProductAnalyticsSink)? = nil) throws {
@@ -205,6 +215,8 @@ struct AppResources {
                                          FeedbackContext.current(pair: workspaces?.active?.pair)
                                      })
         self.feedback = feedback
+        premium = PremiumStore(backend: subscriptionBackend ?? StaticSubscriptionBackend(), defaults: defaults,
+                               calendar: calendar)
         // Sign-out or a different account drops the feedback draft (it belongs to the account that wrote it).
         auth.onAccountChange = { [weak sync, weak feedback] account in
             sync?.accountDidChange(account)
@@ -231,6 +243,7 @@ struct AppResources {
         let resources = try AppResources(supabase: supabase, logger: queue,
                                          syncRemote: SupabaseSyncRemote(provider: supabase),
                                          feedbackBackend: SupabaseFeedbackBackend(provider: supabase),
+                                         subscriptionBackend: StoreKitSubscriptionBackend(),
                                          analytics: analytics)
         queue.currentAccountID = { [weak auth = resources.auth] in auth?.account?.userID }
         return resources
@@ -254,6 +267,7 @@ struct AppResources {
         UserDefaults().removePersistentDomain(forName: UITestLaunchConfiguration.defaultsSuite)
         let defaults = UserDefaults(suiteName: UITestLaunchConfiguration.defaultsSuite)!
         configuration.sync.seedState(into: UserDefaultsSyncStateRepository(defaults: defaults), now: now)
+        configuration.premium.seedScans(into: defaults, now: now)
         let remote = configuration.sync.makeRemote(now: now)
         let resources = try AppResources(configuration: ModelConfiguration(isStoredInMemoryOnly: true),
                                          defaults: defaults, now: now,
@@ -261,6 +275,7 @@ struct AppResources {
                                          catalogSource: configuration.catalog.makeSource(),
                                          undoWindow: .seconds(configuration.undoSeconds ?? 4),
                                          feedbackBackend: configuration.feedback.makeBackend(),
+                                         subscriptionBackend: configuration.premium.makeBackend(),
                                          gameEnvironment: configuration.makeEnvironment())
         resources.sync.onCycleSucceeded = { remote.armScriptedChanges() }
         resources.feedback.prefill(configuration.feedback.makeAttachments())

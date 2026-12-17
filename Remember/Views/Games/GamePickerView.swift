@@ -7,6 +7,8 @@ struct GamePickerView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
     @Environment(FolderLibraryStore.self) private var folders
+    @Environment(PremiumStore.self) private var premium
+    @State private var paywall: PremiumFeature?
     @Query private var storedWords: [Word]
     @Query private var storedMemberships: [FolderMembership]
 
@@ -21,7 +23,8 @@ struct GamePickerView: View {
                     VStack(alignment: .leading, spacing: AppSpacing.s) {
                         ForEach(GameKind.allCases) { kind in
                             GamePickerCard(kind: kind, record: record(kind),
-                                           isPlayable: pool.isPlayable(for: kind).failureReason == nil)
+                                           isPlayable: pool.isPlayable(for: kind).failureReason == nil,
+                                           isLocked: !premium.canPlayGames, onLocked: { paywall = .games })
                         }
                     }
                     .padding(AppSpacing.l)
@@ -33,6 +36,7 @@ struct GamePickerView: View {
         .foregroundStyle(Color.appInk)
         .navigationTitle("Games")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $paywall) { PaywallView(context: .feature($0)) }
     }
 
     private var hasSets: Bool {
@@ -52,6 +56,8 @@ private struct GamePickerCard: View {
     let kind: GameKind
     let record: GameRecord
     let isPlayable: Bool
+    let isLocked: Bool
+    let onLocked: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 48
@@ -59,6 +65,7 @@ private struct GamePickerCard: View {
     private var bestText: String? { record.best.map { GameText.scoreText(kind, $0) } }
 
     private var valueText: String {
+        if isLocked { return String(localized: "Premium required") }
         if !isPlayable { return String(localized: "Not enough different words for this game yet") }
         if let bestText { return String(localized: "Best: \(bestText)") }
         return String(localized: "Not played yet")
@@ -69,37 +76,51 @@ private struct GamePickerCard: View {
         let layout = isAX
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
-        NavigationLink(value: GameRoute.play(kind)) {
-            layout {
-                IconTile(kind.symbol, size: tile, font: .title2)
-                    .opacity(isPlayable ? 1 : 0.45)
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Text(kind.title).font(.headline).foregroundStyle(Color.appInk)
-                        .opacity(isPlayable ? 1 : 0.45)
-                    Text(kind.summary).font(.subheadline).foregroundStyle(Color.subtleText)
-                    capsule
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                if !isAX { Spacer(minLength: 0) }
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.subtleText)
-                    .accessibilityHidden(true)
+        Group {
+            if isLocked {
+                Button(action: onLocked) { card(layout: layout, isAX: isAX) }
+            } else {
+                NavigationLink(value: GameRoute.play(kind)) { card(layout: layout, isAX: isAX) }
+                    .disabled(!isPlayable)
             }
-            .padding(AppSpacing.m)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .cardStyle()
-            .contentShape(Rectangle())
         }
         .buttonStyle(TileButtonStyle())
-        .disabled(!isPlayable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(kind.title))
         .accessibilityValue(valueText)
         .accessibilityHint(Text(kind.summary))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("gameCard-\(kind.rawValue)")
+    }
+
+    private func card(layout: AnyLayout, isAX: Bool) -> some View {
+        layout {
+            IconTile(kind.symbol, size: tile, font: .title2)
+                .opacity(isPlayable ? 1 : 0.45)
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                HStack(spacing: AppSpacing.xs) {
+                    Text(kind.title).font(.headline).foregroundStyle(Color.appInk)
+                        .opacity(isPlayable ? 1 : 0.45)
+                    if isLocked {
+                        Spacer(minLength: AppSpacing.xs)
+                        SoftPill("Premium")
+                    }
+                }
+                Text(kind.summary).font(.subheadline).foregroundStyle(Color.subtleText)
+                capsule
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            if !isAX { Spacer(minLength: 0) }
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.subtleText)
+                .accessibilityHidden(true)
+        }
+        .padding(AppSpacing.m)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .cardStyle()
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder

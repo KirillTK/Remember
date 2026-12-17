@@ -25,6 +25,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     static let offlinePackKey = "UITEST_OFFLINE_PACK"
     /// The notification permission: `granted` (default) or `denied`.
     static let notificationsKey = "UITEST_NOTIFICATIONS"
+    /// The subscription state: `premium` (default, so existing suites never hit a gate), `free`,
+    /// `freeNoPlans`, `scansLow` (2 free scans left) or `scansUsedUp`.
+    static let premiumKey = "UITEST_PREMIUM"
     static let defaultsSuite = "Remember.UITest"
 
     let fixture: UITestFixture
@@ -38,6 +41,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var feedback: UITestFeedbackState = .normal
     var offlinePack: UITestOfflinePack = .unsupported
     var notifications: UITestNotifications = .granted
+    var premium: UITestPremium = .premium
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
@@ -50,6 +54,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         case unknownFeedback(String)
         case unknownOfflinePack(String)
         case unknownNotifications(String)
+        case unknownPremium(String)
 
         var errorDescription: String? {
             switch self {
@@ -79,6 +84,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             case .unknownNotifications(let name):
                 let known = UITestNotifications.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_NOTIFICATIONS '\(name)'. Known: \(known)"
+            case .unknownPremium(let name):
+                let known = UITestPremium.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_PREMIUM '\(name)'. Known: \(known)"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -100,9 +108,15 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let feedbackName = environment[feedbackKey].flatMap { $0.isEmpty ? nil : $0 }
         let offlinePackName = environment[offlinePackKey].flatMap { $0.isEmpty ? nil : $0 }
         let notificationsName = environment[notificationsKey].flatMap { $0.isEmpty ? nil : $0 }
-        guard notificationsName != nil || fixtureName != nil || prefill != nil || authName != nil || syncName != nil
+        let premiumName = environment[premiumKey].flatMap { $0.isEmpty ? nil : $0 }
+        guard premiumName != nil || notificationsName != nil || fixtureName != nil || prefill != nil || authName != nil || syncName != nil
                 || quickActionName != nil || catalogName != nil || undoSecondsText != nil
                 || gamesName != nil || feedbackName != nil || offlinePackName != nil else { return nil }
+        var premium = UITestPremium.premium
+        if let premiumName {
+            guard let known = UITestPremium(rawValue: premiumName) else { throw ParseError.unknownPremium(premiumName) }
+            premium = known
+        }
         var notifications = UITestNotifications.granted
         if let notificationsName {
             guard let known = UITestNotifications(rawValue: notificationsName) else {
@@ -174,7 +188,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
                                          quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
                                          games: games, feedback: feedback, offlinePack: offlinePack,
-                                         notifications: notifications)
+                                         notifications: notifications, premium: premium)
     }
 
     /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and
@@ -208,6 +222,34 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
 /// Word-game mode for UI tests.
 enum UITestGames: String, CaseIterable, Sendable {
     case standard, quick
+}
+
+/// Subscription state for UI tests; always a network-free `StaticSubscriptionBackend`.
+enum UITestPremium: String, CaseIterable, Sendable {
+    case premium, free, freeNoPlans, scansLow, scansUsedUp
+
+    @MainActor
+    func makeBackend() -> StaticSubscriptionBackend {
+        switch self {
+        case .premium:
+            StaticSubscriptionBackend(status: PremiumStatus(period: .year, expiresAt: .now.addingTimeInterval(365 * 86_400),
+                                                            willRenew: true, isTrial: false))
+        case .freeNoPlans: StaticSubscriptionBackend(failsLoad: true)
+        case .free, .scansLow, .scansUsedUp: StaticSubscriptionBackend()
+        }
+    }
+
+    /// Writes today's used scans through the key `PremiumStore` reads.
+    func seedScans(into defaults: UserDefaults, now: Date, calendar: Calendar = .autoupdatingCurrent) {
+        let used: Int
+        switch self {
+        case .scansLow: used = 3
+        case .scansUsedUp: used = PremiumRules.freeScansPerDay
+        default: return
+        }
+        let allowance = ScanAllowance(day: calendar.startOfDay(for: now), used: used)
+        defaults.set(try? JSONEncoder().encode(allowance), forKey: PremiumStore.allowanceKey)
+    }
 }
 
 /// Notification permission stub for UI tests (no system alert ever shows).

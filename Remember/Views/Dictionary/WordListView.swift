@@ -355,4 +355,5 @@ private struct WordRow: View {
         .environment(resources.achievements)
         .environment(resources.auth)
         .environment(QuickActionStore())
+        .environment(resources.premium)
 }

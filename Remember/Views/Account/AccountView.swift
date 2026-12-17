@@ -10,6 +10,9 @@ struct AccountView: View {
     @Environment(CatalogStore.self) private var catalog
     @Environment(ReminderStore.self) private var reminders
     @Environment(AnalyticsConsentStore.self) private var analyticsConsent
+    @Environment(PremiumStore.self) var premium
+    @State var showingPaywall = false
+    @State var showingManage = false
     @State private var confirmingDeletion = false
     @State private var showingFeedback = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
@@ -17,7 +20,7 @@ struct AccountView: View {
     @State private var offlinePack: OfflinePackState = .hidden
     @State private var packConfiguration: TranslationSession.Configuration?
     @ObservedObject private var downloads = OfflinePackDownloads.shared
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
@@ -50,6 +53,7 @@ struct AccountView: View {
             .logsScreen(.account)
             // Outside the signed-in/out switch so it survives the auth state change.
             .sheet(isPresented: $showingFeedback) { FeedbackView() }
+            .modifier(PremiumAccountSheets(showsPaywall: $showingPaywall, showsManage: $showingManage))
             .onDisappear { auth.dismissError() }
             // A successful sign-in closes the sheet; opening it while signed in shows the account.
             .onChange(of: auth.state) { previous, state in
@@ -87,6 +91,8 @@ struct AccountView: View {
                     .accessibilityIdentifier("accountDeletedNotice")
             }
 
+            premiumHero
+
             StreakSection()
                 .padding(.top, AppSpacing.l)
 
@@ -95,6 +101,8 @@ struct AccountView: View {
             remindersSection
 
             supportSection
+
+            subscriptionSection
         }
     }
 
@@ -119,6 +127,8 @@ struct AccountView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("accountCard")
 
+            premiumHero
+
             StreakSection()
 
             studyPlanSection
@@ -128,6 +138,8 @@ struct AccountView: View {
             syncCard
 
             supportSection
+
+            subscriptionSection
 
             Button {
                 Task { await auth.signOut() }
@@ -189,21 +201,13 @@ extension AccountView {
                     studyPlanRow(destination: { StudyPlanPerDayView() }, title: "Per day", value: value,
                                  identifier: "studyPlanPerDay")
                     if catalog.hasCatalog(pair) {
-                        Rectangle()
-                            .fill(Color.appBorder)
-                            .frame(height: 1)
-                            .padding(.leading, AppSpacing.m)
-                            .accessibilityHidden(true)
+                        rowDivider
                         studyPlanRow(destination: { StudyPlanTopicsView() }, title: "Topics",
                                      value: WorkspaceLabels.topicsValue(active.catalogTopics),
                                      identifier: "studyPlanTopics")
                     }
                     if offlinePack != .hidden {
-                        Rectangle()
-                            .fill(Color.appBorder)
-                            .frame(height: 1)
-                            .padding(.leading, AppSpacing.m)
-                            .accessibilityHidden(true)
+                        rowDivider
                         offlinePackRow(pair)
                     }
                 }
@@ -324,9 +328,9 @@ extension AccountView {
                            isLink: false, identifier: "supportFeedbackRow") {
                     showingFeedback = true
                 }
-                divider
+                rowDivider
                 analyticsRow
-                divider
+                rowDivider
                 supportRow(icon: "hand.raised", title: "Privacy policy", subtitle: Text(verbatim: "kirilltk.github.io/Remember"), subtitleHiddenFromVoiceOver: true,
                            trailing: "arrow.up.right", isLink: true, identifier: "supportPrivacyRow") {
                     openURL(SupportLinks.privacyPolicy(preferredLocalization: Bundle.main.preferredLocalizations.first))
@@ -336,7 +340,8 @@ extension AccountView {
         }
     }
 
-    private var divider: some View {
+    /// The hairline between rows of an Account card.
+    var rowDivider: some View {
         Rectangle()
             .fill(Color.appBorder)
             .frame(height: 1)
@@ -368,7 +373,7 @@ extension AccountView {
         .accessibilityIdentifier("analyticsToggle")
     }
 
-    fileprivate func supportRow(icon: String, title: LocalizedStringKey, subtitle: Text, subtitleHiddenFromVoiceOver: Bool,
+    func supportRow(icon: String, title: LocalizedStringKey, subtitle: Text, subtitleHiddenFromVoiceOver: Bool,
                                 trailing: String, isLink: Bool, identifier: String,
                                 action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -552,6 +557,7 @@ extension AuthProvider {
         .environment(AppResources.preview.studyHistory).environment(AppResources.preview.achievements)
         .environment(AppResources.preview.workspaces)
         .environment(AppResources.preview.catalog).environment(AppResources.preview.analyticsConsent)
+        .environment(AppResources.preview.premium)
 }
 
 #Preview("Signed in") {
@@ -561,4 +567,5 @@ extension AuthProvider {
         .environment(AppResources.preview.studyHistory).environment(AppResources.preview.achievements)
         .environment(AppResources.preview.workspaces)
         .environment(AppResources.preview.catalog).environment(AppResources.preview.analyticsConsent)
+        .environment(AppResources.preview.premium)
 }

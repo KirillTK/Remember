@@ -228,6 +228,25 @@ serialized. `ReminderSettingsForm` is shared by the wizard's Daily load step (fi
 - Open gaps: tombstones are never purged (needs server acknowledgement); words and folders are
   unique only by id (duplicate adoption on pull mitigates).
 
+## Premium
+
+- Two auto-renewable StoreKit 2 subscriptions in one group: `com.kirilltk.remember.premium.monthly` and
+  `.yearly` (7-day free trial on yearly). Prices and the trial come from the store (`PlanOffer`), never from code.
+  No server, no Supabase state; the entitlement lives with the Apple ID.
+- `Services/Premium/`: `PremiumRules` (pure gates, plan math, `ScanAllowance`), `SubscriptionBackend` (protocol and
+  `StaticSubscriptionBackend` for previews, unit tests and UI tests), `StoreKitSubscriptionBackend` (the only
+  StoreKit import in Services). `Stores/PremiumStore` holds status, plans and the gates; the `Transaction.updates`
+  listener is a task of the store, and the scene's `.active` phase refreshes it (an expiry sends no update).
+  Only verified, non-revoked transactions grant Premium; the billing grace period keeps it.
+- Gates (free users keep the whole learning core): scans beyond 5 per local day (counted when a picked text reaches
+  the result sheet, per device in `UserDefaults` `premium.scanAllowance`; hook: `ScanFlowHost`), a brand-new
+  language pair beyond the first (entry: title menu and Languages; finish: `WorkspaceWizardView.start`; restoring a
+  deleted pair and existing pairs stay free), and the word games (`GamePickerView`). No word is ever hidden.
+- `PaywallView` is the last first-launch wizard step (only for a free user whose plans loaded, `WorkspaceGate
+  .includesPaywall`), a sheet at a gate (`PremiumFeature`) and an Account sheet. Account shows an upsell card or the
+  Subscription section (`PremiumAccountSection`).
+- Local testing: `StoreKit/Remember.storekit` (scheme Run option; not bundled).
+
 ## Localization
 
 - `Localizable.xcstrings` and `InfoPlist.xcstrings`, source `en`, translation `ru`. Keys are the
@@ -257,7 +276,8 @@ to delete in PostHog. `practice.session_finished` comes from `DailyStudyStore.be
 
 - UI-test mode is DEBUG-only: `UITEST_FIXTURE=<name>` (unknown name crashes) seeds an in-memory store
   and the wiped `Remember.UITest` defaults; translation is stubbed. Other switches: `UITEST_PREFILL`,
-  `UITEST_CATALOG`, `UITEST_UNDO_SECONDS`, `UITEST_FEEDBACK`, `UITEST_GAMES` (see
+  `UITEST_CATALOG`, `UITEST_UNDO_SECONDS`, `UITEST_FEEDBACK`, `UITEST_GAMES`, `UITEST_PREMIUM` (`premium`
+  default so other suites meet no gate; `free`, `freeNoPlans`, `scansLow`, `scansUsedUp`) (see
   `Services/UITestSupport/`). New fixtures get unit tests. Typed E2E input must be ASCII.
 - Manual only: network translation, camera, OCR, device-only behavior.
 - CI (`.github/workflows/ci.yml`): macOS jobs pin one image, bump all at once. A run uses at most 5

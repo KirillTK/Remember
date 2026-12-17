@@ -7,7 +7,7 @@ struct RootTabView: View {
     @Environment(AuthStore.self) private var auth
     @Environment(SyncStore.self) private var sync
     @State private var selectedTab = RootTab.today
-    @State private var showScanner = false
+    @State private var scanRequested = false
     /// One timer for loading and waiting together (not restarted between them).
     @State private var timedOut = false
     @State private var timerStarted = false
@@ -79,17 +79,17 @@ struct RootTabView: View {
 
     private var tabs: some View {
         TabView(selection: $selectedTab) {
-            TodayView(openScanner: { showScanner = true })
+            TodayView(openScanner: { scanRequested = true })
                 .logsScreen(.today)
                 .tabItem { Label("Today", systemImage: "sun.max") }
                 .tag(RootTab.today)
 
-            WordListView(openScanner: { showScanner = true }, openToday: { selectedTab = .today })
+            WordListView(openScanner: { scanRequested = true }, openToday: { selectedTab = .today })
                 .logsScreen(.dictionary)
                 .tabItem { Label("Dictionary", systemImage: "character.book.closed") }
                 .tag(RootTab.dictionary)
         }
-        .scanFlow(isPresented: $showScanner)
+        .scanFlow(request: $scanRequested)
         .tint(.appAccentStrong)
         .background { AchievementTracker() }
         .background { WordSavedHaptic() }
@@ -115,5 +115,6 @@ private enum RootTab: Hashable {
         .environment(resources.games)
         .environment(resources.auth)
         .environment(resources.sync)
+        .environment(resources.premium)
         .environment(QuickActionStore())
 }
