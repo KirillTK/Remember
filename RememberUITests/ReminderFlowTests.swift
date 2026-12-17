@@ -19,13 +19,13 @@ final class ReminderFlowTests: E2ETestCase {
 
     @MainActor
     func testWizardReminderTimeShowsInAccount() {
-        launch(.freshInstall, language: .english)
+        launch(.freshInstall)
         openDailyLoad()
         XCTAssertTrue(element("reminderToggle").exists)
         scrollTo(element("reminderTime"))
         scrollTo(element("reminderCaption"))
-        // iOS time formats put a narrow no-break space (U+202F) before PM.
-        let expected = "Every day at 8:00\u{202F}PM"
+        // Russian launch (openAccount waits for the "Аккаунт" bar): 24-hour time, no AM/PM spacing quirks.
+        let expected = "Каждый день в 20:00"
         waitForLabel(element("reminderCaption"), equals: expected)
         tapRow("wizardStartButton")
         waitForToday()
