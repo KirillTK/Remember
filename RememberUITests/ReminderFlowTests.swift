@@ -24,7 +24,7 @@ final class ReminderFlowTests: E2ETestCase {
         XCTAssertTrue(element("reminderToggle").exists)
         scrollTo(element("reminderTime"))
         scrollTo(element("reminderCaption"))
-        // Russian launch (openAccount waits for the "Аккаунт" bar): 24-hour time, no AM/PM spacing quirks.
+        // Russian launch: openAccount waits for the Russian Account bar; 24-hour time has no AM/PM spacing quirk.
         let expected = "Каждый день в 20:00"
         waitForLabel(element("reminderCaption"), equals: expected)
         tapRow("wizardStartButton")
