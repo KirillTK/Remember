@@ -24,13 +24,15 @@ final class ReminderFlowTests: E2ETestCase {
         XCTAssertTrue(element("reminderToggle").exists)
         scrollTo(element("reminderTime"))
         scrollTo(element("reminderCaption"))
-        waitForLabel(element("reminderCaption"), equals: "Every day at 8:00 PM")
+        // iOS time formats put a narrow no-break space (U+202F) before PM.
+        let expected = "Every day at 8:00\u{202F}PM"
+        waitForLabel(element("reminderCaption"), equals: expected)
         tapRow("wizardStartButton")
         waitForToday()
         openAccount()
         let caption = element("reminderCaption")
         scrollTo(caption)
-        XCTAssertEqual(caption.label, "Every day at 8:00 PM")
+        waitForLabel(caption, equals: expected)
     }
 
     @MainActor
