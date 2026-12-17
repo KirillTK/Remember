@@ -275,6 +275,18 @@ final class SourceHygieneTests: XCTestCase {
         XCTAssertEqual(try importers(in: "RememberUITests"), [])
     }
 
+    /// App code reaches PostHog only through `PostHogAnalytics`; tests never.
+    func testOnlyTheAnalyticsBackendImportsPostHog() throws {
+        func importers(in directory: String) throws -> [String] {
+            try swiftFiles(in: directory)
+                .filter { $0.lines.contains { $0.trimmingCharacters(in: .whitespaces) == "import PostHog" } }
+                .map(\.path)
+        }
+        XCTAssertEqual(try importers(in: "Remember"), ["Remember/Backend/PostHogAnalytics.swift"])
+        XCTAssertEqual(try importers(in: "RememberTests"), [])
+        XCTAssertEqual(try importers(in: "RememberUITests"), [])
+    }
+
     /// Every required-reason API the app calls is declared in PrivacyInfo.xcprivacy
     /// (App Store Connect rejects uploads with undeclared ones, ITMS-91053).
     func testPrivacyManifestDeclaresUsedRequiredReasonAPIs() throws {

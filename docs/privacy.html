@@ -50,7 +50,15 @@ sync between your devices. While signed in, the app also sends technical diagnos
 iOS version, event names and error codes. Diagnostics never contain your words, text, email or
 error messages.</p>
 <p>We use this data only to run the app: sync, sign-in and fixing errors. It is not shared with anyone
-except the providers that run the service for us (Supabase for hosting, Apple and Google for sign-in).</p>
+except the providers that run the service for us (Supabase for hosting, Apple and Google for sign-in, PostHog for usage statistics).</p>
+
+<h2>Usage statistics</h2>
+<p>The app sends anonymous usage statistics to PostHog (servers in the EU): which screens and features
+are used, counts, app and iOS version and iPhone model. PostHog derives the country from the IP address
+and does not keep the address. The statistics never contain your words, text or email, are not linked
+to your account (signed in or not) and use only a random id of this installation. There is no
+advertising and no tracking. You can turn this off in Account › <b>Share anonymous usage statistics</b>.
+Because the data cannot be tied to a person, there is nothing to delete on request.</p>
 
 <h2>Feedback</h2>
 <p>If you are signed in, you can send us feedback from the app (Account › <b>Feedback</b>). We receive

@@ -422,6 +422,41 @@ final class DailyStudyStoreTests: XCTestCase {
         }
     }
 
+    func testPracticeSessionLogsOneEventPerSessionWithAnswersOnly() throws {
+        let (container, words) = try makeWords(3)
+        let spy = AppLogSpy()
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now,
+                                    logger: spy)
+        func answer(_ index: Int, _ correct: Bool) throws {
+            try store.recordPracticeAnswer(word: words[index], answer: .choice(isCorrect: correct),
+                                           exercise: .quiz, context: container.mainContext, now: now)
+        }
+        func sessions() -> [AppLogSpy.Entry] { spy.entries.filter { $0.event == .practiceSessionFinished } }
+
+        try answer(0, true)  // no session: nothing is counted
+        store.endPracticeSession(completed: true)
+        store.beginPracticeSession(.quiz)
+        store.endPracticeSession(completed: false)  // no answers
+        XCTAssertTrue(sessions().isEmpty)
+
+        store.beginPracticeSession(.quiz)
+        try answer(0, true); try answer(1, true); try answer(2, false)
+        store.endPracticeSession(completed: true)
+        XCTAssertEqual(sessions().count, 1)
+        XCTAssertEqual(sessions()[0].properties, [.mode: .name("quiz"), .count: .int(3), .correctCount: .int(2),
+                                                  .completed: .bool(true)])
+
+        // Nested stages keep the outer session; "Try again" ends one round and starts the next.
+        store.beginPracticeSession(.today)
+        store.beginPracticeSession(.quiz)
+        try answer(0, true)
+        store.endPracticeSession(completed: false)
+        store.beginPracticeSession(.quiz)
+        try answer(1, true)
+        store.endPracticeSession(completed: true)
+        XCTAssertEqual(sessions().map { $0.properties[.mode] }, [.name("quiz"), .name("today"), .name("quiz")])
+    }
+
     func testNotDueAndSoftMissAnswersLogWithoutChangingTheWord() throws {
         let (container, words) = try makeWords(2)
         let notDue = words[0]

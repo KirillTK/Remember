@@ -76,6 +76,31 @@ final class AppLogQueueTests: XCTestCase {
 
     private var fileURL: URL { directory.appendingPathComponent("queue.json") }
 
+    func testAllowlistedEventsReachTheAnalyticsSinkWithSnakeNameForGuestsAndAccounts() {
+        for account in [nil, UUID()] {
+            let sink = FakeAnalyticsSink()
+            let queue = makeQueue(account: account)
+            queue.analytics = sink
+            queue.log(.studyDayPlanDone, level: .info, properties: [.count: .int(3)])
+            queue.log(.practiceAnswered, level: .info, properties: [.correct: .bool(true)])
+            queue.log(.syncFailed, level: .error, properties: [:])
+            XCTAssertEqual(sink.captures.map(\.name), ["study_day_plan_done"])
+            XCTAssertEqual(sink.captures.first?.properties, ["count": .int(3)])
+        }
+    }
+
+    func testAnalyticsOnlyEventsReachTheSinkButNotTheQueue() async {
+        let sink = FakeAnalyticsSink()
+        let uploader = UploaderSpy()
+        let queue = makeQueue(uploader: uploader, account: UUID())
+        queue.analytics = sink
+        queue.log(.screenViewed, level: .info, properties: [.screen: .name("today")])
+        XCTAssertEqual(sink.captures.map(\.name), ["screen_viewed"])
+        queue.log(.wordAdded, level: .info, properties: [:])
+        await queue.flush()
+        XCTAssertEqual(uploader.uploadedEvents, [.wordAdded])
+    }
+
     private func makeQueue(uploader: UploaderSpy? = nil, account: UUID? = nil,
                            persistDelay: Duration = .seconds(60)) -> AppLogQueue {
         let queue = AppLogQueue(fileURL: fileURL, sessionID: session, appVersion: "1.0 (1)",

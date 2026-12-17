@@ -14,6 +14,12 @@ final class SpeechService {
         queue.sync { _ = synthesizer.stopSpeaking(at: .immediate) }
     }
 
+    /// Speaks on a user tap (the pronounce button); counted in analytics, unlike `speak`.
+    @MainActor func pronounce(_ text: String, language: Language) {
+        AppLog.shared.log(.wordPronounced)
+        speak(text, language: language)
+    }
+
     func speak(_ text: String, language: Language) {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: language.speechCode)

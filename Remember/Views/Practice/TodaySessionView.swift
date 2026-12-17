@@ -55,12 +55,14 @@ struct TodaySessionView: View {
                     dailyStudy.refresh()
                     ensureDayPlan()
                     dayBefore = dayProgress()
+                    dailyStudy.beginPracticeSession(.today)
                 }
                 if results.isEmpty {
                     quizAvailable = GuidedSession.estimatedQuizAvailable(scopeWordCount: scopeWords.count,
                                                                          plannedIntros: 0)
                 }
             }
+            .onDisappear { dailyStudy.endPracticeSession(completed: stage == .done) }
     }
 
     @ViewBuilder

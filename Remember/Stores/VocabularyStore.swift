@@ -23,12 +23,14 @@ final class VocabularyStore {
         self.logger = logger
     }
 
-    func add(_ entry: WordEntry, category: WordCategory? = nil, folderID: UUID? = nil) throws {
+    func add(_ entry: WordEntry, category: WordCategory? = nil, folderID: UUID? = nil,
+             details: [LogKey: LogValue] = [:]) throws {
         let workspace = try requireWorkspace()
         try repository.addWord(entry, category: category, folderID: folderID, workspace: workspace)
         changeSignal?.notify()
         logger.log(.wordAdded, addedProperties(entry, workspace: workspace, category: category,
-                                               folderID: folderID, via: "manual"))
+                                               folderID: folderID, via: "manual")
+            .merging(details) { $1 })
     }
 
     /// Creates the word of a catalog entry in its set folder; `known` saves it as learned.

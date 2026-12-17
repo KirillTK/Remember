@@ -15,6 +15,7 @@ final class AddWordDraft {
     private var revision = 0
     private var suspended = false
     private var needsResume = false
+    private(set) var usedDictation = false
     private let debounce: Duration
     private let translate: (String, TranslationPair) async throws -> String
     private let alternativesFetch: (String, TranslationPair) async -> [[TranslationAlternative]]
@@ -66,6 +67,20 @@ final class AddWordDraft {
         translatedText = option.text
     }
 
+    /// Analytics details for `word.added`: where the translation came from and whether dictation was used.
+    var logProperties: [LogKey: LogValue] {
+        let translation: String
+        if let primaryTranslation,
+           TranslationAlternatives.normalized(translatedText) == TranslationAlternatives.normalized(primaryTranslation) {
+            translation = "auto"
+        } else if alternatives.contains(where: isSelected) {
+            translation = "alternative"
+        } else {
+            translation = "manual"
+        }
+        return [.translation: .name(translation), .dictated: .bool(usedDictation)]
+    }
+
     static let maxTextLength = 55
 
     func setSource(_ text: String) {
@@ -99,6 +114,7 @@ final class AddWordDraft {
     }
 
     func commitDictation(_ text: String) {
+        usedDictation = true
         suspended = false
         needsResume = false
         setSource(text)

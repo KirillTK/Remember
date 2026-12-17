@@ -55,10 +55,13 @@ struct ListeningPracticeView: View {
         .errorAlert(title: "Couldn’t save the answer", error: $answerError)
         .onAppear {
             startSession()
+            // Returning from a pushed screen: the session ended on disappear; reopen it (no-op while one is open).
+            if run == nil, !questions.isEmpty { dailyStudy.beginPracticeSession(.listening) }
             if answerIsCorrect == true { scheduleAdvance() }
         }
         .onDisappear {
             advanceTask?.cancel()
+            if run == nil { dailyStudy.endPracticeSession(completed: !questions.isEmpty && currentIndex >= questions.count) }
             // The next stage appears before this one disappears; stopping unconditionally would cut its speech.
             if didSpeak { SpeechService.shared.stop() }
         }
@@ -109,6 +112,7 @@ struct ListeningPracticeView: View {
         dailyStudy.refresh()
         questions = ListeningQuestion.generate(from: words, count: 10)
         sessionStarted = true
+        dailyStudy.beginPracticeSession(.listening)
         speakCurrentQuestion()
     }
 
@@ -407,6 +411,7 @@ struct ListeningPracticeView: View {
 
                 Button {
                     advanceTask?.cancel()
+                    dailyStudy.endPracticeSession(completed: true)  // each round is its own event
                     questions = []
                     currentIndex = 0
                     score = 0

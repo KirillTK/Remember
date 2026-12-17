@@ -80,10 +80,12 @@ struct RootTabView: View {
     private var tabs: some View {
         TabView(selection: $selectedTab) {
             TodayView(openScanner: { showScanner = true })
+                .logsScreen(.today)
                 .tabItem { Label("Today", systemImage: "sun.max") }
                 .tag(RootTab.today)
 
             WordListView(openScanner: { showScanner = true }, openToday: { selectedTab = .today })
+                .logsScreen(.dictionary)
                 .tabItem { Label("Dictionary", systemImage: "character.book.closed") }
                 .tag(RootTab.dictionary)
         }

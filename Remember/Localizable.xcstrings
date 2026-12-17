@@ -2300,6 +2300,38 @@
         }
       }
     },
+    "Share anonymous usage statistics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share anonymous usage statistics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять анонимную статистику"
+          }
+        }
+      }
+    },
+    "Which features you use. Not linked to your account, never your words." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which features you use. Not linked to your account, never your words."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какие функции вы используете. Без привязки к аккаунту и без ваших слов."
+          }
+        }
+      }
+    },
     "by frequency" : {
       "comment" : "Subtitle of the All topics row",
       "localizations" : {

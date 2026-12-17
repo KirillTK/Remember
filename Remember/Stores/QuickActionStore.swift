@@ -12,6 +12,7 @@ final class QuickActionStore {
     @discardableResult
     func handle(shortcutType: String) -> Bool {
         guard let action = QuickAction(shortcutType: shortcutType) else { return false }
+        AppLog.shared.log(.quickActionUsed, [.source: .name(action)])
         pending = action
         return true
     }

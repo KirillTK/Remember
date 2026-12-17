@@ -50,9 +50,14 @@ struct QuizView: View {
         .errorAlert(title: "Couldn’t save the answer", error: $answerError)
         .onAppear {
             startQuiz()
+            // Returning from a pushed screen: the session ended on disappear; reopen it (no-op while one is open).
+            if run == nil, !questions.isEmpty { dailyStudy.beginPracticeSession(.quiz) }
             if selectedAnswer != nil { scheduleAdvance() }
         }
-        .onDisappear { advanceTask?.cancel() }
+        .onDisappear {
+            advanceTask?.cancel()
+            if run == nil { dailyStudy.endPracticeSession(completed: currentIndex >= questions.count) }
+        }
         .onChange(of: currentIndex) { finishRunIfDone() }
         .sensoryFeedback(trigger: selectedAnswer) { _, new -> SensoryFeedback? in
             guard let new else { return nil }
@@ -87,6 +92,7 @@ struct QuizView: View {
         guard questions.isEmpty, words.count >= 4 else { return }
         questions = QuizQuestion.generate(from: words, count: 10)
         quizStarted = true
+        dailyStudy.beginPracticeSession(.quiz)
     }
 
     private func startRun(_ run: PracticeRun) {
@@ -253,6 +259,7 @@ struct QuizView: View {
 
                 Button {
                     advanceTask?.cancel()
+                    dailyStudy.endPracticeSession(completed: true)  // each round is its own event
                     questions = []
                     currentIndex = 0
                     score = 0

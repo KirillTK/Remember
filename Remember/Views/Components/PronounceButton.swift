@@ -6,7 +6,7 @@ struct PronounceButton: View {
 
     var body: some View {
         Button {
-            SpeechService.shared.speak(text, language: language)
+            SpeechService.shared.pronounce(text, language: language)
         } label: {
             Image(systemName: "speaker.wave.2")
                 .font(.body)
