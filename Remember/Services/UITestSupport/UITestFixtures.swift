@@ -62,6 +62,8 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// statics). Ledger: current streak 1, best 5, last study day today. Not date-branching: UI tests
     /// mirror the statics.
     case streakHistory
+    /// pl ← ru with one not-due word at derived tier 2 (kot): a one-question Build the word session (tiles d g k o ó t).
+    case buildWord
 
     static let streakPreviousPlanDoneDays = [3, 4, 5, 10]
     static let streakPreviousStudiedDays = [6, 12, 20]
@@ -295,6 +297,8 @@ enum UITestFixture: String, CaseIterable, Sendable {
             words = [word("кот", "kot", .translation), word("дом", "dom", .term), // l10n:data
                      word("вода", "woda", .term), word("хлеб", "chleb", .translation), // l10n:data
                      word("книга", "książka", .translation)] // l10n:data
+        case .buildWord:
+            words = [word("кот", "kot", .translation)] // l10n:data
         case .syncedVocabulary:
             words = Self.syncedWords(now: now).map { spec in
                 let item = word(spec.russian, spec.polish, spec.source)

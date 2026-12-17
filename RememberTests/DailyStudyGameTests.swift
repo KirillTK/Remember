@@ -290,8 +290,10 @@ final class DailyStudyGameTests: XCTestCase {
         XCTAssertEqual(status().progress.completed, 2)
 
         // Loses tier 3 and turns pending.
-        try store.recordPracticeAnswer(word: words[0], answer: .typed(expected: "kot", submitted: "x"),
-                                       exercise: .dictation, context: context, now: now)
+        for _ in 0..<2 {   // -0.5 each
+            try store.recordPracticeAnswer(word: words[0], answer: .typed(expected: "kot", submitted: "x"),
+                                           exercise: .dictation, context: context, now: now)
+        }
         XCTAssertLessThan(words[0].knowledgeTier ?? 3, 3)
         XCTAssertEqual(status().progress.completed, 2, "pending no longer counts by slot, the credit stays")
 

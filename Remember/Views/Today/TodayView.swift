@@ -351,7 +351,7 @@ struct TodayView: View {
 
     private func hint(for action: DailyPlan.HeroAction) -> LocalizedStringKey {
         switch action {
-        case .start, .continue: "Flashcards, then a quiz, listening and spelling with the same words"
+        case .start, .continue: "Flashcards, then a quiz, word building, listening and spelling with the same words"
         case .learnMore: "Learn more new words"
         case .freePractice: "Practice up to ten random words"
         }
@@ -442,12 +442,29 @@ struct TodayView: View {
                 .accessibilityIdentifier("quizModeRow")
                 modeDivider(isAX: isAX)
                 NavigationLink {
+                    ListeningPracticeView(folderID: selectedFolderID, format: .letters)
+                } label: {
+                    ModeRow(title: "Build the word", subtitle: "Build the word \(workspaces.pair.term.names.adverb)",
+                            icon: "textformat")
+                }
+                .disabled(wordCount == 0)
+                .accessibilityIdentifier("lettersModeRow")
+                modeDivider(isAX: isAX)
+                NavigationLink {
                     ListeningPracticeView(folderID: selectedFolderID)
                 } label: {
                     ModeRow(title: "Listening", subtitle: "Listen and write \(workspaces.pair.term.names.adverb)", icon: "ear")
                 }
                 .disabled(wordCount == 0)
                 .accessibilityIdentifier("listeningModeRow")
+                modeDivider(isAX: isAX)
+                NavigationLink {
+                    ListeningPracticeView(folderID: selectedFolderID, format: .typing)
+                } label: {
+                    ModeRow(title: "Spelling", subtitle: "Type the word \(workspaces.pair.term.names.adverb)", icon: "keyboard")
+                }
+                .disabled(wordCount == 0)
+                .accessibilityIdentifier("spellingModeRow")
             }
             .buttonStyle(TileButtonStyle())
             .cardStyle()

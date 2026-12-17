@@ -5,6 +5,8 @@ struct ListeningPracticeView: View {
     var folderID: UUID? = nil
     /// A guided run: practise exactly these words in a forced format, report the score, no result screen.
     var run: PracticeRun? = nil
+    /// The standalone format: `.adaptive` for the Listening row, `.typing` / `.letters` for Other practice.
+    var format: ListeningFormat = .adaptive
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WorkspaceStore.self) private var workspaces
@@ -19,6 +21,7 @@ struct ListeningPracticeView: View {
     @State private var currentIndex = 0
     @State private var score = 0
     @State private var answer = ""
+    @State private var placements: [Int: Int] = [:]
     @State private var submittedAnswer: String?
     @State private var answerIsCorrect: Bool?
     @State private var sessionStarted = false
@@ -33,6 +36,8 @@ struct ListeningPracticeView: View {
     private var currentQuestion: ListeningQuestion? {
         questions.indices.contains(currentIndex) ? questions[currentIndex] : nil
     }
+
+    private var listeningFormat: ListeningFormat { run?.format ?? format }
 
     var body: some View {
         Group {
@@ -49,7 +54,7 @@ struct ListeningPracticeView: View {
         .defersSync()
         .foregroundStyle(Color.appInk)
         .tint(Color.appAccentText)
-        .navigationTitle(run?.format == .typing ? Text("Spelling") : Text("Listening"))
+        .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .errorAlert(title: "Couldn’t save the answer", error: $answerError)
@@ -68,6 +73,14 @@ struct ListeningPracticeView: View {
         .sensoryFeedback(trigger: answerIsCorrect) { _, new -> SensoryFeedback? in
             guard let new else { return nil }
             return new ? .success : .error
+        }
+    }
+
+    private var navigationTitle: Text {
+        switch listeningFormat {
+        case .typing: Text("Spelling")
+        case .letters: Text("Build the word")
+        case .adaptive, .audio: Text("Listening")
         }
     }
 
@@ -92,7 +105,7 @@ struct ListeningPracticeView: View {
             pool.append(word)
         }
         questions = ListeningQuestion.generate(questions: asked, pool: pool, count: asked.count,
-                                               format: run.format == .typing ? .typing : .audio)
+                                               format: run.format, termLanguage: workspaces.pair.term)
         sessionStarted = true
         if questions.isEmpty {
             didFinishRun = true
@@ -110,7 +123,8 @@ struct ListeningPracticeView: View {
         let words = FolderStore.words(allWords, in: folderID, memberships: memberships)
         guard questions.isEmpty, !words.isEmpty else { return }
         dailyStudy.refresh()
-        questions = ListeningQuestion.generate(from: words, count: 10)
+        questions = ListeningQuestion.generate(from: words, count: 10, format: format,
+                                                  termLanguage: workspaces.pair.term)
         sessionStarted = true
         dailyStudy.beginPracticeSession(.listening)
         speakCurrentQuestion()
@@ -134,7 +148,7 @@ struct ListeningPracticeView: View {
                     Text(promptTitle(for: question.mode))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.subtleText)
-                    if question.mode == .translation {
+                    if question.mode == .translation || question.mode == .letters {
                         Text(question.prompt)
                             .accessibilityIdentifier("listeningPrompt")
                             .font(.largeTitle.weight(.bold))
@@ -142,7 +156,7 @@ struct ListeningPracticeView: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if question.mode != .translation {
+                    if question.mode == .choices || question.mode == .dictation {
                         replayButton
                     }
                 }
@@ -150,9 +164,16 @@ struct ListeningPracticeView: View {
                 .frame(maxWidth: .infinity, minHeight: 150)
                 .cardStyle(cornerRadius: AppRadius.hero)
 
-                if question.mode == .choices {
+                switch question.mode {
+                case .choices:
                     choiceAnswers(question)
-                } else {
+                case .letters:
+                    if let puzzle = question.letters {
+                        LetterTilesAnswer(puzzle: puzzle, placements: $placements, isChecked: submittedAnswer != nil) {
+                            submit(puzzle.assembled(placements), for: question)
+                        }
+                    }
+                case .translation, .dictation:
                     spellingAnswer(question)
                 }
 
@@ -174,8 +195,8 @@ struct ListeningPracticeView: View {
             .padding(AppSpacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
-        .task { answerFocused = question.mode != .choices }
-        .onChange(of: currentIndex) { answerFocused = currentQuestion.map { $0.mode != .choices } ?? false }
+        .task { answerFocused = takesKeyboard(question) }
+        .onChange(of: currentIndex) { answerFocused = currentQuestion.map(takesKeyboard) ?? false }
         .onChange(of: submittedAnswer) {
             guard submittedAnswer != nil else { return }
             // Bring "Next question" into view (at the largest text sizes it sits below the fold).
@@ -188,11 +209,17 @@ struct ListeningPracticeView: View {
         }
     }
 
+    private func takesKeyboard(_ question: ListeningQuestion) -> Bool {
+        question.mode == .translation || question.mode == .dictation
+    }
+
     private func promptTitle(for mode: ListeningAnswerMode) -> String {
-        switch mode {
-        case .choices: String(localized: "Listen and choose the Polish word")
-        case .translation: String(localized: "Enter the translation into Polish")
+        let adverb = workspaces.pair.term.names.adverb
+        return switch mode {
+        case .choices: String(localized: "Listen and choose the word \(adverb)")
+        case .translation: String(localized: "Type the word \(adverb)")
         case .dictation: String(localized: "Listen and write the word")
+        case .letters: String(localized: "Build the word \(adverb)")
         }
     }
 
@@ -336,9 +363,7 @@ struct ListeningPracticeView: View {
             answerError = String(localized: "The word is no longer in the dictionary.")
             return
         }
-        let knowledgeAnswer: KnowledgeAnswer = question.mode == .choices
-            ? .choice(isCorrect: answer == question.correctAnswer)
-            : .typed(expected: question.correctAnswer, submitted: answer)
+        let knowledgeAnswer = question.knowledgeAnswer(answer)
         let isCorrect = KnowledgeProgressService.isCorrect(knowledgeAnswer)
         do {
             try dailyStudy.recordPracticeAnswer(word: word, answer: knowledgeAnswer,
@@ -351,12 +376,18 @@ struct ListeningPracticeView: View {
         submittedAnswer = answer
         answerIsCorrect = isCorrect
         if isCorrect { score += 1 }
-        achievements.record(.answer(mode: .listening, isCorrect: isCorrect))
+        // The tiles' Check button disappears, so VoiceOver focus is lost; say what the feedback says.
+        if question.mode == .letters {
+            AccessibilityNotification.Announcement(
+                isCorrect ? String(localized: "Correct!")
+                          : String(localized: "Correct answer: \(question.answerWithTranslation)")).post()
+        }
+        achievements.record(.answer(mode: question.mode.achievementMode, isCorrect: isCorrect))
         if isCorrect { scheduleAdvance() }
     }
 
     private func speakCurrentQuestion() {
-        guard let question = currentQuestion, question.mode != .translation else { return }
+        guard let question = currentQuestion, question.mode == .choices || question.mode == .dictation else { return }
         didSpeak = true
         SpeechService.shared.speak(question.correctAnswer, language: workspaces.pair.term)
     }
@@ -379,6 +410,7 @@ struct ListeningPracticeView: View {
         submittedAnswer = nil
         answerIsCorrect = nil
         answer = ""
+        placements = [:]
         currentIndex += 1
         if let run, currentIndex >= questions.count {
             if !didFinishRun {
@@ -395,6 +427,7 @@ struct ListeningPracticeView: View {
             VStack(spacing: 20) {
                 IconTile(score == questions.count ? "trophy" : "flag.checkered", size: resultIconSize + AppSpacing.m * 2, font: .system(size: resultIconSize), radius: AppRadius.card)
                 Text("\(score) of \(questions.count)")
+                    .accessibilityIdentifier("listeningResultScore")
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(Color.appInk)
                     .monospacedDigit()

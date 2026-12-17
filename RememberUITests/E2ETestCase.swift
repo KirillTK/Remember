@@ -6,7 +6,7 @@ import XCTest
 class E2ETestCase: XCTestCase {
     /// Mirrors the app-side `UITestFixture` (names are pinned by a unit test).
     enum Fixture: String {
-        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart, catalogSets, guidedSession, guidedCatalog, todayBatches, folderPlanDone, offPlanDue, wordGames, streakHistory
+        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart, catalogSets, guidedSession, guidedCatalog, todayBatches, folderPlanDone, offPlanDue, wordGames, streakHistory, buildWord
     }
 
     /// Mirrors the app-side `UITestAuthState` (a network-free auth backend).
@@ -230,7 +230,10 @@ class E2ETestCase: XCTestCase {
     @MainActor
     func scrollTo(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: E2ETestCase.defaultTimeout), "\(element) did not appear")
-        for _ in 0..<6 where !(element.exists && !element.frame.isEmpty && element.isHittable) {
+        // Same bar as `waitForHittable`: a tall row whose top edge peeks out is "hittable" but its centre is off screen.
+        for _ in 0..<6 where !(element.exists && !element.frame.isEmpty
+                               && app.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY))
+                               && element.isHittable) {
             app.swipeUp()
         }
         waitForHittable(element)

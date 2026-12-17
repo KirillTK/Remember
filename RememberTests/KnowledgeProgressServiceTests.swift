@@ -16,7 +16,8 @@ final class KnowledgeProgressServiceTests: XCTestCase {
     func testCoefficientTableMatchesTheSpec() {
         XCTAssertEqual(PracticeExercise.quiz.steps, KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2))
         XCTAssertEqual(PracticeExercise.listeningChoice.steps, KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2))
-        XCTAssertEqual(PracticeExercise.dictation.steps, KnowledgeSteps(correct: 4, nearMiss: -2, miss: -4))
+        XCTAssertEqual(PracticeExercise.dictation.steps, KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2))
+        XCTAssertEqual(PracticeExercise.letters.steps, KnowledgeSteps(correct: 2, nearMiss: -2, miss: -2))
         XCTAssertEqual(PracticeExercise.typing.steps, KnowledgeSteps(correct: 4, nearMiss: -1, miss: -2))
     }
 
@@ -32,10 +33,12 @@ final class KnowledgeProgressServiceTests: XCTestCase {
             (.quiz, .choice(isCorrect: false), false, nil, 1, -2, false),
             (.listeningChoice, .choice(isCorrect: true), true, nil, 1, 2, false),
             (.listeningChoice, .choice(isCorrect: false), false, nil, 1, -2, false),
-            (.dictation, typed(expected), true, 1, 2, 0, true),
+            (.dictation, typed(expected), true, 1, 1, 2, false),
             (.dictation, typed(near), false, 0.6, 1, -2, false),
-            (.dictation, typed(boundary), false, 0.5, 0, 0, true),
-            (.dictation, typed(far), false, 0.1, 0, 0, true),
+            (.dictation, typed(boundary), false, 0.5, 1, -2, false),
+            (.dictation, typed(far), false, 0.1, 1, -2, false),
+            (.letters, .choice(isCorrect: true), true, nil, 1, 2, false),
+            (.letters, .choice(isCorrect: false), false, nil, 1, -2, false),
             (.typing, typed(expected), true, 1, 2, 0, true),
             (.typing, typed(near), false, 0.6, 1, -1, false),
             (.typing, typed(boundary), false, 0.5, 1, -2, false),
@@ -54,18 +57,13 @@ final class KnowledgeProgressServiceTests: XCTestCase {
     }
 
     func testSimilarityExactlyHalfIsAMissNotANearMiss() {
-        for (exercise, miss, nearMiss) in [(PracticeExercise.dictation, -2, -2 + 0), (.typing, -2, -1)] {
+        for (exercise, miss, nearMiss) in [(PracticeExercise.dictation, -2, -2), (.typing, -2, -1)] {
             let half = gameWord(tier: 2, quarters: 0, base: 2)
             KnowledgeProgressService.apply(.typed(expected: expected, submitted: boundary), exercise: exercise, to: half)
             let sixty = gameWord(tier: 2, quarters: 0, base: 2)
             KnowledgeProgressService.apply(.typed(expected: expected, submitted: near), exercise: exercise, to: sixty)
-            if exercise == .dictation {
-                XCTAssertEqual(half.knowledgeTier, 1)       // miss -4
-                XCTAssertEqual(sixty.gameTierQuarters, -2)  // near -2
-            } else {
-                XCTAssertEqual(half.gameTierQuarters, miss)
-                XCTAssertEqual(sixty.gameTierQuarters, nearMiss)
-            }
+            XCTAssertEqual(half.gameTierQuarters, miss)
+            XCTAssertEqual(sixty.gameTierQuarters, nearMiss)
         }
     }
 
@@ -110,6 +108,7 @@ final class KnowledgeProgressServiceTests: XCTestCase {
         let exact = KnowledgeAnswer.typed(expected: "kot", submitted: "kot")
         KnowledgeProgressService.apply(exact, exercise: .typing, to: word)
         XCTAssertEqual(word.knowledgeTier, 2)
+        KnowledgeProgressService.apply(.choice(isCorrect: true), exercise: .letters, to: word)
         KnowledgeProgressService.apply(exact, exercise: .dictation, to: word)
         XCTAssertEqual([word.knowledgeTier, word.gameTierQuarters], [3, 0])
     }
@@ -117,7 +116,7 @@ final class KnowledgeProgressServiceTests: XCTestCase {
     func testPracticeAnswersNeverTouchSoftMisses() {
         let word = gameWord(tier: 2)
         word.consecutiveSoftMisses = 1
-        for exercise in [PracticeExercise.quiz, .listeningChoice, .dictation, .typing] {
+        for exercise in [PracticeExercise.quiz, .listeningChoice, .dictation, .typing, .letters] {
             KnowledgeProgressService.apply(.choice(isCorrect: false), exercise: exercise, to: word)
             KnowledgeProgressService.apply(.typed(expected: expected, submitted: near), exercise: exercise, to: word)
             KnowledgeProgressService.apply(.typed(expected: expected, submitted: expected), exercise: exercise, to: word)

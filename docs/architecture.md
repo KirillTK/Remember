@@ -80,17 +80,22 @@ Paths are relative to `Remember/` unless stated otherwise.
 - Every answer appends one `ReviewLogEntry` in the same save as the word (failed save removes it and
   restores the word); schedule-neutral answers log `affectsSchedule = false`. No uuid, no entry.
 - A lapse is Again on a review-state card. Hard word = `lapseCount >= 6` and not learned.
-- Knowledge ring (tier 0…3): flashcard grades set it directly; quiz/listening/typing/games move it by
+- Knowledge ring (tier 0…3): flashcard grades set it directly; quiz/listening/letters/typing/games move it by
   `PracticeExercise.steps` in quarter steps through one mover (`gameTierQuarters`/`gameTierBase`;
   remainders carry; a base that no longer matches the tier reads as 0). A new practice kind = one
   `PracticeExercise` case and its row.
 - "Learned" means ring tier 3 (`isLearned`) everywhere, except the achievements' learned statistic
   (`repetitions >= 3`).
-- Quiz/listening answers on a due word schedule like Good/Again; a typed soft miss (similarity
+- Quiz, listening, build the word and spelling answers on a due word schedule like Good/Again; a typed soft miss (similarity
   ≥ 0.7) changes nothing; a not-due word's schedule never changes. A failed save restores confidence,
   FSRS and lapse state.
 - Listening format by tier: 0–1 four-choice audio, 2 spelling from translation, 3 dictation.
   Quiz needs ≥ 4 words and makes up to 10 questions; questions without distractors are skipped.
+- Practice formats (`ListeningFormat`): `.audio` = choices at tier 0–1, dictation from 2; `.typing` =
+  spelling from the translation; `.letters` = build the word from tiles (`LetterTilesPuzzle`, decoys per
+  term language; no letters or > 16 → typing). Only choice/dictation answers count toward "Sharp ear"
+  (`achievementMode`). Other practice: Build the word (`.letters`), Listening (`.adaptive`), Spelling
+  (`.typing`).
 
 ## Today plan
 
@@ -109,7 +114,7 @@ Paths are relative to `Remember/` unless stated otherwise.
   free practice. At most 10 words per batch.
 - Any success today exempts the word from today's remaining practice until local midnight, even if
   FSRS makes it due sooner; a later miss makes it pending again.
-- Guided session: flashcards → quiz (pool ≥ 4) → listening `.audio` → typing → summary.
+- Guided session: flashcards → quiz (pool ≥ 4) → build the word `.letters` → listening `.audio` → typing → summary.
   Reinforcement answers use `recordPracticeAnswer(affectsPlan: false)`: they move the ring, log and
   count answers, but never touch FSRS or plan counts.
 - Practice, game and guided screens hide the tab bar and defer sync to session end (`defersSync()`).

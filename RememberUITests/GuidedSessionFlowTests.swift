@@ -34,22 +34,32 @@ final class GuidedSessionFlowTests: E2ETestCase {
         field.typeText(text)
     }
 
-    /// One workout through all four stages and the summary (about 12 taps; typing is covered here
+    /// Taps the tiles `letters` in order (the one-letter tiles of the word, first occurrence each).
+    @MainActor
+    private func buildWord(_ letters: [Character]) {
+        for letter in letters {
+            let tile = element("letterTile-\(letter)-0")
+            waitForHittable(tile)
+            tile.tap()
+        }
+    }
+
+    /// One workout through all five stages and the summary (about 16 taps; typing is covered here
     /// rather than in a separate test to stay inside the step budget, hence the runtime above 30 s).
     /// The correct dictation and spelling answers move on by themselves after their feedback (no Next
-    /// tap). Good on the card, a correct quiz answer and a correct dictation take the word to tier 3,
-    /// which the Progress card shows after the session.
+    /// tap). Good on the card (2), a correct quiz answer (+0.5), a correct build the word (+0.5) and a
+    /// correct dictation (+0.5) take the word to tier 3, which the Progress card shows after the session.
     @MainActor
     func testGuidedAnswersMakeTheWordLearnedAndKeepTodayDone() {
         launch(.guidedSession)
         waitForToday()
         waitForHittable(todayTab)
         startFromToday()
-        waitForStep("Шаг 1 из 4 · Карточки")
+        waitForStep("Шаг 1 из 5 · Карточки")
         waitForTabBarHidden()
         gradeCurrentCardGood()
 
-        waitForStep("Шаг 2 из 4 · Викторина")
+        waitForStep("Шаг 2 из 5 · Викторина")
         let prompt = element("quizPrompt")
         waitForHittable(prompt)
         XCTAssertTrue(["kot", "кот"].contains(prompt.label), "The quiz asks about the graded word: '\(prompt.label)'")
@@ -59,13 +69,19 @@ final class GuidedSessionFlowTests: E2ETestCase {
         waitForHittable(option)
         option.tap()
 
-        waitForStep("Шаг 3 из 4 · На слух")
+        waitForStep("Шаг 3 из 5 · Соберите слово")
+        buildWord(["k", "o", "t"])
+        let build = element("listeningCheckButton")
+        waitForEnabled(build)
+        build.tap()
+
+        waitForStep("Шаг 4 из 5 · На слух")
         type("kot")
         let check = element("listeningCheckButton")
         waitForEnabled(check)
         check.tap()
 
-        waitForStep("Шаг 4 из 4 · Написание")
+        waitForStep("Шаг 5 из 5 · Написание")
         type("kot")
         let checkAgain = element("listeningCheckButton")
         waitForEnabled(checkAgain)
@@ -101,7 +117,7 @@ final class GuidedSessionFlowTests: E2ETestCase {
         learn.tap()
         gradeCurrentCardGood()
 
-        waitForStep("Шаг 2 из 4 · Викторина")
+        waitForStep("Шаг 2 из 5 · Викторина")
         let prompt = element("quizPrompt")
         waitForHittable(prompt)
         XCTAssertTrue(["woda", "вода"].contains(prompt.label), "The quiz asks about the learned word: '\(prompt.label)'")
@@ -109,7 +125,9 @@ final class GuidedSessionFlowTests: E2ETestCase {
 
     /// The plan is done and a due review is left beyond it: the hero says "Continue" (the Russian label is asserted below), and the done
     /// card reports the words as beyond the plan while the bar stays full. The quiz pool is 3, so the
-    /// session is cards, listening and spelling (the quiz step is skipped).
+    /// session is cards, build the word, listening and spelling (the quiz step is skipped). Build the word
+    /// is answered wrong on purpose: a filled cell is emptied and refilled first, and a wrong answer
+    /// shows the built word without auto-advancing.
     @MainActor
     func testSessionAfterThePlanReportsWordsBeyondThePlan() {
         launch(.offPlanDue)
@@ -117,10 +135,27 @@ final class GuidedSessionFlowTests: E2ETestCase {
         waitForValue(element("todayProgress"), equals: "1 из 1. Осталось: 0")
         waitForLabel(element("practiceStartButton"), equals: "Продолжить")
         startFromToday()
-        waitForStep("Шаг 1 из 3 · Карточки")
+        waitForStep("Шаг 1 из 4 · Карточки")
         gradeCurrentCardGood()
 
-        waitForStep("Шаг 2 из 3 · На слух")
+        waitForStep("Шаг 2 из 4 · Соберите слово")
+        buildWord(["t", "o", "k"])
+        let slot = element("letterSlot-1")
+        waitForHittable(slot)
+        slot.tap()
+        let buildCheck = element("listeningCheckButton")
+        XCTAssertTrue(buildCheck.wait(for: \.isEnabled, toEqual: false, timeout: Self.defaultTimeout),
+                      "Check stays disabled while a cell is empty")
+        buildWord(["t"])
+        waitForEnabled(buildCheck)
+        buildCheck.tap()
+        waitFor(element("listeningFeedback"), "label CONTAINS 'Ваш ответ: tok'",
+                "The feedback does not show the built word 'tok'")
+        let buildNext = element("listeningNextButton")
+        waitForHittable(buildNext)
+        buildNext.tap()
+
+        waitForStep("Шаг 3 из 4 · На слух")
         type("x")
         let check = element("listeningCheckButton")
         waitForEnabled(check)
@@ -129,7 +164,7 @@ final class GuidedSessionFlowTests: E2ETestCase {
         waitForHittable(next)
         next.tap()
 
-        waitForStep("Шаг 3 из 3 · Написание")
+        waitForStep("Шаг 4 из 4 · Написание")
         type("kot")
         let checkAgain = element("listeningCheckButton")
         waitForEnabled(checkAgain)

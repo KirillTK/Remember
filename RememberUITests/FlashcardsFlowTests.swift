@@ -38,7 +38,7 @@ final class FlashcardsFlowTests: E2ETestCase {
         }
 
         // The cards flow straight into the quiz (the pool of 5 words allows it); the graded cards are saved.
-        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 4 · Викторина")
+        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 5 · Викторина")
         goBack()
 
         waitForLabel(element("practiceStartButton"), equals: "Свободная практика")

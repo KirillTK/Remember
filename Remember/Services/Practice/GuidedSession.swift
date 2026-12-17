@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The guided Today session: flashcards, then a quiz, listening and spelling with the same words.
+/// The guided Today session: flashcards, then a quiz, word building, listening and spelling with the same words.
 /// Pure rules; the view owns the state. IDs are compared with Array methods, never hashed
 /// (see the PersistentIdentifier note in docs/architecture.md).
 enum GuidedSession {
@@ -10,7 +10,7 @@ enum GuidedSession {
     /// Words a quiz needs (one correct answer plus three distractors).
     static let quizPoolMinimum = 4
 
-    enum Stage: Equatable { case cards, quiz, typing, listening, done }
+    enum Stage: Equatable { case cards, quiz, letters, typing, listening, done }
 
     struct CardResult: Equatable {
         let wordID: PersistentIdentifier
@@ -67,24 +67,22 @@ enum GuidedSession {
         sessionStarted && !hasCurrentCard && !isUndoBannerVisible && !didFinish
     }
 
-    /// No words: straight to done. Otherwise quiz (if available), listening, spelling, done.
+    /// No words: straight to done. Otherwise quiz (if available), letters, listening, spelling, done.
     static func stagesAfterCards(wordCount: Int, quizAvailable: Bool) -> [Stage] {
         guard wordCount > 0 else { return [.done] }
-        return (quizAvailable ? [.quiz] : []) + [.listening, .typing, .done]
+        return (quizAvailable ? [.quiz] : []) + [.letters, .listening, .typing, .done]
     }
 
     /// The header steps; the step number is the index plus one.
     static func steps(quizAvailable: Bool) -> [Stage] {
-        [.cards] + (quizAvailable ? [.quiz] : []) + [.listening, .typing]
+        [.cards] + (quizAvailable ? [.quiz] : []) + [.letters, .listening, .typing]
     }
 }
 
 /// A guided run handed to `QuizView` / `ListeningPracticeView`: the words to practise, how to ask
 /// (`format` is ignored by the quiz) and where to report the score once the last question is done.
 struct PracticeRun {
-    enum Format: Equatable { case typing, audio }
-
     let wordIDs: [PersistentIdentifier]
-    let format: Format
+    let format: ListeningFormat
     let finish: (_ correct: Int, _ total: Int) -> Void
 }
