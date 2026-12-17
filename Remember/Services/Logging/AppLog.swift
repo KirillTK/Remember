@@ -49,6 +49,8 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
     case feedbackFailed = "feedback.failed"
     case studyHistoryBackfilled = "study_history.backfilled"
     case studyDayPlanDone = "study_day.plan_done"
+    case remindersRescheduled = "reminders.rescheduled"
+    case remindersPermission = "reminders.permission"
     case practiceSessionFinished = "practice.session_finished"
     case screenViewed = "screen.viewed"
     case wordPronounced = "word.pronounced"
@@ -66,6 +68,7 @@ enum LogKey: String, CaseIterable, Sendable {
     case inFolder = "in_folder"
     case durationMs = "duration_ms"
     case included
+    case enabled, granted
     case known
     case game, green, record, missed
     case scoreBucket = "score_bucket"

@@ -119,6 +119,16 @@ Paths are relative to `Remember/` unless stated otherwise.
   count answers, but never touch FSRS or plan counts.
 - Practice, game and guided screens hide the tab bar and defer sync to session end (`defersSync()`).
 
+## Study reminders
+
+`ReminderService` (Services/Reminders) is the only code that talks to `UNUserNotificationCenter` (behind `NotificationCenterClient`). Every
+`reschedule` removes the 30 identifiers `studyReminder.0…29`, then adds one one-shot calendar request per local day at the chosen time
+(none when reminders are off or notifications are not allowed). Today is skipped once its time has passed or `reminders.doneDay` is
+today (written by `ReminderStore.markPlanDone` when Today sees the plan done). Settings (`reminders.enabled`/`minutes`/`doneDay`) live in
+UserDefaults, device only, off by default. Reschedules run on app active, day and time-zone change, settings change and plan done, and are
+serialized. `ReminderSettingsForm` is shared by the wizard's Daily load step (first launch only) and Account › Reminders. UI tests use
+`UITEST_NOTIFICATIONS` (`granted` default, `denied`) with an in-memory `UITestNotificationCenter`.
+
 ## Games
 
 - Pure engines take every time from an injected `GameClock`; view feedback delays never use it.

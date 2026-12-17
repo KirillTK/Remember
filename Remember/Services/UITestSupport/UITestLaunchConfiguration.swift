@@ -23,6 +23,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     static let feedbackKey = "UITEST_FEEDBACK"
     /// The Apple language pack status of every pair: `unsupported` (default), `supported` or `installed`.
     static let offlinePackKey = "UITEST_OFFLINE_PACK"
+    /// The notification permission: `granted` (default) or `denied`.
+    static let notificationsKey = "UITEST_NOTIFICATIONS"
     static let defaultsSuite = "Remember.UITest"
 
     let fixture: UITestFixture
@@ -35,6 +37,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var games: UITestGames = .standard
     var feedback: UITestFeedbackState = .normal
     var offlinePack: UITestOfflinePack = .unsupported
+    var notifications: UITestNotifications = .granted
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
@@ -46,6 +49,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         case unknownGames(String)
         case unknownFeedback(String)
         case unknownOfflinePack(String)
+        case unknownNotifications(String)
 
         var errorDescription: String? {
             switch self {
@@ -72,6 +76,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             case .unknownOfflinePack(let name):
                 let known = UITestOfflinePack.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_OFFLINE_PACK '\(name)'. Known: \(known)"
+            case .unknownNotifications(let name):
+                let known = UITestNotifications.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_NOTIFICATIONS '\(name)'. Known: \(known)"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -92,9 +99,17 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let gamesName = environment[gamesKey].flatMap { $0.isEmpty ? nil : $0 }
         let feedbackName = environment[feedbackKey].flatMap { $0.isEmpty ? nil : $0 }
         let offlinePackName = environment[offlinePackKey].flatMap { $0.isEmpty ? nil : $0 }
-        guard fixtureName != nil || prefill != nil || authName != nil || syncName != nil
+        let notificationsName = environment[notificationsKey].flatMap { $0.isEmpty ? nil : $0 }
+        guard notificationsName != nil || fixtureName != nil || prefill != nil || authName != nil || syncName != nil
                 || quickActionName != nil || catalogName != nil || undoSecondsText != nil
                 || gamesName != nil || feedbackName != nil || offlinePackName != nil else { return nil }
+        var notifications = UITestNotifications.granted
+        if let notificationsName {
+            guard let known = UITestNotifications(rawValue: notificationsName) else {
+                throw ParseError.unknownNotifications(notificationsName)
+            }
+            notifications = known
+        }
         var offlinePack = UITestOfflinePack.unsupported
         if let offlinePackName {
             guard let known = UITestOfflinePack(rawValue: offlinePackName) else {
@@ -158,7 +173,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         }
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
                                          quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
-                                         games: games, feedback: feedback, offlinePack: offlinePack)
+                                         games: games, feedback: feedback, offlinePack: offlinePack,
+                                         notifications: notifications)
     }
 
     /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and
@@ -192,6 +208,11 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
 /// Word-game mode for UI tests.
 enum UITestGames: String, CaseIterable, Sendable {
     case standard, quick
+}
+
+/// Notification permission stub for UI tests (no system alert ever shows).
+enum UITestNotifications: String, CaseIterable, Sendable {
+    case granted, denied
 }
 
 /// Apple language pack status stub for UI tests.

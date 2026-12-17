@@ -19,7 +19,7 @@ final class ProductAnalyticsTests: XCTestCase {
         let stayInAppLogs: Set<LogEvent> = [
             .appLaunched, .wordRemoved, .practiceAnswered, .authSignInCancelled, .authFailed, .storageFailed,
             .translationFailed, .syncCompleted, .syncFailed, .syncRowsSkipped, .syncLinkChoice, .syncReplaced,
-            .feedbackFailed, .studyHistoryBackfilled,
+            .feedbackFailed, .studyHistoryBackfilled, .remindersRescheduled,
         ]
         XCTAssertEqual(Set(LogEvent.allCases).subtracting(forwarded), stayInAppLogs)
     }
