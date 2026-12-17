@@ -641,4 +641,5 @@ private struct ModeRow: View {
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
         .environment(resources.games)
+        .environment(resources.premium)
 }

@@ -15,6 +15,7 @@ struct WorkspaceWizardView: View {
     @Environment(CatalogStore.self) private var catalog
     @Environment(AuthStore.self) private var auth
     @Environment(ReminderStore.self) private var reminders
+    @Environment(PremiumStore.self) private var premium
     @Environment(\.dismiss) private var dismiss
     @Query private var storedWorkspaces: [Workspace]
     @State private var path: [WizardStep] = []
@@ -27,6 +28,8 @@ struct WorkspaceWizardView: View {
     @State private var reminderMinutes = 20 * 60
     @State private var reminderDenied = false
     @State private var isFinishing = false
+    /// Sheet presentation: the paywall shown instead of creating a brand-new pair.
+    @State private var paywall: PremiumFeature?
     @State private var offlinePack: OfflinePackState = .hidden
     @State private var packConfiguration: TranslationSession.Configuration?
     @ObservedObject private var downloads = OfflinePackDownloads.shared
@@ -51,7 +54,10 @@ struct WorkspaceWizardView: View {
         WorkspaceWizardSteps.steps(
             offersSignIn: offersSignIn,
             includesOfflinePack: WorkspaceWizardSteps.includesOfflinePack(offlinePack, onStep: path.contains(.offlinePack)),
-            includesTopics: hasCatalog)
+            includesTopics: hasCatalog,
+            includesPaywall: WorkspaceGate.includesPaywall(
+                firstLaunch: presentation == .firstLaunch, isPremium: !premium.isFree,
+                hasPlans: premium.hasPlans, onStep: path.contains(.paywall)))
     }
 
     private var choices: WorkspaceWizardChoices {
@@ -84,6 +90,7 @@ struct WorkspaceWizardView: View {
         }
         .interactiveDismissDisabled(presentation == .firstLaunch)
         .errorAlert(title: "Couldn’t add the language", error: $errorMessage)
+        .sheet(item: $paywall) { PaywallView(context: .feature($0)) }
     }
 
     private func goBack() {
@@ -114,6 +121,9 @@ struct WorkspaceWizardView: View {
             topicsStep(position)
         case .dailyLoad:
             dailyLoadStep(position)
+        case .paywall:
+            PaywallView(context: .onboarding(step: position.index, total: position.total), startLabel: startText,
+                        onFinish: start)
         }
     }
 
@@ -298,11 +308,7 @@ struct WorkspaceWizardView: View {
             }
         }, action: {
             Button { Task { await finish() } } label: {
-                if let translation {
-                    Text("Start — \(studied.flag) ← \(translation.flag)")
-                } else {
-                    Text("Start")
-                }
+                if steps.contains(.paywall) { Text("Next") } else { startText }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(translation == nil || isFinishing)
@@ -313,7 +319,12 @@ struct WorkspaceWizardView: View {
 
     // MARK: Actions
 
+    private var startText: Text {
+        if let translation { Text("Start — \(studied.flag) ← \(translation.flag)") } else { Text("Start") }
+    }
+
     private var startAccessibilityLabel: String {
+        if steps.contains(.paywall) { return String(localized: "Next") }
         guard let translation else { return String(localized: "Start") }
         return String(localized: "Start: \(studied.names.inline), translated into \(translation.names.inline)")
     }
@@ -382,11 +393,17 @@ struct WorkspaceWizardView: View {
                 return
             }
         }
-        start()
+        if steps.contains(.paywall) { path.append(.paywall) } else { start() }
     }
 
     private func start() {
         guard let translation else { return }
+        // A free user may restore or open an existing pair, but a brand-new one needs Premium.
+        guard premium.canCreateWorkspace(activeCount: workspaces.options.count,
+                                         pairStatus: choices.status(term: studied, translation: translation)) else {
+            paywall = .languages
+            return
+        }
         do {
             try workspaces.create(term: studied.code, translation: translation.code, dailyMinutes: minutes,
                                   catalogTopics: hasCatalog ? topics : nil)

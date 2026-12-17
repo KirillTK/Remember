@@ -795,6 +795,42 @@ final class UITestSupportTests: XCTestCase {
         }
     }
 
+    func testParsePremiumStatesAndUnknown() throws {
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.premium,
+                       .premium, "the default keeps existing suites free of gates")
+        for state in UITestPremium.allCases {
+            XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.premiumKey: state.rawValue])?
+                .premium, state)
+        }
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.premiumKey: "broken"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownPremium("broken"))
+        }
+    }
+
+    func testSeedScansLeavesTwoOrZeroFreeScans() async {
+        let calendar = Calendar(identifier: .gregorian)
+        for (state, left) in [(UITestPremium.scansLow, 2), (.scansUsedUp, 0), (.free, 5)] {
+            let defaults = UserDefaults(suiteName: "UITestPremiumSeed.\(state.rawValue)")!
+            defaults.removePersistentDomain(forName: "UITestPremiumSeed.\(state.rawValue)")
+            state.seedScans(into: defaults, now: now, calendar: calendar)
+            let store = PremiumStore(backend: StaticSubscriptionBackend(), defaults: defaults, calendar: calendar)
+            await store.refresh()
+            XCTAssertEqual(store.canStartScan(now: now), left > 0, "\(state)")
+            XCTAssertEqual(store.scanCaption(now: now)?.left, left <= 2 ? left : nil, "\(state)")
+        }
+    }
+
+    func testPremiumStateMakesThePremiumOrFreeBackend() async {
+        let premium = await UITestPremium.premium.makeBackend().currentStatus()
+        let free = await UITestPremium.free.makeBackend().currentStatus()
+        XCTAssertNotNil(premium)
+        XCTAssertNil(free)
+        do {
+            _ = try await UITestPremium.freeNoPlans.makeBackend().loadPlans()
+            XCTFail("no plans must fail to load")
+        } catch {}
+    }
+
     func testFeedbackFixturesPrefillAndFailOnce() async throws {
         XCTAssertEqual(UITestFeedbackState.normal.makeAttachments().count, 0)
         let full = UITestFeedbackState.fullImages.makeAttachments()

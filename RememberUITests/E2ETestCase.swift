@@ -44,6 +44,12 @@ class E2ETestCase: XCTestCase {
         case granted, denied
     }
 
+    /// Mirrors the app-side `UITestPremium` (the subscription state; the app defaults to `premium`, so suites that
+    /// do not test gates never meet one). `scansLow` leaves 2 free scans today, `scansUsedUp` none.
+    enum PremiumState: String {
+        case premium, free, freeNoPlans, scansLow, scansUsedUp
+    }
+
     /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
     enum ContentSize: String {
         /// AX5, the largest accessibility size.
@@ -97,7 +103,7 @@ class E2ETestCase: XCTestCase {
                 language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
                 contentSize: ContentSize? = nil, games: GamesMode? = nil,
                 feedback: FeedbackState? = nil, offlinePack: OfflinePackState? = nil,
-                notifications: NotificationsState = .granted) -> XCUIApplication {
+                notifications: NotificationsState = .granted, premium: PremiumState? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         if let contentSize {
@@ -129,6 +135,9 @@ class E2ETestCase: XCTestCase {
             app.launchEnvironment["UITEST_OFFLINE_PACK"] = offlinePack.rawValue
         }
         app.launchEnvironment["UITEST_NOTIFICATIONS"] = notifications.rawValue
+        if let premium {
+            app.launchEnvironment["UITEST_PREMIUM"] = premium.rawValue
+        }
         if let undoSeconds {
             app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)
         }

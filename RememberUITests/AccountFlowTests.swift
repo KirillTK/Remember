@@ -85,8 +85,10 @@ final class AccountFlowTests: E2ETestCase {
         let delete = element("deleteAccountButton")
         scrollTo(delete)
         delete.tap()
-        XCTAssertTrue(app.staticTexts["Удалить аккаунт?"].wait(for: \.exists, toEqual: true,
-                                                              timeout: E2ETestCase.defaultTimeout),
+        let title = app.staticTexts["Удалить аккаунт?"]
+        // A tap during the scroll's deceleration only stops it; tap once more.
+        if !title.waitForExistence(timeout: Self.firstTapRetryDelay), delete.isHittable { delete.tap() }
+        XCTAssertTrue(title.wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
                       "Delete dialog title did not appear")
         let confirm = app.buttons["Удалить навсегда"]
         waitForHittable(confirm)

@@ -337,6 +337,20 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         XCTAssertTrue(WorkspaceWizardSteps.includesOfflinePack(.downloaded, onStep: true), "no renumbering after a download")
     }
 
+    func testPaywallStepIsLastAndOnlyForAFreeFirstLaunchWithPlans() {
+        XCTAssertEqual(WorkspaceWizardSteps.steps(offersSignIn: false, includesPaywall: true),
+                       [.studied, .translation, .dailyLoad, .paywall])
+        XCTAssertEqual(WorkspaceWizardSteps.steps(offersSignIn: true, includesOfflinePack: true, includesTopics: true,
+                                                  includesPaywall: true).last, .paywall)
+        XCTAssertTrue(WorkspaceGate.includesPaywall(firstLaunch: true, isPremium: false, hasPlans: true, onStep: false))
+        XCTAssertFalse(WorkspaceGate.includesPaywall(firstLaunch: false, isPremium: false, hasPlans: true, onStep: true),
+                       "the sheet never has it")
+        XCTAssertFalse(WorkspaceGate.includesPaywall(firstLaunch: true, isPremium: true, hasPlans: true, onStep: false))
+        XCTAssertFalse(WorkspaceGate.includesPaywall(firstLaunch: true, isPremium: false, hasPlans: false, onStep: false))
+        XCTAssertTrue(WorkspaceGate.includesPaywall(firstLaunch: true, isPremium: true, hasPlans: false, onStep: true),
+                      "stays counted once the user is on it")
+    }
+
     func testTopicsValueLabels() {
         XCTAssertEqual(WorkspaceLabels.topicsValue([]), "All topics")
         XCTAssertEqual(WorkspaceLabels.topicsValue([.home]), "Home")
