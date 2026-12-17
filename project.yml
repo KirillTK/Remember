@@ -29,6 +29,9 @@ packages:
   FSRS:
     url: https://github.com/open-spaced-repetition/swift-fsrs
     exactVersion: 6.0.0
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios
+    exactVersion: 4.5.10
 targets:
   Remember:
     type: application
@@ -40,6 +43,8 @@ targets:
         product: Supabase
       - package: FSRS
         product: FSRS
+      - package: PostHog
+        product: PostHog
     info:
       path: Remember/Info.plist
       properties:

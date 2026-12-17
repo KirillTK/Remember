@@ -20,6 +20,17 @@ final class StoreLoggingTests: XCTestCase {
         XCTAssertFalse(spy.loggedNames.contains { $0.contains("кот") || $0.contains("kot") })
     }
 
+    func testAddMergesDetailsIntoTheLoggedEvent() throws {
+        let spy = AppLogSpy()
+        let store = VocabularyStore(repository: RecordingVocabularyRepository(), logger: spy)
+        store.workspace = .legacy
+        try store.add(WordEntry.legacy(source: "кот", translation: "kot"),
+                      details: [.translation: .name("auto"), .dictated: .bool(true)])
+        XCTAssertEqual(spy.entries[0].properties[.translation], .name("auto"))
+        XCTAssertEqual(spy.entries[0].properties[.dictated], .bool(true))
+        XCTAssertEqual(spy.entries[0].properties[.source], .name("manual"))
+    }
+
     func testScanToggleLogsAddOrRemove() throws {
         let spy = AppLogSpy()
         let repository = RecordingVocabularyRepository()

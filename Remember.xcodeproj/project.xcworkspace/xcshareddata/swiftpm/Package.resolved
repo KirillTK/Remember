@@ -1,6 +1,15 @@
 {
-  "originHash" : "d24011ea985325ee14abf5f011ca53a7cd869a0ecde16e71b3b6e8f3fe9f11fe",
+  "originHash" : "d3fc23d3abd0053037cfc0324d3ea9b56efb61a2678114b9f8daed0558a79b99",
   "pins" : [
+    {
+      "identity" : "posthog-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/PostHog/posthog-ios",
+      "state" : {
+        "revision" : "42bb10d1e53548c399c23a610b7b867247bef33e",
+        "version" : "4.5.10"
+      }
+    },
     {
       "identity" : "supabase-swift",
       "kind" : "remoteSourceControl",

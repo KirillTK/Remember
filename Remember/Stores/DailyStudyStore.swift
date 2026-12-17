@@ -2,10 +2,19 @@ import Foundation
 import Observation
 import SwiftData
 
+/// Which practice screen a `practice.session_finished` event describes.
+enum PracticeSessionMode: String {
+    case today, flashcards, quiz, listening
+    case hardWords = "hard_words"
+    case catalogSet = "catalog_set"
+}
+
 /// Local daily activity, separate from vocabulary and the spaced-repetition schedule.
 @MainActor
 @Observable
 final class DailyStudyStore {
+    @ObservationIgnored private var session: (mode: PracticeSessionMode, answered: Int, correct: Int)?
+
     struct Summary: Equatable {
         let completed: Int
         let remaining: Int
@@ -890,6 +899,22 @@ final class DailyStudyStore {
         var properties: [LogKey: LogValue] = [.mode: .name(mode), .correct: .bool(isCorrect)]
         if let grade { properties[.grade] = .name(grade) }
         logger.log(.practiceAnswered, properties)
+        session?.answered += 1
+        if isCorrect { session?.correct += 1 }
+    }
+
+    /// Starts counting answers for one practice screen; a no-op while a session runs (re-appear, nested stages).
+    func beginPracticeSession(_ mode: PracticeSessionMode) {
+        guard session == nil else { return }
+        session = (mode, 0, 0)
+    }
+
+    /// Logs one `practice.session_finished` when the session had answers, then clears it.
+    func endPracticeSession(completed: Bool) {
+        defer { session = nil }
+        guard let session, session.answered > 0 else { return }
+        logger.log(.practiceSessionFinished, [.mode: .name(session.mode), .count: .int(session.answered),
+                                              .correctCount: .int(session.correct), .completed: .bool(completed)])
     }
 
     private func nextActivity(wordID: PersistentIdentifier, isCorrect: Bool, isQuiz: Bool, wasNew: Bool,

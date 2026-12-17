@@ -30,6 +30,7 @@ struct CatalogSetListView: View {
         }
         .background(Color.appBackground)
         .foregroundStyle(Color.appInk)
+        .logsScreen(.catalogSets)
         .navigationTitle("Sets")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)

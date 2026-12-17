@@ -27,6 +27,7 @@ struct AchievementsView: View {
         }
         .background(Color.appBackground)
         .foregroundStyle(Color.appInk)
+        .logsScreen(.achievements)
         .navigationTitle("Achievements")
         .navigationBarTitleDisplayMode(.inline)
     }

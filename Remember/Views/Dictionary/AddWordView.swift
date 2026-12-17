@@ -347,7 +347,7 @@ struct AddWordView: View {
         let translation = draft.translatedText.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             try vocabulary.add(WordEntry.make(input: text, translation: translation, side: draft.resolvedSide), category: selectedCategory,
-                               folderID: selectedFolderID)
+                               folderID: selectedFolderID, details: draft.logProperties)
             dismiss()
         } catch { saveError = error.localizedDescription }
     }
