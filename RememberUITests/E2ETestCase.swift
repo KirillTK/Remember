@@ -39,6 +39,11 @@ class E2ETestCase: XCTestCase {
         case unsupported, supported, installed
     }
 
+    /// Mirrors the app-side `UITestNotifications` (the notification permission; default granted).
+    enum NotificationsState: String {
+        case granted, denied
+    }
+
     /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
     enum ContentSize: String {
         /// AX5, the largest accessibility size.
@@ -91,7 +96,8 @@ class E2ETestCase: XCTestCase {
                 sync: SyncState? = nil, quickAction: String? = nil,
                 language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
                 contentSize: ContentSize? = nil, games: GamesMode? = nil,
-                feedback: FeedbackState? = nil, offlinePack: OfflinePackState? = nil) -> XCUIApplication {
+                feedback: FeedbackState? = nil, offlinePack: OfflinePackState? = nil,
+                notifications: NotificationsState = .granted) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         if let contentSize {
@@ -122,6 +128,7 @@ class E2ETestCase: XCTestCase {
         if let offlinePack {
             app.launchEnvironment["UITEST_OFFLINE_PACK"] = offlinePack.rawValue
         }
+        app.launchEnvironment["UITEST_NOTIFICATIONS"] = notifications.rawValue
         if let undoSeconds {
             app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)
         }

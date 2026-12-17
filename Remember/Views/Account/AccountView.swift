@@ -8,6 +8,7 @@ struct AccountView: View {
     @Environment(SyncStore.self) private var sync
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
+    @Environment(ReminderStore.self) private var reminders
     @Environment(AnalyticsConsentStore.self) private var analyticsConsent
     @State private var confirmingDeletion = false
     @State private var showingFeedback = false
@@ -91,8 +92,9 @@ struct AccountView: View {
 
             studyPlanSection
 
+            remindersSection
+
             supportSection
-                .padding(.top, studyPlanSectionVisible ? 0 : AppSpacing.l)
         }
     }
 
@@ -120,6 +122,8 @@ struct AccountView: View {
             StreakSection()
 
             studyPlanSection
+
+            remindersSection
 
             syncCard
 
@@ -279,7 +283,30 @@ extension AccountView {
         .accessibilityIdentifier("offlineTranslationRow")
     }
 
-    private var studyPlanSectionVisible: Bool { workspaces.active != nil }
+    /// "Reminders": the daily study reminder, written through `ReminderStore`.
+    fileprivate var remindersSection: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text("Reminders")
+                .font(.footnote.weight(.bold))
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .foregroundStyle(Color.subtleText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            ReminderSettingsForm(
+                enabled: Binding(get: { reminders.settings.enabled },
+                                 set: { new in change { $0.enabled = new } }),
+                minutes: Binding(get: { reminders.settings.minutes },
+                                 set: { new in change { $0.minutes = new } }),
+                denied: reminders.isDenied)
+        }
+    }
+
+    private func change(_ edit: (inout ReminderSettings) -> Void) {
+        var settings = reminders.settings
+        edit(&settings)
+        Task { await reminders.update(settings) }
+    }
 
     /// "Support": Feedback (opens the form sheet), the usage statistics switch and Privacy policy (opens the hosted page in the browser).
     @ViewBuilder fileprivate var supportSection: some View {

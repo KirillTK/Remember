@@ -14,6 +14,7 @@ struct WorkspaceWizardView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
     @Environment(AuthStore.self) private var auth
+    @Environment(ReminderStore.self) private var reminders
     @Environment(\.dismiss) private var dismiss
     @Query private var storedWorkspaces: [Workspace]
     @State private var path: [WizardStep] = []
@@ -22,6 +23,10 @@ struct WorkspaceWizardView: View {
     @State private var minutes: Int? = DailyPlan.defaultMinutes
     @State private var topics: Set<WordCategory> = []
     @State private var errorMessage: String?
+    @State private var reminderEnabled = true
+    @State private var reminderMinutes = 20 * 60
+    @State private var reminderDenied = false
+    @State private var isFinishing = false
     @State private var offlinePack: OfflinePackState = .hidden
     @State private var packConfiguration: TranslationSession.Configuration?
     @ObservedObject private var downloads = OfflinePackDownloads.shared
@@ -288,8 +293,11 @@ struct WorkspaceWizardView: View {
                             footnote: "This is a goal, not a limit: you can always learn more. Scheduled reviews come on top.") {
                 minutes = $0
             }
+            if presentation == .firstLaunch {
+                ReminderSettingsForm(enabled: $reminderEnabled, minutes: $reminderMinutes, denied: reminderDenied)
+            }
         }, action: {
-            Button { start() } label: {
+            Button { Task { await finish() } } label: {
                 if let translation {
                     Text("Start — \(studied.flag) ← \(translation.flag)")
                 } else {
@@ -297,7 +305,7 @@ struct WorkspaceWizardView: View {
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
-            .disabled(translation == nil)
+            .disabled(translation == nil || isFinishing)
             .accessibilityLabel(startAccessibilityLabel)
             .accessibilityIdentifier("wizardStartButton")
         })
@@ -360,6 +368,21 @@ struct WorkspaceWizardView: View {
         let existing = stored.filter(\.isActive).first ?? stored.first
         minutes = existing?.dailyMinutes.flatMap { DailyPlan.isAllowed($0) ? $0 : nil } ?? DailyPlan.defaultMinutes
         path.append(.dailyLoad)
+    }
+
+    /// First launch saves the reminder choice first; a denied permission keeps the step once (note shown), the next Start finishes.
+    private func finish() async {
+        guard !isFinishing else { return }
+        isFinishing = true
+        defer { isFinishing = false }
+        if presentation == .firstLaunch {
+            let granted = await reminders.update(ReminderSettings(enabled: reminderEnabled, minutes: reminderMinutes))
+            if reminderEnabled, !granted, !reminderDenied {
+                reminderDenied = true
+                return
+            }
+        }
+        start()
     }
 
     private func start() {

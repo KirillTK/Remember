@@ -16,7 +16,7 @@ enum ProductAnalytics {
         .achievementUnlocked, .authSignedIn, .authSignedOut, .authAccountDeleted, .syncLinked,
         .workspaceCreated, .workspaceSwitched, .workspaceDeleted, .workspaceRestored, .studyPlanChanged,
         .studyPlanTopicsChanged, .gameStarted, .gameFinished, .gameAbandoned, .feedbackSent,
-        .studyDayPlanDone, .translationPackDownload, .screenViewed, .quickActionUsed,
+        .studyDayPlanDone, .translationPackDownload, .screenViewed, .quickActionUsed, .remindersPermission,
     ]
 
     /// Events that exist only for analytics: never queued for app_logs.

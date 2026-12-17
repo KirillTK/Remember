@@ -783,6 +783,18 @@ final class UITestSupportTests: XCTestCase {
         }
     }
 
+    func testParseNotificationsStubAndUnknown() throws {
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.notifications,
+                       .granted, "the default")
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.notificationsKey: "denied"])?
+            .notifications, .denied)
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.notificationsKey: "granted"])?
+            .notifications, .granted)
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.notificationsKey: "broken"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownNotifications("broken"))
+        }
+    }
+
     func testFeedbackFixturesPrefillAndFailOnce() async throws {
         XCTAssertEqual(UITestFeedbackState.normal.makeAttachments().count, 0)
         let full = UITestFeedbackState.fullImages.makeAttachments()
