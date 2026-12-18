@@ -64,6 +64,18 @@ final class CatalogPlannerTests: XCTestCase {
         XCTAssertEqual(polish.activeTermKeys, ["das wasser"])
     }
 
+    func testSpanishMatchIgnoresALeadingArticle() {
+        XCTAssertEqual(CatalogPlanner.termKeys("el agua", termCode: "es"), ["el agua", "agua"])
+        XCTAssertTrue(CatalogPlanner.termKeys("las gafas", termCode: "es").contains("gafas"))
+        XCTAssertEqual(CatalogPlanner.termKeys("el agua", termCode: "pl"), ["el agua"])
+        XCTAssertEqual(CatalogPlanner.termKeys("lago", termCode: "es"), ["lago"])
+        XCTAssertEqual(CatalogPlanner.termKeys("el", termCode: "es"), ["el"])
+        XCTAssertEqual(CatalogPlanner.termKeys("la", termCode: "es"), ["la"])
+        let spanish = F.catalog([F.entry("a", term: "el agua"), F.entry("b", term: "comer")], term: "es")
+        let presence = CatalogPlanner.presence(workspaceWords: [catalogWord("agua")], termCode: "es")
+        XCTAssertEqual(ids(CatalogPlanner.next(spanish, presence: presence, topics: [], limit: 5)), ["b"])
+    }
+
     func testExcludingLimitAndMetCount() {
         let presence = CatalogPlanner.presence(workspaceWords: [catalogWord("zz", entryID: "a")], termCode: "pl")
         XCTAssertEqual(ids(CatalogPlanner.next(catalog, presence: presence, topics: [], excluding: ["b"], limit: 2)),

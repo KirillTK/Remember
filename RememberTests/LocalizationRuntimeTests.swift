@@ -4,17 +4,20 @@ import XCTest
 final class LocalizationRuntimeTests: XCTestCase {
     private typealias Support = LocalizationTestSupport
 
-    func testHostRunsInEnglishAndBundleHasBothLocalizations() {
+    func testHostRunsInEnglishAndBundleHasEveryLocalization() {
         XCTAssertEqual(Bundle.main.preferredLocalizations.first, "en")
-        XCTAssertTrue(Set(Bundle.main.localizations).isSuperset(of: ["en", "ru"]))
+        XCTAssertTrue(Set(Bundle.main.localizations).isSuperset(of: Support.uiLocales))
         XCTAssertEqual(Bundle.main.developmentLocalization, "en")
     }
 
     func testPreferredLocalizationRule() {
-        let available = ["en", "ru"]
-        XCTAssertEqual(Bundle.preferredLocalizations(from: available, forPreferences: ["ru-RU"]).first, "ru")
-        XCTAssertEqual(Bundle.preferredLocalizations(from: available, forPreferences: ["de", "ru"]).first, "ru")
-        // No dedicated fallback assertion through this API for ["de"]: the E2E German launch covers it.
+        let available = Support.uiLocales
+        for (preferences, expected) in [(["ru-RU"], "ru"), (["de-AT"], "de"), (["es-MX"], "es"), (["uk-UA"], "uk"),
+                                        (["pl"], "pl"), (["ja", "ru"], "ru")] {
+            XCTAssertEqual(Bundle.preferredLocalizations(from: available, forPreferences: preferences).first, expected,
+                           "\(preferences)")
+        }
+        // The fallback to English for an unsupported language is covered by the E2E Japanese launch.
     }
 
     func testRussianWordPluralForms() {
@@ -31,6 +34,22 @@ final class LocalizationRuntimeTests: XCTestCase {
         XCTAssertEqual(Support.ruFolders(5), "5 папок")
     }
 
+    func testPolishUkrainianGermanAndSpanishPluralForms() {
+        for (n, text) in [(1, "1 słowo"), (2, "2 słowa"), (5, "5 słów"), (22, "22 słowa"), (12, "12 słów")] {
+            XCTAssertEqual(Support.words(n, "pl"), text)
+        }
+        for (n, text) in [(1, "1 слово"), (2, "2 слова"), (5, "5 слів"), (21, "21 слово"), (11, "11 слів")] {
+            XCTAssertEqual(Support.words(n, "uk"), text)
+        }
+        XCTAssertEqual(Support.words(1, "de"), "1 Wort")
+        XCTAssertEqual(Support.words(5, "de"), "5 Wörter")
+        XCTAssertEqual(Support.folders(5, "de"), "5 Ordner")
+        XCTAssertEqual(Support.words(1, "es"), "1 palabra")
+        XCTAssertEqual(Support.words(5, "es"), "5 palabras")
+        XCTAssertEqual(Support.folders(1, "pl"), "1 folder")
+        XCTAssertEqual(Support.folders(5, "uk"), "5 папок")
+    }
+
     func testEnglishPluralForms() {
         XCTAssertEqual(WorkspaceLabels.wordCount(1), "1 word")
         XCTAssertEqual(WorkspaceLabels.wordCount(5), "5 words")
@@ -38,13 +57,28 @@ final class LocalizationRuntimeTests: XCTestCase {
         XCTAssertEqual(WorkspaceLabels.folderCount(2), "2 folders")
     }
 
-    func testRussianLanguageNameForms() {
-        XCTAssertEqual(Support.ruLanguageNames.map(\.code), Language.all.map(\.code))
-        for entry in Support.ruLanguageNames {
-            XCTAssertEqual(entry.forms.count, Support.nameForms.count)
-            for (form, expected) in zip(Support.nameForms, entry.forms) {
-                XCTAssertEqual(Support.ru("language.\(entry.code).\(form)"), expected, "\(entry.code).\(form)")
+    func testLanguageNameForms() {
+        XCTAssertEqual(Set(Support.languageNames.keys), Set(Support.uiLocales).subtracting(["en"]))
+        for (locale, table) in Support.languageNames {
+            XCTAssertEqual(table.map(\.code), Language.all.map(\.code), locale)
+            for entry in table {
+                XCTAssertEqual(entry.forms.count, Support.nameForms.count)
+                for (form, expected) in zip(Support.nameForms, entry.forms) {
+                    XCTAssertEqual(Support.lookup("language.\(entry.code).\(form)", locale), expected,
+                                   "\(locale) \(entry.code).\(form)")
+                }
             }
+        }
+    }
+
+    func testStartSentenceEmbedsLanguageNamesGrammatically() {
+        let expected = ["pl": "Start: polski, tłumaczenie na rosyjski",
+                        "uk": "Почати: польська, мова перекладу — російська",
+                        "de": "Start: Polnisch, Übersetzung: Russisch", "es": "Empezar: polaco, traducido al ruso"]
+        for (locale, text) in expected {
+            let table = Dictionary(uniqueKeysWithValues: Support.languageNames[locale]!.map { ($0.code, $0.forms) })
+            let format = Support.lookup("Start: %@, translated into %@", locale)
+            XCTAssertEqual(String(format: format, table["pl"]![1], table["ru"]![1]), text, locale)
         }
     }
 

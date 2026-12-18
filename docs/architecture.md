@@ -40,7 +40,7 @@ Paths are relative to `Remember/` unless stated otherwise.
 ## Language and translation
 
 - `Services/Language/Language.swift` is the descriptor table (10 storable languages; the wizard offers
-  study pl/en/de and `translationOptions(for:)`, plus languages of soft-deleted pairs). Only German
+  study pl/en/de/es and `translationOptions(for:)`, plus languages of soft-deleted pairs). Only German
   keeps case in stored text.
 - `Translator` chain: Apple (devices only, 4 s timeout) → MyMemory. Cancellation propagates without
   fallback; `translation.failed` is logged once when all fail. Google was removed (unofficial
@@ -143,9 +143,9 @@ serialized. `ReminderSettingsForm` is shared by the wizard's Daily load step (fi
 
 - Strict JSON, version 1: unknown keys, levels, topics, parts of speech and duplicate ids are errors
   (`CatalogLoader`; `scripts/check-catalog.sh` mirrors them in CI). Concept ids never change. Pairs
-  join by concept id; pl/de translations use the term file as the gloss.
+  join by concept id; pl/de/es translations use the term file as the gloss.
 - An entry is never offered once any row (even soft-deleted) carries its `catalogEntryID` or an
-  active word has the same normalized term (German: article-insensitive). Only met words become `Word`s.
+  active word has the same normalized term (German and Spanish: article-insensitive). Only met words become `Word`s.
 - Sets are virtual (one per topic for now, keyed `a1.<topic>`); the set folder is created lazily with
   the first met word (`CatalogFolderID` = uuid v5 of workspace + set, so devices converge). Set
   folders are system folders: never edited by hand, shown only as navigation rows, ignored by
@@ -235,9 +235,11 @@ serialized. `ReminderSettingsForm` is shared by the wizard's Daily load step (fi
 
 ## Localization
 
-- `Localizable.xcstrings` and `InfoPlist.xcstrings`, source `en`, translation `ru`. Keys are the
+- `Localizable.xcstrings` and `InfoPlist.xcstrings`, source `en`, translations `ru, pl, uk, de, es`. Keys are the
   English sentence; language names use `language.<code>.<form>` via `LanguageNames`.
-- Plurals: one numeric argument per key, no `%#@` substitutions.
+- Plurals: one numeric argument per key, no `%#@` substitutions. New keys need all five translations in
+  the same change; plural categories per CLDR (ru/pl/uk one/few/many/other, de one/other, es
+  one/many/other).
 - Use `AppLocale.current` for dates and numbers, never a fixed locale.
 - Checks: `scripts/check-localization.sh` (missing/dead keys), `LocalizationCatalogTests`,
   `SourceHygieneTests` (no Cyrillic outside `// l10n:data` regions).

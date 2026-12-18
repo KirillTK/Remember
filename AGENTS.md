@@ -19,7 +19,7 @@ Code, comments, file names and instructions are English. Details per area:
   CHECK, no `anon` grants, a rolled-back test in supabase/tests; run security advisors after
   applying; no SECURITY DEFINER in `public`.
 - Logging (AppLog): enum keys, Int/Bool/ASCII values; never user text, emails, tokens, messages.
-- Every user-facing string goes through the String Catalogs with `en` and `ru` (all plural
+- Every user-facing string goes through the String Catalogs with `en`, `ru`, `pl`, `uk`, `de` and `es` (all plural
   forms) in the same change; domain data stays in `// l10n:data` regions.
 - Scheduling goes only through SRSEngine/FSRSScheduler; games never touch FSRS.
 - UI work: read [DESIGN.md](DESIGN.md) first. OCR and camera need a physical device.

@@ -7,18 +7,19 @@ final class LanguageTests: XCTestCase {
     }
 
     func testOnlyTheGuidedPairsAreSelectable() {
-        XCTAssertEqual(Language.studyOrder.map(\.code), ["pl", "en", "de"])
+        XCTAssertEqual(Language.studyOrder.map(\.code), ["pl", "en", "de", "es"])
     }
 
     func testTranslationOptions() {
-        XCTAssertEqual(Language.translationOptions(for: .polish).map(\.code), ["ru", "uk", "en", "de"])
-        XCTAssertEqual(Language.translationOptions(for: .english).map(\.code), ["ru", "uk", "pl", "de"])
-        XCTAssertEqual(Language.translationOptions(for: .german).map(\.code), ["ru", "uk", "pl", "en"])
+        XCTAssertEqual(Language.translationOptions(for: .polish).map(\.code), ["ru", "uk", "en", "de", "es"])
+        XCTAssertEqual(Language.translationOptions(for: .english).map(\.code), ["ru", "uk", "pl", "de", "es"])
+        XCTAssertEqual(Language.translationOptions(for: .german).map(\.code), ["ru", "uk", "pl", "en", "es"])
+        XCTAssertEqual(Language.translationOptions(for: .spanish).map(\.code), ["ru", "uk", "pl", "en", "de"])
         for study in Language.studyOrder {
             let options = Language.translationOptions(for: study)
             XCTAssertEqual(options.prefix(2).map(\.code), ["ru", "uk"])
             XCTAssertFalse(options.contains(study))
-            XCTAssertEqual(options.count, 4)
+            XCTAssertEqual(options.count, 5)
         }
     }
 

@@ -11,7 +11,7 @@ set -euo pipefail
 LEVELS="A1 A2"
 TOPICS="basics time food home travel nature people shopping leisure work health other"
 POS="noun verb adjective adverb pronoun numeral preposition conjunction phrase other"
-TERM_LANGUAGES="pl de en"
+TERM_LANGUAGES="pl de en es"
 GLOSS_LANGUAGES="ru uk en"
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"

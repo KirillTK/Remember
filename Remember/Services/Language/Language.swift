@@ -78,7 +78,7 @@ struct Language: Hashable, Sendable, Identifiable {
                                   .french, .spanish, .italian, .czech, .portuguese]
 
     /// Selectable studied languages, wizard step 1 order (preselected: pl).
-    static let studyOrder: [Language] = [.polish, .english, .german]
+    static let studyOrder: [Language] = [.polish, .english, .german, .spanish]
     /// Wizard step 2 for `study`: ru, uk, then the other studied languages; never `study` itself,
     /// so no same-language pair can be created.
     static func translationOptions(for study: Language) -> [Language] {
