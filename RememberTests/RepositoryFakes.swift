@@ -94,6 +94,8 @@ final class RecordingVocabularyRepository: VocabularyRepository {
 
     private(set) var calls: [Call] = []
     var toggleResult = true
+    var toggleInserted = true
+    var addInserted = true
     var nextError: Error?
     var identityResult: Result<UUID, Error> = .success(UUID())
     var catalogResult: Result<CatalogAddResult, Error>?
@@ -106,15 +108,17 @@ final class RecordingVocabularyRepository: VocabularyRepository {
         }
     }
 
+    @discardableResult
     func addWord(_ entry: WordEntry, category: WordCategory?, folderID: UUID?,
-                 workspace: WorkspaceContext) throws {
+                 workspace: WorkspaceContext) throws -> Bool {
         try record(.addWord(entry, category, folderID, workspace))
+        return addInserted
     }
 
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,
-                           workspace: WorkspaceContext) throws -> Bool {
+                           workspace: WorkspaceContext) throws -> ScanToggleResult {
         try record(.toggle(entry, category, folderID, workspace))
-        return toggleResult
+        return ScanToggleResult(included: toggleResult, insertedWord: toggleInserted)
     }
 
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws {

@@ -56,7 +56,7 @@ extension ScanWordStore {
     static func toggle(source: String, translation: String, category: WordCategory, folderID: UUID? = nil,
                        container: ModelContainer, now: Date = .now) throws -> Bool {
         try toggle(WordEntry.legacy(source: source, translation: translation), category: category,
-                   folderID: folderID, workspace: .legacy, container: container, now: now)
+                   folderID: folderID, workspace: .legacy, container: container, now: now).included
     }
 
     static func add(source: String, translation: String, category: WordCategory? = nil, folderID: UUID? = nil,

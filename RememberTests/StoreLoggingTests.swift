@@ -16,7 +16,8 @@ final class StoreLoggingTests: XCTestCase {
         try store.add(WordEntry.legacy(source: "кот", translation: "kot"), category: .food, folderID: UUID())
         XCTAssertEqual(spy.events, [.wordAdded])
         XCTAssertEqual(spy.entries[0].properties, [.source: .name("manual"), .language: .name("ru"),
-                                                   .category: .name("food"), .inFolder: .bool(true)])
+                                                   .topic: .name("food"), .inFolder: .bool(true),
+                                                   .newWord: .bool(true)])
         XCTAssertFalse(spy.loggedNames.contains { $0.contains("кот") || $0.contains("kot") })
     }
 
@@ -43,6 +44,42 @@ final class StoreLoggingTests: XCTestCase {
         XCTAssertEqual(spy.events, [.wordAdded, .wordRemoved])
         XCTAssertEqual(spy.entries[0].properties[.source], .name("scan"))
         XCTAssertEqual(spy.entries[0].properties[.language], .name("pl"))
+        XCTAssertEqual(spy.entries[0].properties[.entryPoint], .name("scan_result"))
+        XCTAssertEqual(spy.entries[0].properties[.newWord], .bool(true))
+        XCTAssertEqual(spy.entries[1].properties, [.source: .name("scan"), .inFolder: .bool(false)])
+    }
+
+    func testUnsaveInFolderModeReportsInFolder() throws {
+        let spy = AppLogSpy()
+        let repository = RecordingVocabularyRepository()
+        let store = VocabularyStore(repository: repository, logger: spy)
+        store.workspace = .legacy
+        repository.toggleResult = false
+        try store.toggleScanned(WordEntry.legacy(source: "dom", translation: "дом"), category: .home, folderID: UUID())
+        XCTAssertEqual(spy.entries[0].properties[.inFolder], .bool(true))
+    }
+
+    func testMergedSavesAreNotLoggedAsNewWords() throws {
+        let spy = AppLogSpy()
+        let repository = RecordingVocabularyRepository()
+        let store = VocabularyStore(repository: repository, logger: spy)
+        store.workspace = .legacy
+        repository.toggleInserted = false
+        try store.toggleScanned(WordEntry.legacy(source: "dom", translation: "дом"), category: .home, folderID: UUID())
+        repository.addInserted = false
+        try store.add(WordEntry.legacy(source: "dom", translation: "дом"), details: [.entryPoint: .name("today")])
+        XCTAssertEqual(spy.entries.map { $0.properties[.newWord] }, [.bool(false), .bool(false)])
+        XCTAssertEqual(spy.entries[1].properties[.entryPoint], .name("today"))
+    }
+
+    func testTopicChangesCarryTheTopicAndEntryPoint() throws {
+        let spy = AppLogSpy()
+        let store = VocabularyStore(repository: RecordingVocabularyRepository(), logger: spy)
+        store.workspace = .legacy
+        try store.changeCategory(.food, entry: WordEntry.legacy(source: "кот", translation: "kot"))
+        try store.setCategory(.home, for: Word(russian: "кот", polish: "kot", side: .translation, createdAt: now))
+        XCTAssertEqual(spy.entries[0].properties, [.topic: .name("food"), .entryPoint: .name("scan_result")])
+        XCTAssertEqual(spy.entries[1].properties, [.topic: .name("home"), .entryPoint: .name("dictionary")])
     }
 
     func testEveryVocabularyMutationLogsAnEvent() throws {

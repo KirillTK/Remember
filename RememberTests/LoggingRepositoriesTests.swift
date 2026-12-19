@@ -20,7 +20,7 @@ final class LoggingRepositoriesTests: XCTestCase {
         let repository = LoggingVocabularyRepository(base, logger: spy)
         let id = UUID()
         let cases: [(String, () throws -> Void)] = [
-            ("vocabulary.add_word", { try repository.addWord(WordEntry.legacy(source: "кот", translation: "kot"), category: nil, folderID: nil, workspace: .legacy) }),
+            ("vocabulary.add_word", { _ = try repository.addWord(WordEntry.legacy(source: "кот", translation: "kot"), category: nil, folderID: nil, workspace: .legacy) }),
             ("vocabulary.toggle_scanned_word", {
                 _ = try repository.toggleScannedWord(WordEntry.legacy(source: "кот", translation: "kot"), category: .food, folderID: nil, workspace: .legacy)
             }),
@@ -46,7 +46,7 @@ final class LoggingRepositoriesTests: XCTestCase {
         base.toggleResult = false
         let spy = AppLogSpy()
         let repository = LoggingVocabularyRepository(base, logger: spy)
-        XCTAssertFalse(try repository.toggleScannedWord(WordEntry.legacy(source: "a", translation: "b"), category: .food, folderID: nil, workspace: .legacy))
+        XCTAssertFalse(try repository.toggleScannedWord(WordEntry.legacy(source: "a", translation: "b"), category: .food, folderID: nil, workspace: .legacy).included)
         XCTAssertEqual(base.calls, [.toggle(WordEntry.legacy(source: "a", translation: "b"), .food, nil, .legacy)])
         XCTAssertTrue(spy.entries.isEmpty)
     }

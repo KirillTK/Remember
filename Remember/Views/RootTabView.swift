@@ -77,14 +77,19 @@ struct RootTabView: View {
         .accessibilityIdentifier("workspaceLoading")
     }
 
+    private func openScanner(from entry: EntryPoint) {
+        AppLog.shared.log(.scanOpened, [.entryPoint: .name(entry)])
+        showScanner = true
+    }
+
     private var tabs: some View {
         TabView(selection: $selectedTab) {
-            TodayView(openScanner: { showScanner = true })
+            TodayView(openScanner: { openScanner(from: .today) })
                 .logsScreen(.today)
                 .tabItem { Label("Today", systemImage: "sun.max") }
                 .tag(RootTab.today)
 
-            WordListView(openScanner: { showScanner = true }, openToday: { selectedTab = .today })
+            WordListView(openScanner: { openScanner(from: .dictionary) }, openToday: { selectedTab = .today })
                 .logsScreen(.dictionary)
                 .tabItem { Label("Dictionary", systemImage: "character.book.closed") }
                 .tag(RootTab.dictionary)

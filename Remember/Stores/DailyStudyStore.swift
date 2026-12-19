@@ -2,9 +2,10 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Which practice screen a `practice.session_finished` event describes.
+/// Which practice screen the `practice.session_*` events describe.
 enum PracticeSessionMode: String {
-    case today, flashcards, quiz, listening
+    case today, flashcards, quiz, listening, spelling
+    case buildWord = "build_word"
     case hardWords = "hard_words"
     case catalogSet = "catalog_set"
 }
@@ -13,7 +14,7 @@ enum PracticeSessionMode: String {
 @MainActor
 @Observable
 final class DailyStudyStore {
-    @ObservationIgnored private var session: (mode: PracticeSessionMode, answered: Int, correct: Int)?
+    @ObservationIgnored private var session: (mode: PracticeSessionMode, set: CatalogSetKey?, answered: Int, correct: Int)?
 
     struct Summary: Equatable {
         let completed: Int
@@ -904,17 +905,22 @@ final class DailyStudyStore {
     }
 
     /// Starts counting answers for one practice screen; a no-op while a session runs (re-appear, nested stages).
-    func beginPracticeSession(_ mode: PracticeSessionMode) {
+    func beginPracticeSession(_ mode: PracticeSessionMode, set: CatalogSetKey? = nil) {
         guard session == nil else { return }
-        session = (mode, 0, 0)
+        session = (mode, set, 0, 0)
+        var properties: [LogKey: LogValue] = [.mode: .name(mode)]
+        if let set { properties[.catalogSet] = .name(set.rawValue) }
+        logger.log(.practiceSessionStarted, properties)
     }
 
     /// Logs one `practice.session_finished` when the session had answers, then clears it.
     func endPracticeSession(completed: Bool) {
         defer { session = nil }
         guard let session, session.answered > 0 else { return }
-        logger.log(.practiceSessionFinished, [.mode: .name(session.mode), .count: .int(session.answered),
-                                              .correctCount: .int(session.correct), .completed: .bool(completed)])
+        var properties: [LogKey: LogValue] = [.mode: .name(session.mode), .count: .int(session.answered),
+                                              .correctCount: .int(session.correct), .completed: .bool(completed)]
+        if let set = session.set { properties[.catalogSet] = .name(set.rawValue) }
+        logger.log(.practiceSessionFinished, properties)
     }
 
     private func nextActivity(wordID: PersistentIdentifier, isCorrect: Bool, isQuiz: Bool, wasNew: Bool,

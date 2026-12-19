@@ -3,6 +3,13 @@ import SwiftData
 @testable import Remember
 
 final class ListeningQuestionTests: XCTestCase {
+    func testListeningFormatMapsToPracticeMode() {
+        XCTAssertEqual(ListeningFormat.letters.practiceMode, .buildWord)
+        XCTAssertEqual(ListeningFormat.typing.practiceMode, .spelling)
+        XCTAssertEqual(ListeningFormat.adaptive.practiceMode, .listening)
+        XCTAssertEqual(ListeningFormat.audio.practiceMode, .listening)
+    }
+
     func testLastReviewGradeSelectsAdaptiveMode() {
         let word = makeWord("dom", "dom")
         word.lastReviewGradeRawValue = ReviewGrade.again.rawValue

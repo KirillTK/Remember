@@ -100,9 +100,14 @@ final class ScanResultDraft {
     private func translate(text: String, words: [String], revision: Int) async {
         if translatedText.isEmpty && translationError == nil {
             do {
-                let result = try await translator(text, pair.translationPair(from: side(of: text)))
+                let textPair = pair.translationPair(from: side(of: text))
+                let result = try await translator(text, textPair)
                 guard isActive(revision) else { return }
                 translatedText = result
+                AppLog.shared.log(.translationCompleted, [
+                    .screen: .name(AppScreen.scanResult), .language: .name(textPair.source.code),
+                    .targetLanguage: .name(textPair.target.code), .count: .int(words.count),
+                ])
             } catch is CancellationError {
                 return
             } catch {

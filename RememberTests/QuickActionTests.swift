@@ -33,6 +33,22 @@ final class QuickActionTests: XCTestCase {
         XCTAssertFalse(store.takeScanRequest(isPresenting: false))
     }
 
+    func testScanRequestLogsScanOpenedOnlyWhenTheScannerOpens() {
+        let previous = AppLog.shared
+        let spy = AppLogSpy()
+        AppLog.shared = spy
+        defer { AppLog.shared = previous }
+        let store = QuickActionStore()
+        XCTAssertFalse(store.takeScanRequest(isPresenting: false))
+        store.handle(shortcutType: QuickAction.scanText.shortcutType)
+        XCTAssertFalse(store.takeScanRequest(isPresenting: true))
+        XCTAssertTrue(spy.entries.isEmpty)
+        store.handle(shortcutType: QuickAction.scanText.shortcutType)
+        XCTAssertTrue(store.takeScanRequest(isPresenting: false))
+        XCTAssertEqual(spy.entries.map(\.event), [.scanOpened])
+        XCTAssertEqual(spy.entries[0].properties, [.entryPoint: .name("quick_action")])
+    }
+
     func testScanRequestIsKeptUntilTaken() {
         let store = QuickActionStore()
         store.handle(shortcutType: QuickAction.scanText.shortcutType)

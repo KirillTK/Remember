@@ -257,8 +257,63 @@ Anonymous PostHog EU statistics via `Backend/PostHogAnalytics` (the only `import
 (`AppResources.production()` under `#if !DEBUG`). `AppLogQueue.analytics` forwards `ProductAnalytics.events`
 (snake_case names) for guests and signed-in users alike. Consent: `AnalyticsConsentStore` (`analytics.enabled`,
 default on, Account toggle). No identify/alias/reset, `personProfiles = .never`, so account deletion has nothing
-to delete in PostHog. `practice.session_finished` comes from `DailyStudyStore.begin/endPracticeSession`;
-`screen.viewed` from `logsScreen`. Analytics-only events (`ProductAnalytics.analyticsOnly`) skip app_logs.
+to delete in PostHog. Analytics-only events (`ProductAnalytics.analyticsOnly`) skip app_logs.
+`practice.session_*` come from `DailyStudyStore.begin/endPracticeSession`; `screen.viewed` from `logsScreen`.
+
+Naming convention:
+
+- Raw value `<object>.<what_happened>` in past tense; the PostHog name replaces `.` with `_`. The object is
+  what the user acts on (word, scan, translation, practice, game, folder), not the screen.
+- "Where from" is a property, never part of the name: `source` = origin of a word (`manual` | `scan` |
+  `catalog`) or of a settings change (`wizard` | `account`); `entry_point` = screen the user started from
+  (`today` | `dictionary` | `scan_result` | `quick_action`); `screen` = where it happened; `mode` = practice
+  mode; `game` = game kind.
+- Values are enum keys, Int/Bool/ASCII only; every raw value matches `LogEvent.serverPattern`.
+
+PH = PostHog + app_logs, AO = PostHog only, AL = app_logs only.
+
+| Event | Means | Properties | Dest. |
+|---|---|---|---|
+| `app.launched` | process started | - | AL |
+| `word.added` | a word was saved (new or merged) | source, new_word, entry_point (manual/scan), language, in_folder, topic, translation, dictated (manual), known (catalog) | PH |
+| `word.unsaved` | a saved scan chip tapped again | source=scan, in_folder (true: folder only; false: word deleted) | PH |
+| `word.deleted` | word deleted in the Dictionary | - | PH |
+| `word.topic_changed` | word topic changed | topic, entry_point (scan_result/dictionary) | PH |
+| `word.folder_membership_changed` | added to / removed from a folder | included | PH |
+| `word.pronounced` | pronounce button tapped | - | AO |
+| `folder.created` / `.deleted` / `.renamed` / `.reordered` | folder management | count (reordered) | PH |
+| `translation.completed` | first auto translation in an Add-word sheet, or a scanned text translated | screen (add_word/scan_result), language, target_language, count (scan_result) | AO |
+| `translation.failed` | all providers failed | language, target_language, error_* | AL |
+| `translation.pack_download_finished` | offline pack dialog closed | term_language, target_language, status | PH |
+| `scan.opened` | scanner opened | entry_point (today/dictionary/quick_action) | AO |
+| `scan.text_selected` | recognized text picked, result sheet opens | count (deduplicated words) | AO |
+| `practice.session_started` | practice session began | mode, catalog_set (mode=catalog_set) | AO |
+| `practice.session_finished` | practice closed after >= 1 answer | mode, catalog_set, count, correct_count, completed | PH |
+| `practice.answered` | one practice answer | mode, correct, grade | AL |
+| `today.plan_completed` | today's plan done | count | PH |
+| `game.started` / `.finished` / `.abandoned` | one game round (per round) | game (+ score_bucket, record, missed, green, count) | PH |
+| `screen.viewed` | screen appeared | screen (today, dictionary, account, achievements, catalog_sets, catalog_set, games, add_word), catalog_set (set id) | AO |
+| `achievement.unlocked` | achievement earned | achievement | PH |
+| `study_plan.daily_minutes_changed` / `study_plan.topics_changed` | study plan set | minutes / count, source (wizard/account) | PH |
+| `reminders.toggled` | reminders turned on/off (enabled=true precedes the iOS answer) | enabled, source | PH |
+| `reminders.permission_answered` | iOS notification prompt answered | granted | PH |
+| `reminders.rescheduled` | notifications rescheduled | enabled, count | AL |
+| `language.added` / `.switched` / `.deleted` / `.restored` | studied language (workspace) | term_language, target_language | PH |
+| `auth.signed_in` / `.signed_out` / `.account_deleted` | account | provider (signed_in) | PH |
+| `auth.sign_in_cancelled` / `.failed` | account diagnostics | provider, operation, error_* | AL |
+| `sync.account_linked` | local words joined an account | relink | PH |
+| `sync.completed` / `.failed` / `.rows_skipped` / `.link_choice` / `.replaced` | sync diagnostics | trigger, counts, reason, relink, error_* | AL |
+| `feedback.sent` / `feedback.failed` | feedback form | category, count / error_* | PH / AL |
+| `storage.failed` | local save failed | operation, error_* | AL |
+| `study_history.backfilled` | history migrated | count | AL |
+
+Reading it in PostHog: new words = `word_added(new_word=true)` by `source` / `entry_point`; all save actions =
+`word_added`; `word_unsaved(in_folder=false)` gives only an approximate net (it deletes whatever matching word
+exists). Words from scanning = `source=scan` + (`source=manual`, `entry_point=scan_result`). Translations =
+`translation_completed` by `screen`; translated but unsaved Add-word sheets = `translation_completed(add_word)`
+minus `word_added(source=manual)`. Practice = `practice_session_started` vs `_finished` by `mode`. Scans =
+`scan_opened` -> `scan_text_selected` -> `word_added`. Games = `screen_viewed(games)` -> `game_started` ->
+`game_finished` by `game`.
 
 ## Testing and CI
 

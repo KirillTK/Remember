@@ -15,15 +15,16 @@ final class LoggingVocabularyRepository: VocabularyRepository {
         self.logger = logger
     }
 
+    @discardableResult
     func addWord(_ entry: WordEntry, category: WordCategory?, folderID: UUID?,
-                 workspace: WorkspaceContext) throws {
+                 workspace: WorkspaceContext) throws -> Bool {
         try logger.logged("vocabulary.add_word") {
             try base.addWord(entry, category: category, folderID: folderID, workspace: workspace)
         }
     }
 
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,
-                           workspace: WorkspaceContext) throws -> Bool {
+                           workspace: WorkspaceContext) throws -> ScanToggleResult {
         try logger.logged("vocabulary.toggle_scanned_word") {
             try base.toggleScannedWord(entry, category: category, folderID: folderID, workspace: workspace)
         }

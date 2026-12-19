@@ -47,6 +47,7 @@ struct CatalogSetView: View {
         .onAppear(perform: reload)
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
         .onChange(of: workspaces.activeID) { dismiss() }
+        .logsScreen(.catalogSet, [.catalogSet: .name(set.rawValue)])
     }
 
     /// The action comes from the store, so the screen and the session share one "due in the set".

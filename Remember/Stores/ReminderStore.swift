@@ -5,6 +5,11 @@ import UserNotifications
 /// Reminder settings and notification permission for the views; all scheduling goes through `ReminderService`.
 @Observable @MainActor
 final class ReminderStore {
+    /// Where a reminders change came from (log value).
+    enum ReminderChangeSource: String {
+        case wizard, account
+    }
+
     private(set) var settings: ReminderSettings
     private(set) var authorization: UNAuthorizationStatus = .notDetermined
     @ObservationIgnored private let service: ReminderService
@@ -28,9 +33,13 @@ final class ReminderStore {
 
     /// Saves, asks for permission when reminders are on, reschedules. Returns whether notifications are allowed.
     @discardableResult
-    func update(_ new: ReminderSettings) async -> Bool {
+    func update(_ new: ReminderSettings, source: ReminderChangeSource) async -> Bool {
+        let wasEnabled = settings.enabled
         settings = new
         service.settings = new
+        if new.enabled != wasEnabled {
+            AppLog.shared.log(.remindersToggled, [.enabled: .bool(new.enabled), .source: .name(source)])
+        }
         let granted = new.enabled ? await service.requestPermissionIfNeeded() : true
         await refresh()
         return granted

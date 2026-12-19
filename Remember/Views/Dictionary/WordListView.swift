@@ -122,7 +122,7 @@ struct WordListView: View {
             .sheet(isPresented: $showAddSheet) {
                 AddWordView(initialFolderID: folderLibrary.userOptions.contains { $0.id == selectedFolderID }
                                 ? selectedFolderID : nil, pair: workspaces.pair,
-                           inputSide: workspaces.activeInputSide)
+                           inputSide: workspaces.activeInputSide, entryPoint: .dictionary)
             }
             .onChange(of: workspaces.activeID) {
                 // Sheets and filters were built for the previous workspace's pair and folders.

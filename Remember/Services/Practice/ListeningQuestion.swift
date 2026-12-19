@@ -27,6 +27,17 @@ enum ListeningFormat: Equatable {
     case adaptive, typing, audio, letters
 }
 
+extension ListeningFormat {
+    /// The mode of the practice.session_* events for a standalone run.
+    var practiceMode: PracticeSessionMode {
+        switch self {
+        case .letters: .buildWord
+        case .typing: .spelling
+        case .adaptive, .audio: .listening
+        }
+    }
+}
+
 struct ListeningQuestion {
     let wordID: PersistentIdentifier
     let mode: ListeningAnswerMode

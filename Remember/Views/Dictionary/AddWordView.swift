@@ -22,10 +22,10 @@ struct AddWordView: View {
 
     /// `inputSide`: the stored typing side of a same-script pair; nil detects it from the script.
     init(initialText: String = "", initialFolderID: UUID? = nil, pair: LanguagePair,
-         inputSide: WordSide? = nil) {
+         inputSide: WordSide? = nil, entryPoint: EntryPoint) {
         self.initialText = initialText
         _selectedFolderID = State(initialValue: initialFolderID)
-        _draft = State(initialValue: AddWordDraft(pair: pair, inputSide: inputSide))
+        _draft = State(initialValue: AddWordDraft(pair: pair, inputSide: inputSide, entryPoint: entryPoint))
     }
 
     private var pair: LanguagePair { draft.pair }
@@ -111,6 +111,7 @@ struct AddWordView: View {
             }
         }
         .achievementBanner()
+        .logsScreen(.addWord)
     }
 
     /// Same-script pairs cannot tell the sides apart by letters: the user picks the typing side, remembered per workspace.
@@ -355,7 +356,7 @@ struct AddWordView: View {
 
 #Preview {
     let resources = AppResources.preview
-    AddWordView(pair: .polishRussian)
+    AddWordView(pair: .polishRussian, entryPoint: .today)
         .modelContainer(resources.container)
         .environment(resources.workspaces)
         .environment(resources.folders)
