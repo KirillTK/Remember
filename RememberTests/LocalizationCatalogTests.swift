@@ -54,6 +54,12 @@ final class LocalizationCatalogTests: XCTestCase {
         return ([try translatedValue(localization, context)], false)
     }
 
+    /// CLDR plural categories written per UI locale.
+    private static let pluralCategories: [String: Set<String>] = [
+        "en": ["one", "other"], "ru": ["one", "few", "many", "other"], "pl": ["one", "few", "many", "other"],
+        "uk": ["one", "few", "many", "other"], "de": ["one", "other"], "es": ["one", "many", "other"],
+    ]
+
     func testLocalizableCatalogIsCompleteAndConsistent() throws {
         let catalog = try loadCatalog("Localizable.xcstrings")
         XCTAssertEqual(catalog["sourceLanguage"] as? String, "en")
@@ -62,14 +68,19 @@ final class LocalizationCatalogTests: XCTestCase {
         for (key, entry) in strings {
             let localizations = try XCTUnwrap((entry as? JSON)?["localizations"] as? JSON, key)
             let en = try XCTUnwrap(localizations["en"] as? JSON, "\(key): missing en")
-            let ru = try XCTUnwrap(localizations["ru"] as? JSON, "\(key): missing ru")
-            let enValues = try values(en, language: "en", key: key, pluralCategories: ["one", "other"])
-            let ruValues = try values(ru, language: "ru", key: key, pluralCategories: ["one", "few", "many", "other"])
-            XCTAssertEqual(enValues.isPlural, ruValues.isPlural, "\(key): plural in one language only")
+            let enValues = try values(en, language: "en", key: key, pluralCategories: Self.pluralCategories["en"]!)
             XCTAssertFalse(key.contains("%#@"), "\(key): substitutions are not allowed")
             let reference = specifiers(enValues.values[0])
-            for value in enValues.values + ruValues.values {
+            for value in enValues.values {
                 XCTAssertEqual(specifiers(value), reference, "\(key): specifiers differ in '\(value)'")
+            }
+            for (language, categories) in Self.pluralCategories where language != "en" {
+                let localization = try XCTUnwrap(localizations[language] as? JSON, "\(key): missing \(language)")
+                let translated = try values(localization, language: language, key: key, pluralCategories: categories)
+                XCTAssertEqual(enValues.isPlural, translated.isPlural, "\(key) [\(language)]: plural mismatch")
+                for value in translated.values {
+                    XCTAssertEqual(specifiers(value), reference, "\(key) [\(language)]: specifiers differ in '\(value)'")
+                }
             }
             if enValues.isPlural {
                 XCTAssertEqual(reference.count, 1, "\(key): a plural key has exactly one argument")
@@ -89,7 +100,7 @@ final class LocalizationCatalogTests: XCTestCase {
                                            "NSSpeechRecognitionUsageDescription"])
         for (key, entry) in strings {
             let localizations = try XCTUnwrap((entry as? JSON)?["localizations"] as? JSON, key)
-            for language in ["en", "ru"] {
+            for language in LocalizationTestSupport.uiLocales {
                 _ = try translatedValue(localizations[language], "\(key) [\(language)]")
             }
         }

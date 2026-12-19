@@ -43,7 +43,7 @@ struct CatalogBundle: Equatable, Sendable {
 enum CatalogLoader {
     static let version = 1
     static let maxTextLength = 500
-    static let termLanguages: Set<String> = ["pl", "de", "en"]
+    static let termLanguages: Set<String> = ["pl", "de", "en", "es"]
     static let glossLanguages: Set<String> = ["ru", "uk", "en"]
     static let conceptsFileName = "catalog-concepts"
 

@@ -25,15 +25,19 @@ enum CatalogPlanner {
         return result
     }
 
-    /// Normalized term, plus the form without a leading German article for German.
+    /// Normalized term, plus the form without a leading German or Spanish definite article.
     static func termKeys(_ term: String, termCode: String) -> Set<String> {
         let normalized = Word.normalizedText(term)
         var keys: Set<String> = [normalized]
-        if termCode == "de" {
-            for article in ["der ", "die ", "das "] where normalized.hasPrefix(article) {
-                let stripped = normalized.dropFirst(article.count).trimmingCharacters(in: .whitespaces)
-                if !stripped.isEmpty { keys.insert(stripped) }
-            }
+        let articles: [String]
+        switch termCode {
+        case "de": articles = ["der ", "die ", "das "]
+        case "es": articles = ["el ", "la ", "los ", "las "]
+        default: articles = []
+        }
+        for article in articles where normalized.hasPrefix(article) {
+            let stripped = normalized.dropFirst(article.count).trimmingCharacters(in: .whitespaces)
+            if !stripped.isEmpty { keys.insert(stripped) }
         }
         return keys
     }

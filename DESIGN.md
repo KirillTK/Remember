@@ -167,7 +167,7 @@ flip, navigation or generic taps.
 ## 8. Accessibility checklist
 
 - Dynamic Type up to AX5 without clipping; long words wrap.
-- VoiceOver: localized labels (en/ru), decorative images hidden, grouped rows combined, custom controls with `.isButton`/`.isSelected` traits and named actions.
+- VoiceOver: localized labels (en, ru, pl, uk, de, es), decorative images hidden, grouped rows combined, custom controls with `.isButton`/`.isSelected` traits and named actions.
 - Light and dark both designed; Increase Contrast keeps pairs readable.
 - No colour-only state; touch targets at least 44 pt; reveal and answer actions are buttons, not tap gestures.
 - Reduce Motion branch for every animation.

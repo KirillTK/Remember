@@ -53,10 +53,14 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        # Fallback (English) texts; InfoPlist.xcstrings localizes them (en, ru).
+        # Fallback (English) texts; InfoPlist.xcstrings localizes them (en, ru, pl, uk, de, es).
         CFBundleLocalizations:
           - en
           - ru
+          - pl
+          - uk
+          - de
+          - es
         NSCameraUsageDescription: The camera is used to scan words and add them to your dictionary.
         NSMicrophoneUsageDescription: The microphone is used to dictate words to add to your dictionary.
         NSSpeechRecognitionUsageDescription: Speech recognition is used to enter words by voice. Speech may be processed on Apple servers.
@@ -109,7 +113,7 @@ schemes:
         RememberTests: [test]
     test:
       config: Debug
-      # Unit tests run in English; Russian is checked through explicit ru bundle lookups.
+      # Unit tests run in English; other UI languages are checked through explicit <code>.lproj bundle lookups.
       language: en
       region: US
       targets:

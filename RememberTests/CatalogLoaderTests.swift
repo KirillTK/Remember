@@ -18,8 +18,9 @@ final class CatalogLoaderTests: XCTestCase {
 
     func testBundledCatalogJoinsEverySelectablePairWithTheSameOrder() throws {
         let bundle = try BundleCatalogSource(bundle: .main).load()
-        for term in ["pl", "de", "en"] {
-            for translation in ["ru", "uk", "en"] where term != translation {
+        let translations = ["ru", "uk", "en", "pl", "de", "es"]
+        for term in ["pl", "de", "en", "es"] {
+            for translation in translations where term != translation {
                 let joined = try XCTUnwrap(CatalogLoader.join(bundle, term: term, translation: translation),
                                            "\(term) <- \(translation)")
                 XCTAssertGreaterThanOrEqual(joined.entries.count, 350, "\(term) <- \(translation)")
@@ -28,8 +29,8 @@ final class CatalogLoaderTests: XCTestCase {
         // Every topic except Other has its own A1 set.
         let topics = Set(bundle.concepts.values.filter { $0.level == .a1 }.map(\.topic))
         XCTAssertEqual(topics, Set(WordCategory.allCases.filter { $0 != .other }))
-        for translation in ["ru", "uk", "en"] {
-            let orders = try ["pl", "de", "en"].filter { $0 != translation }.map { term in
+        for translation in translations {
+            let orders = try ["pl", "de", "en", "es"].filter { $0 != translation }.map { term in
                 try XCTUnwrap(CatalogLoader.join(bundle, term: term, translation: translation)).entries.map(\.id)
             }
             XCTAssertTrue(orders.dropFirst().allSatisfy { $0 == orders[0] }, "same order for \(translation)")

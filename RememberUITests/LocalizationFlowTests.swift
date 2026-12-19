@@ -1,7 +1,8 @@
 import XCTest
 
-/// The app follows the system language: English, Russian, an unsupported language (falls back
-/// to English) and a preferred-language list (the first supported language wins).
+/// The app follows the system language: English, Russian, German (a locale added later, proves
+/// runtime resolution of the new locales), an unsupported language (falls back to English) and a
+/// preferred-language list (the first supported language wins).
 final class LocalizationFlowTests: E2ETestCase {
     @MainActor
     private func exists(_ label: String) -> Bool {
@@ -33,8 +34,20 @@ final class LocalizationFlowTests: E2ETestCase {
     }
 
     @MainActor
+    func testGermanLaunchShowsGermanCopy() {
+        launch(.multiWorkspace, language: .german)
+        waitForDictionary()
+        XCTAssertTrue(app.tabBars.buttons["Wörterbuch"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Heute"].exists)
+        XCTAssertTrue(app.navigationBars.buttons["🇵🇱 Polnisch"].exists)
+        openLanguagesSheet(menuTitle: "🇵🇱 Polnisch", manage: "Sprachen verwalten", sheetTitle: "Sprachen")
+        XCTAssertTrue(exists("5 Wörter · 1 Ordner"))
+        XCTAssertTrue(exists("2 Wörter · 1 Ordner"))
+    }
+
+    @MainActor
     func testUnsupportedSystemLanguageFallsBackToEnglish() {
-        launch(.basicVocabulary, language: .german)
+        launch(.basicVocabulary, language: .japanese)
         waitForDictionary()
         XCTAssertTrue(app.tabBars.buttons["Dictionary"].exists)
         XCTAssertTrue(app.tabBars.buttons["Today"].exists)
@@ -44,7 +57,7 @@ final class LocalizationFlowTests: E2ETestCase {
     @MainActor
     /// Also covers Russian copy and its plural forms, so there is no separate Russian-launch test.
     func testFirstSupportedPreferredLanguageWins() {
-        launch(.multiWorkspace, language: .germanThenRussian)
+        launch(.multiWorkspace, language: .japaneseThenRussian)
         waitForDictionary()
         XCTAssertTrue(app.tabBars.buttons["Словарь"].exists)
         XCTAssertTrue(app.tabBars.buttons["Сегодня"].exists)

@@ -3,10 +3,28 @@
   "strings" : {
     "NSCameraUsageDescription" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera wird verwendet, um Wörter zu scannen und deinem Wörterbuch hinzuzufügen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The camera is used to scan words and add them to your dictionary."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cámara se usa para escanear palabras y añadirlas a tu diccionario."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparat służy do skanowania słów i dodawania ich do słownika."
           }
         },
         "ru" : {
@@ -14,15 +32,39 @@
             "state" : "translated",
             "value" : "Камера нужна для сканирования слов и их добавления в словарь."
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера потрібна для сканування слів і додавання їх до словника."
+          }
         }
       }
     },
     "NSMicrophoneUsageDescription" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Mikrofon wird verwendet, um Wörter zu diktieren, die deinem Wörterbuch hinzugefügt werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The microphone is used to dictate words to add to your dictionary."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El micrófono se usa para dictar palabras que se añadirán a tu diccionario."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon służy do dyktowania słów dodawanych do słownika."
           }
         },
         "ru" : {
@@ -30,21 +72,51 @@
             "state" : "translated",
             "value" : "Микрофон нужен, чтобы диктовать слова для добавления в словарь."
           }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мікрофон потрібен, щоб диктувати слова для додавання до словника."
+          }
         }
       }
     },
     "NSSpeechRecognitionUsageDescription" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spracherkennung wird verwendet, um Wörter per Stimme einzugeben. Die Sprache kann auf Apple-Servern verarbeitet werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Speech recognition is used to enter words by voice. Speech may be processed on Apple servers."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento de voz se usa para introducir palabras por voz. La voz puede procesarse en los servidores de Apple."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoznawanie mowy służy do wprowadzania słów głosem. Mowa może być przetwarzana na serwerach Apple."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Распознавание нужно для ввода слов голосом. Речь может обрабатываться на серверах Apple."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розпізнавання мовлення потрібне для голосового введення слів. Мовлення може оброблятися на серверах Apple."
           }
         }
       }

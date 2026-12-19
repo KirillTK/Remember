@@ -60,14 +60,15 @@ class E2ETestCase: XCTestCase {
 
     /// Language the app launches in (launch arguments override the simulator's language).
     enum UILanguage {
-        case russian, english, german, germanThenRussian
+        case russian, english, german, japanese, japaneseThenRussian
 
         var appleLanguages: String {
             switch self {
             case .russian: return "(ru)"
             case .english: return "(en)"
             case .german: return "(de)"
-            case .germanThenRussian: return "(de, ru)"
+            case .japanese: return "(ja)"
+            case .japaneseThenRussian: return "(ja, ru)"
             }
         }
 
@@ -75,7 +76,8 @@ class E2ETestCase: XCTestCase {
             switch self {
             case .russian: return "ru_RU"
             case .english: return "en_US"
-            case .german, .germanThenRussian: return "de_DE"
+            case .german: return "de_DE"
+            case .japanese, .japaneseThenRussian: return "ja_JP"
             }
         }
     }
