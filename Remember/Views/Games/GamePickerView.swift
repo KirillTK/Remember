@@ -33,6 +33,7 @@ struct GamePickerView: View {
         .foregroundStyle(Color.appInk)
         .navigationTitle("Games")
         .navigationBarTitleDisplayMode(.inline)
+        .logsScreen(.games)
     }
 
     private var hasSets: Bool {

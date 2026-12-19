@@ -56,6 +56,37 @@ final class AddWordDraftTests: XCTestCase {
         XCTFail("Translation did not start")
     }
 
+    func testOnlyTheFirstSuccessfulTranslationIsLogged() async {
+        let previous = AppLog.shared
+        let spy = AppLogSpy()
+        AppLog.shared = spy
+        defer { AppLog.shared = previous }
+        let stub = TranslatorStub()
+        let draft = makeDraft(translate: stub.translate)
+        draft.setSource("kot")
+        await waitForRequests(1, in: stub)
+        stub.requests[0].resume(throwing: NSError(domain: "x", code: 1))
+        await settle()
+        XCTAssertTrue(spy.entries.isEmpty, "a failed translation logs nothing")
+        draft.setSource("pies")
+        await waitForRequests(2, in: stub)
+        stub.requests[1].resume(returning: "собака")
+        await settle()
+        draft.setSource("dom")
+        await waitForRequests(3, in: stub)
+        stub.requests[2].resume(returning: "дом")
+        await settle()
+        XCTAssertEqual(spy.entries.map(\.event), [.translationCompleted])
+        XCTAssertEqual(spy.entries[0].properties, [.screen: .name("add_word"), .language: .name("pl"),
+                                                   .targetLanguage: .name("ru")])
+    }
+
+    func testLogPropertiesCarryTheEntryPoint() {
+        let draft = AddWordDraft(pair: .polishRussian, entryPoint: .scanResult)
+        XCTAssertEqual(draft.entryPoint, .scanResult)
+        XCTAssertEqual(draft.logProperties[.entryPoint], .name("scan_result"))
+    }
+
     func testLogPropertiesTellWhereTheTranslationCameFrom() async {
         let stub = TranslatorStub()
         let alts = AlternativesStub()
@@ -66,7 +97,8 @@ final class AddWordDraftTests: XCTestCase {
         stub.requests[0].resume(returning: "кот")
         alts.requests[0].resume(returning: [[alt("кошка")]])
         await settle()
-        XCTAssertEqual(draft.logProperties, [.translation: .name("auto"), .dictated: .bool(false)])
+        XCTAssertEqual(draft.logProperties, [.translation: .name("auto"), .dictated: .bool(false),
+                                             .entryPoint: .name("today")])
         draft.select(alt("кошка"))
         XCTAssertEqual(draft.logProperties[.translation], .name("alternative"))
         draft.setTranslation("my own")

@@ -89,7 +89,9 @@ struct FlashcardsView: View {
         .onAppear {
             startSession()
             // Returning from a pushed screen: the session ended on disappear; reopen it (no-op while one is open).
-            if onFinish == nil, !queue.isEmpty { dailyStudy.beginPracticeSession(session.practiceMode) }
+            if onFinish == nil, !queue.isEmpty {
+                dailyStudy.beginPracticeSession(session.practiceMode, set: session.replacementSet)
+            }
         }
         .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability()) }
         // Every way out of the undo window commits the pending "already known" word.
@@ -142,7 +144,7 @@ struct FlashcardsView: View {
         queue = FlashcardQueue(words: words.map(\.persistentModelID), intros: plan.intros, order: plan.order)
         if !plan.intros.isEmpty { makeUndoController() }
         sessionStarted = true
-        if onFinish == nil { dailyStudy.beginPracticeSession(session.practiceMode) }
+        if onFinish == nil { dailyStudy.beginPracticeSession(session.practiceMode, set: session.replacementSet) }
         onStart?(plan.intros.count)
     }
 

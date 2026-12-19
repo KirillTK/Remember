@@ -148,7 +148,7 @@ final class WorkspaceScopingTests: XCTestCase {
         try ScanWordStore.add(entry, workspace: .germanRussian, container: container, now: t0)
         XCTAssertEqual(try Kit.words(container).count, 2, "one per workspace")
         XCTAssertFalse(try ScanWordStore.toggle(entry, category: .other, workspace: .germanRussian,
-                                                container: container, now: t0),
+                                                container: container, now: t0).included,
                        "toggle removes only the German copy")
         let remaining = try Kit.words(container).filter(\.isActive)
         XCTAssertEqual(remaining.map(\.workspaceID), [pl])

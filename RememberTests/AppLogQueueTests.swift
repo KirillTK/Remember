@@ -84,7 +84,7 @@ final class AppLogQueueTests: XCTestCase {
             queue.log(.studyDayPlanDone, level: .info, properties: [.count: .int(3)])
             queue.log(.practiceAnswered, level: .info, properties: [.correct: .bool(true)])
             queue.log(.syncFailed, level: .error, properties: [:])
-            XCTAssertEqual(sink.captures.map(\.name), ["study_day_plan_done"])
+            XCTAssertEqual(sink.captures.map(\.name), ["today_plan_completed"])
             XCTAssertEqual(sink.captures.first?.properties, ["count": .int(3)])
         }
     }

@@ -6,7 +6,7 @@ enum ScanWordStore {
     /// A separate context keeps failed scan writes from rolling back unrelated edits.
     static func toggle(_ entry: WordEntry, category: WordCategory, folderID: UUID? = nil,
                        workspace: WorkspaceContext, container: ModelContainer,
-                       now: Date = .now) throws -> Bool {
+                       now: Date = .now) throws -> ScanToggleResult {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         let words = WorkspaceScope.words(try context.fetch(FetchDescriptor<Word>()), workspaceID: workspace.id)
@@ -14,11 +14,13 @@ enum ScanWordStore {
         let memberships = try context.fetch(FetchDescriptor<FolderMembership>())
         var undo = FolderStore.MembershipUndo()
         let isIncluded: Bool
+        var inserted = false
         if let folderID {
             try FolderStore.requireUserFolder(folderID, in: context, workspaceID: workspace.id)
             if existing.isEmpty {
                 let word = makeWord(entry, category: category, workspace: workspace, now: now)
                 context.insert(word)
+                inserted = true
                 FolderStore.setMembership(wordID: word.uuid ?? UUID(), folderID: folderID, workspaceID: workspace.id,
                                           included: true, among: memberships, context: context, now: now,
                                           undo: &undo)
@@ -45,6 +47,7 @@ enum ScanWordStore {
             isIncluded = false
         } else {
             context.insert(makeWord(entry, category: category, workspace: workspace, now: now))
+            inserted = true
             isIncluded = true
         }
         do {
@@ -53,7 +56,7 @@ enum ScanWordStore {
             context.rollback()
             throw error
         }
-        return isIncluded
+        return ScanToggleResult(included: isIncluded, insertedWord: inserted)
     }
 
     /// Soft delete: the row stays as a tombstone.
@@ -77,13 +80,16 @@ enum ScanWordStore {
         }
     }
 
+    /// True when a `Word` row was inserted (false: an existing word was reused).
+    @discardableResult
     static func add(_ entry: WordEntry, category: WordCategory? = nil, folderID: UUID? = nil,
-                    workspace: WorkspaceContext, container: ModelContainer, now: Date = .now) throws {
+                    workspace: WorkspaceContext, container: ModelContainer, now: Date = .now) throws -> Bool {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         if let folderID { try FolderStore.requireUserFolder(folderID, in: context, workspaceID: workspace.id) }
         let words = WorkspaceScope.words(try context.fetch(FetchDescriptor<Word>()), workspaceID: workspace.id)
         let word: Word
+        var inserted = false
         if let existing = words.first(where: { $0.matches(entry) }) {
             word = existing
             var changed = false
@@ -95,6 +101,7 @@ enum ScanWordStore {
         } else {
             word = makeWord(entry, category: category, workspace: workspace, now: now)
             context.insert(word)
+            inserted = true
         }
         if let folderID, let uuid = word.uuid {
             var undo = FolderStore.MembershipUndo()
@@ -107,6 +114,7 @@ enum ScanWordStore {
             context.rollback()
             throw error
         }
+        return inserted
     }
 
     static func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext,

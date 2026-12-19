@@ -4,6 +4,24 @@ import SwiftData
 
 final class ScanWordStoreTests: XCTestCase {
     @MainActor
+    func testInsertFlagsAreFalseWhenAnExistingWordIsReused() throws {
+        let container = try makeContainer()
+        let entry = WordEntry.legacy(source: "woda", translation: "вода")
+        XCTAssertTrue(try ScanWordStore.add(entry, workspace: .legacy, container: container))
+        XCTAssertFalse(try ScanWordStore.add(entry, workspace: .legacy, container: container))
+        let folder = WordFolder(name: "F")
+        let context = ModelContext(container)
+        context.insert(folder)
+        try context.save()
+        let result = try ScanWordStore.toggle(entry, category: .food, folderID: folder.id, workspace: .legacy,
+                                              container: container)
+        XCTAssertEqual(result, ScanToggleResult(included: true, insertedWord: false))
+        let fresh = try ScanWordStore.toggle(WordEntry.legacy(source: "kot", translation: "кот"), category: .food,
+                                             folderID: folder.id, workspace: .legacy, container: container)
+        XCTAssertEqual(fresh, ScanToggleResult(included: true, insertedWord: true))
+    }
+
+    @MainActor
     func testRepeatedTapAddsRemovesAndAddsAgainWithoutDuplicates() throws {
         let container = try makeContainer()
         XCTAssertTrue(try ScanWordStore.toggle(source: "WODA", translation: "ВОДА", category: .food, container: container))

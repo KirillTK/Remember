@@ -94,12 +94,20 @@ protocol FolderRepository: AnyObject {
     func deleteFolder(id: UUID) throws
 }
 
+/// What a scan-chip toggle did: whether the word is now included, and whether a `Word` row was inserted.
+struct ScanToggleResult: Equatable {
+    let included: Bool
+    let insertedWord: Bool
+}
+
 @MainActor
 protocol VocabularyRepository: AnyObject {
+    /// True when a `Word` row was inserted (false: merged into an existing word).
+    @discardableResult
     func addWord(_ entry: WordEntry, category: WordCategory?, folderID: UUID?,
-                 workspace: WorkspaceContext) throws
+                 workspace: WorkspaceContext) throws -> Bool
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,
-                           workspace: WorkspaceContext) throws -> Bool
+                           workspace: WorkspaceContext) throws -> ScanToggleResult
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws
     /// Creates (or adopts) the word of a catalog entry in its auto set folder; see `CatalogWordStore`.
     func addCatalogWord(_ entry: CatalogEntry, known: Bool, workspace: WorkspaceContext) throws -> CatalogAddResult

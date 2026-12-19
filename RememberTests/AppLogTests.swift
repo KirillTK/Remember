@@ -93,7 +93,7 @@ final class AppLogTests: XCTestCase {
     func testSyncEventsAndKeysMatchTheServerContract() {
         let events: [LogEvent] = [.syncCompleted, .syncFailed, .syncRowsSkipped, .syncLinked, .syncLinkChoice, .syncReplaced]
         XCTAssertEqual(events.map(\.rawValue),
-                       ["sync.completed", "sync.failed", "sync.rows_skipped", "sync.linked", "sync.link_choice", "sync.replaced"])
+                       ["sync.completed", "sync.failed", "sync.rows_skipped", "sync.account_linked", "sync.link_choice", "sync.replaced"])
         for event in events {
             XCTAssertNotNil(event.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
         }
@@ -104,7 +104,7 @@ final class AppLogTests: XCTestCase {
     func testWorkspaceEventsAndKeyMatchTheServerContract() {
         let events: [LogEvent] = [.workspaceCreated, .workspaceSwitched, .workspaceDeleted, .workspaceRestored]
         XCTAssertEqual(events.map(\.rawValue),
-                       ["workspace.created", "workspace.switched", "workspace.deleted", "workspace.restored"])
+                       ["language.added", "language.switched", "language.deleted", "language.restored"])
         for event in events {
             XCTAssertNotNil(event.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
         }
@@ -113,7 +113,7 @@ final class AppLogTests: XCTestCase {
     }
 
     func testStudyPlanEventAndKeyMatchTheServerContract() {
-        XCTAssertEqual(LogEvent.studyPlanChanged.rawValue, "study_plan.changed")
+        XCTAssertEqual(LogEvent.studyPlanChanged.rawValue, "study_plan.daily_minutes_changed")
         XCTAssertNotNil(LogEvent.studyPlanChanged.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
         XCTAssertEqual(LogKey.minutes.rawValue, "minutes")
     }

@@ -8,6 +8,8 @@ struct CatalogAddResult: Equatable, Sendable {
     let modelID: PersistentIdentifier
     /// A set folder was inserted or revived, or a membership was added: the folder list must reload.
     let folderChanged: Bool
+    /// A `Word` row was inserted (false: already there or adopted an existing word).
+    var insertedWord = false
 }
 
 /// Turns a catalog entry the user met into a real `Word` in its auto set folder. Like `ScanWordStore`
@@ -29,6 +31,7 @@ enum CatalogWordStore {
 
         let wordEntry = WordEntry(term: entry.term, translation: entry.gloss, enteredSide: .term)
         let word: Word
+        var inserted = false
         if let match = active.first(where: { $0.matches(wordEntry) }) {
             // 2. A race with a manual word of the same text: adopt it and leave its schedule alone.
             word = match
@@ -41,6 +44,7 @@ enum CatalogWordStore {
             word = Word(entry: wordEntry, pair: workspace.pair, workspaceID: workspace.id, createdAt: now,
                         category: entry.topic)
             word.catalogEntryID = entry.id
+            inserted = true
             if known {
                 SRSEngine.knownState(now: now).write(to: word)
                 KnowledgeProgressService.markKnown(word)
@@ -90,6 +94,7 @@ enum CatalogWordStore {
             context.rollback()
             throw error
         }
-        return CatalogAddResult(wordID: uuid, modelID: word.persistentModelID, folderChanged: folderChanged)
+        return CatalogAddResult(wordID: uuid, modelID: word.persistentModelID, folderChanged: folderChanged,
+                                 insertedWord: inserted)
     }
 }

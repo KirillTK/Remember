@@ -23,6 +23,26 @@ final class ScanResultDraftTests: XCTestCase {
         XCTFail("Translation did not start")
     }
 
+    func testScannedTextTranslationIsLoggedOnceNotPerWord() async {
+        let previous = AppLog.shared
+        let spy = AppLogSpy()
+        AppLog.shared = spy
+        defer { AppLog.shared = previous }
+        let stub = TranslatorStub()
+        let draft = ScanResultDraft(sourceText: "kot pies", pair: .polishRussian, debounce: .zero, translate: stub.translate)
+        draft.startTranslationIfNeeded()
+        await waitForRequests(1, in: stub)
+        stub.requests[0].resume(returning: "кот собака")
+        await waitForRequests(2, in: stub)
+        stub.requests[1].resume(returning: "кот")
+        await waitForRequests(3, in: stub)
+        stub.requests[2].resume(returning: "собака")
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(spy.entries.map(\.event), [.translationCompleted])
+        XCTAssertEqual(spy.entries[0].properties, [.screen: .name("scan_result"), .language: .name("pl"),
+                                                   .targetLanguage: .name("ru"), .count: .int(2)])
+    }
+
     func testEditRejectsStaleParagraphAndWordResults() async {
         let stub = TranslatorStub()
         let draft = ScanResultDraft(sourceText: "kot", pair: .polishRussian, debounce: .zero, translate: stub.translate)

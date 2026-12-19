@@ -143,7 +143,7 @@ struct TodayView: View {
             .accountToolbarButton()
             .sheet(isPresented: $showAddSheet) {
                 AddWordView(initialFolderID: userFolderSelection, pair: workspaces.pair,
-                            inputSide: workspaces.activeInputSide)
+                            inputSide: workspaces.activeInputSide, entryPoint: .today)
             }
             .onChange(of: workspaces.activeID) {
                 path = NavigationPath()

@@ -61,7 +61,7 @@ struct ListeningPracticeView: View {
         .onAppear {
             startSession()
             // Returning from a pushed screen: the session ended on disappear; reopen it (no-op while one is open).
-            if run == nil, !questions.isEmpty { dailyStudy.beginPracticeSession(.listening) }
+            if run == nil, !questions.isEmpty { dailyStudy.beginPracticeSession(format.practiceMode) }
             if answerIsCorrect == true { scheduleAdvance() }
         }
         .onDisappear {
@@ -126,7 +126,7 @@ struct ListeningPracticeView: View {
         questions = ListeningQuestion.generate(from: words, count: 10, format: format,
                                                   termLanguage: workspaces.pair.term)
         sessionStarted = true
-        dailyStudy.beginPracticeSession(.listening)
+        dailyStudy.beginPracticeSession(format.practiceMode)
         speakCurrentQuestion()
     }
 

@@ -44,6 +44,19 @@ final class CatalogWordStoreTests: XCTestCase {
         XCTAssertEqual(result.wordID, word.uuid)
     }
 
+    func testInsertedWordFlag() throws {
+        XCTAssertTrue(try CatalogWordStore.add(water, known: false, workspace: workspace, container: container, now: now).insertedWord)
+        XCTAssertFalse(try CatalogWordStore.add(water, known: false, workspace: workspace, container: container, now: now).insertedWord)
+    }
+
+    func testAdoptingAnExistingWordIsNotAnInsert() throws {
+        try ScanWordStore.add(WordEntry(term: "woda", translation: "вода", enteredSide: .term), workspace: workspace,
+                              container: container, now: now)
+        let result = try CatalogWordStore.add(water, known: false, workspace: workspace, container: container, now: now)
+        XCTAssertFalse(result.insertedWord)
+        XCTAssertEqual(try words().count, 1)
+    }
+
     func testKnownWritesTheLearnedStateWithoutAReviewLog() throws {
         _ = try CatalogWordStore.add(water, known: true, workspace: workspace, container: container, now: now)
         let word = try XCTUnwrap(words().first)

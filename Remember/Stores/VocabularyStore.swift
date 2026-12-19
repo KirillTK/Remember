@@ -26,10 +26,11 @@ final class VocabularyStore {
     func add(_ entry: WordEntry, category: WordCategory? = nil, folderID: UUID? = nil,
              details: [LogKey: LogValue] = [:]) throws {
         let workspace = try requireWorkspace()
-        try repository.addWord(entry, category: category, folderID: folderID, workspace: workspace)
+        let inserted = try repository.addWord(entry, category: category, folderID: folderID, workspace: workspace)
         changeSignal?.notify()
         logger.log(.wordAdded, addedProperties(entry, workspace: workspace, category: category,
                                                folderID: folderID, via: "manual")
+            .merging([.newWord: .bool(inserted)]) { $1 }
             .merging(details) { $1 })
     }
 
@@ -42,36 +43,39 @@ final class VocabularyStore {
         changeSignal?.notify()
         if result.folderChanged { onFoldersChanged?() }
         logger.log(.wordAdded, [.source: .name("catalog"), .language: .name(workspace.termCode),
-                                .category: .name(entry.topic.stableID), .inFolder: .bool(true),
-                                .known: .bool(known)])
+                                .topic: .name(entry.topic.stableID), .inFolder: .bool(true),
+                                .known: .bool(known), .newWord: .bool(result.insertedWord)])
         return result
     }
 
     @discardableResult
     func toggleScanned(_ entry: WordEntry, category: WordCategory, folderID: UUID? = nil) throws -> Bool {
         let workspace = try requireWorkspace()
-        let added = try repository.toggleScannedWord(entry, category: category, folderID: folderID,
-                                                     workspace: workspace)
+        let result = try repository.toggleScannedWord(entry, category: category, folderID: folderID,
+                                                      workspace: workspace)
         changeSignal?.notify()
-        if added {
+        if result.included {
             logger.log(.wordAdded, addedProperties(entry, workspace: workspace, category: category,
-                                                   folderID: folderID, via: "scan"))
+                                                   folderID: folderID, via: "scan")
+                .merging([.entryPoint: .name(EntryPoint.scanResult), .newWord: .bool(result.insertedWord)]) { $1 })
         } else {
-            logger.log(.wordRemoved, [.source: .name("scan")])
+            logger.log(.wordRemoved, [.source: .name("scan"), .inFolder: .bool(folderID != nil)])
         }
-        return added
+        return result.included
     }
 
     func changeCategory(_ category: WordCategory, entry: WordEntry) throws {
         try repository.changeCategory(category, entry: entry, workspace: try requireWorkspace())
         changeSignal?.notify()
-        logger.log(.wordCategoryChanged, [.category: .name(category.stableID)])
+        logger.log(.wordCategoryChanged, [.topic: .name(category.stableID),
+                                          .entryPoint: .name(EntryPoint.scanResult)])
     }
 
     func setCategory(_ category: WordCategory, for word: Word) throws {
         try repository.setCategory(category, wordID: identity(of: word))
         changeSignal?.notify()
-        logger.log(.wordCategoryChanged, [.category: .name(category.stableID)])
+        logger.log(.wordCategoryChanged, [.topic: .name(category.stableID),
+                                          .entryPoint: .name(EntryPoint.dictionary)])
     }
 
     func deleteWord(_ word: Word) throws {
@@ -111,7 +115,7 @@ final class VocabularyStore {
             .language: .name(workspace.code(of: entry.enteredSide)),
             .inFolder: .bool(folderID != nil),
         ]
-        if let category { properties[.category] = .name(category.stableID) }
+        if let category { properties[.topic] = .name(category.stableID) }
         return properties
     }
 }

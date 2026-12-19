@@ -457,6 +457,28 @@ final class DailyStudyStoreTests: XCTestCase {
         XCTAssertEqual(sessions().map { $0.properties[.mode] }, [.name("quiz"), .name("today"), .name("quiz")])
     }
 
+    func testPracticeSessionStartLogsOncePerSessionAndCarriesTheSet() throws {
+        let (container, words) = try makeWords(1)
+        let spy = AppLogSpy()
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now,
+                                    logger: spy)
+        let set = try XCTUnwrap(CatalogSetKey(rawValue: "a1.food"))
+        store.beginPracticeSession(.quiz)
+        store.beginPracticeSession(.today)  // nested: nothing
+        XCTAssertEqual(spy.entries.map(\.event), [.practiceSessionStarted])
+        XCTAssertEqual(spy.entries[0].properties, [.mode: .name("quiz")])
+        store.endPracticeSession(completed: false)
+
+        store.beginPracticeSession(.catalogSet, set: set)
+        try store.recordPracticeAnswer(word: words[0], answer: .choice(isCorrect: true), exercise: .quiz,
+                                       context: container.mainContext, now: now)
+        store.endPracticeSession(completed: true)
+        let events = spy.entries.filter { $0.event == .practiceSessionStarted || $0.event == .practiceSessionFinished }
+        XCTAssertEqual(events.map(\.event), [.practiceSessionStarted, .practiceSessionStarted, .practiceSessionFinished])
+        XCTAssertEqual(events[1].properties[.catalogSet], .name("a1.food"))
+        XCTAssertEqual(events[2].properties[.catalogSet], .name("a1.food"))
+    }
+
     func testNotDueAndSoftMissAnswersLogWithoutChangingTheWord() throws {
         let (container, words) = try makeWords(2)
         let notDue = words[0]

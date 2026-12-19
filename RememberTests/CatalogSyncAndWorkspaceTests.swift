@@ -360,8 +360,8 @@ final class CatalogSyncAndWorkspaceTests: XCTestCase {
         try vocabulary.addCatalogWord(entry, known: true)
         XCTAssertEqual(spy.events, [.wordAdded])
         XCTAssertEqual(spy.entries[0].properties, [.source: .name("catalog"), .language: .name("pl"),
-                                                   .category: .name("food"), .inFolder: .bool(true),
-                                                   .known: .bool(true)])
+                                                   .topic: .name("food"), .inFolder: .bool(true),
+                                                   .known: .bool(true), .newWord: .bool(false)])
         XCTAssertFalse(spy.loggedNames.contains { $0.contains("woda") || $0.contains("water") })
         XCTAssertEqual(reloads, 1)
         repository.catalogResult = .success(CatalogAddResult(wordID: UUID(), modelID: try anyModelID(), folderChanged: false))

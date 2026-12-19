@@ -88,14 +88,15 @@ final class SwiftDataVocabularyRepository: VocabularyRepository {
         self.now = now
     }
 
+    @discardableResult
     func addWord(_ entry: WordEntry, category: WordCategory?, folderID: UUID?,
-                 workspace: WorkspaceContext) throws {
+                 workspace: WorkspaceContext) throws -> Bool {
         try ScanWordStore.add(entry, category: category, folderID: folderID, workspace: workspace,
                               container: container, now: now())
     }
 
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,
-                           workspace: WorkspaceContext) throws -> Bool {
+                           workspace: WorkspaceContext) throws -> ScanToggleResult {
         try ScanWordStore.toggle(entry, category: category, folderID: folderID, workspace: workspace,
                                  container: container, now: now())
     }

@@ -28,24 +28,39 @@ final class ReminderStoreTests: XCTestCase {
     func testEnablingAsksOnceAndPersists() async {
         let center = FakeNotificationCenter(status: .notDetermined)
         let store = makeStore(center)
-        let granted = await store.update(ReminderSettings(enabled: true, minutes: 9 * 60))
+        let granted = await store.update(ReminderSettings(enabled: true, minutes: 9 * 60), source: .account)
         XCTAssertTrue(granted)
         XCTAssertEqual(center.requests, 1)
-        _ = await store.update(ReminderSettings(enabled: true, minutes: 10 * 60))
+        _ = await store.update(ReminderSettings(enabled: true, minutes: 10 * 60), source: .account)
         XCTAssertEqual(center.requests, 1, "asked once")
         XCTAssertEqual(makeStore(center).settings, ReminderSettings(enabled: true, minutes: 600))
         XCTAssertEqual(center.pending.count, 30)
+    }
+
+    func testTogglingRemindersLogsOnlyWhenTheFlagFlips() async {
+        let previous = AppLog.shared
+        let spy = AppLogSpy()
+        AppLog.shared = spy
+        defer { AppLog.shared = previous }
+        let store = makeStore(FakeNotificationCenter(status: .notDetermined))
+        _ = await store.update(ReminderSettings(enabled: true, minutes: 540), source: .wizard)
+        _ = await store.update(ReminderSettings(enabled: true, minutes: 600), source: .account)
+        _ = await store.update(ReminderSettings(enabled: false, minutes: 600), source: .account)
+        XCTAssertEqual(spy.entries.filter { $0.event == .remindersToggled }.map(\.properties), [
+            [.enabled: .bool(true), .source: .name("wizard")],
+            [.enabled: .bool(false), .source: .name("account")],
+        ])
     }
 
     func testDeniedAndDisabled() async {
         let center = FakeNotificationCenter(status: .notDetermined)
         center.grantsRequest = false
         let store = makeStore(center)
-        let granted = await store.update(ReminderSettings(enabled: true, minutes: 600))
+        let granted = await store.update(ReminderSettings(enabled: true, minutes: 600), source: .account)
         XCTAssertFalse(granted)
         XCTAssertTrue(store.isDenied)
         XCTAssertTrue(center.pending.isEmpty)
-        let off = await store.update(ReminderSettings(enabled: false, minutes: 600))
+        let off = await store.update(ReminderSettings(enabled: false, minutes: 600), source: .account)
         XCTAssertTrue(off, "off never needs permission")
         XCTAssertFalse(store.isDenied)
     }

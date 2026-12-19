@@ -20,10 +20,13 @@ final class AddWordDraft {
     private let translate: (String, TranslationPair) async throws -> String
     private let alternativesFetch: (String, TranslationPair) async -> [[TranslationAlternative]]
     let pair: LanguagePair
+    let entryPoint: EntryPoint
+    /// One `translation.completed` per sheet: the draft lives as long as the sheet.
+    private var didLogTranslation = false
     /// The side the user types on; nil = detect it from the text (different-script pairs).
     private(set) var inputSide: WordSide?
 
-    init(pair: LanguagePair, inputSide: WordSide? = nil, debounce: Duration = .milliseconds(600),
+    init(pair: LanguagePair, inputSide: WordSide? = nil, entryPoint: EntryPoint = .today, debounce: Duration = .milliseconds(600),
          translate: @escaping (String, TranslationPair) async throws -> String = { text, pair in
              try await Translator.translate(text, from: pair.source, to: pair.target)
          },
@@ -31,6 +34,7 @@ final class AddWordDraft {
              await TranslationAlternativesService.fetch($0, pair: $1)
          }) {
         self.pair = pair
+        self.entryPoint = entryPoint
         self.inputSide = inputSide
         self.debounce = debounce
         self.translate = translate
@@ -78,7 +82,8 @@ final class AddWordDraft {
         } else {
             translation = "manual"
         }
-        return [.translation: .name(translation), .dictated: .bool(usedDictation)]
+        return [.translation: .name(translation), .dictated: .bool(usedDictation),
+                .entryPoint: .name(entryPoint)]
     }
 
     static let maxTextLength = 55
@@ -171,6 +176,13 @@ final class AddWordDraft {
                 guard !Task.isCancelled, revision == requestRevision else { return }
                 translatedText = result
                 primaryTranslation = result
+                if !didLogTranslation {
+                    didLogTranslation = true
+                    AppLog.shared.log(.translationCompleted, [
+                        .screen: .name(AppScreen.addWord), .language: .name(translationPair.source.code),
+                        .targetLanguage: .name(translationPair.target.code),
+                    ])
+                }
             } catch {
                 guard !Task.isCancelled, revision == requestRevision else { return }
                 translationError = error.localizedDescription

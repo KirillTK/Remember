@@ -12,7 +12,6 @@ final class QuickActionStore {
     @discardableResult
     func handle(shortcutType: String) -> Bool {
         guard let action = QuickAction(shortcutType: shortcutType) else { return false }
-        AppLog.shared.log(.quickActionUsed, [.source: .name(action)])
         pending = action
         return true
     }
@@ -23,6 +22,8 @@ final class QuickActionStore {
     func takeScanRequest(isPresenting: Bool) -> Bool {
         guard pending == .scanText else { return false }
         pending = nil
-        return !isPresenting
+        guard !isPresenting else { return false }
+        AppLog.shared.log(.scanOpened, [.entryPoint: .name(EntryPoint.quickAction)])
+        return true
     }
 }

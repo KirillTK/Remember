@@ -376,7 +376,8 @@ struct WorkspaceWizardView: View {
         isFinishing = true
         defer { isFinishing = false }
         if presentation == .firstLaunch {
-            let granted = await reminders.update(ReminderSettings(enabled: reminderEnabled, minutes: reminderMinutes))
+            let granted = await reminders.update(ReminderSettings(enabled: reminderEnabled, minutes: reminderMinutes),
+                                                  source: .wizard)
             if reminderEnabled, !granted, !reminderDenied {
                 reminderDenied = true
                 return

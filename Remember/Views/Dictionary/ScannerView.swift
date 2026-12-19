@@ -225,6 +225,7 @@ struct ScanResultView: View {
     private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
     private var savedWords: [Word] { WorkspaceScope.words(storedSavedWords, workspaceID: workspaces.activeID) }
     @State private var draft: ScanResultDraft
+    @State private var didLogSelection = false
     @State private var selectedWord: SelectedWord?
     @State private var saveErrors: [String: String] = [:]
     @State private var categoryOverrides: [String: WordCategory] = [:]
@@ -273,7 +274,7 @@ struct ScanResultView: View {
                 draft.startTranslationIfNeeded()
             }) { selection in
                 AddWordView(initialText: selection.text, initialFolderID: selectedFolderID, pair: workspaces.pair,
-                            inputSide: workspaces.activeInputSide)
+                            inputSide: workspaces.activeInputSide, entryPoint: .scanResult)
             }
             .onChange(of: selectedFolderID) { savedOverrides.removeAll() }
             .onChange(of: draft.sourceText) {
@@ -287,6 +288,10 @@ struct ScanResultView: View {
                 }
             }
             .task {
+                if !didLogSelection {
+                    didLogSelection = true
+                    AppLog.shared.log(.scanTextSelected, [.count: .int(draft.words.count)])
+                }
                 draft.startTranslationIfNeeded()
             }
             .onDisappear {

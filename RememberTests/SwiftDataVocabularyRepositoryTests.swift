@@ -75,13 +75,13 @@ final class SwiftDataVocabularyRepositoryTests: XCTestCase {
 
     func testToggleCreatesTombstoneAndThenNewRow() throws {
         let (repo, container) = try makeRepo()
-        XCTAssertTrue(try repo.toggleScannedWord(WordEntry.legacy(source: "woda", translation: "вода"), category: .food, folderID: nil, workspace: .legacy))
+        XCTAssertTrue(try repo.toggleScannedWord(WordEntry.legacy(source: "woda", translation: "вода"), category: .food, folderID: nil, workspace: .legacy).included)
         let firstUUID = try XCTUnwrap(rows(container).first?.uuid)
         clock = clock.addingTimeInterval(5)
         let deletedAt = clock
-        XCTAssertFalse(try repo.toggleScannedWord(WordEntry.legacy(source: "woda", translation: "вода"), category: .food, folderID: nil, workspace: .legacy))
+        XCTAssertFalse(try repo.toggleScannedWord(WordEntry.legacy(source: "woda", translation: "вода"), category: .food, folderID: nil, workspace: .legacy).included)
         clock = clock.addingTimeInterval(5)
-        XCTAssertTrue(try repo.toggleScannedWord(WordEntry.legacy(source: "woda", translation: "вода"), category: .food, folderID: nil, workspace: .legacy))
+        XCTAssertTrue(try repo.toggleScannedWord(WordEntry.legacy(source: "woda", translation: "вода"), category: .food, folderID: nil, workspace: .legacy).included)
         let all = try rows(container)
         XCTAssertEqual(all.count, 2)
         let tombstone = try XCTUnwrap(all.first { !$0.isActive })

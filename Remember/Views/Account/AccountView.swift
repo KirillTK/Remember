@@ -305,7 +305,7 @@ extension AccountView {
     private func change(_ edit: (inout ReminderSettings) -> Void) {
         var settings = reminders.settings
         edit(&settings)
-        Task { await reminders.update(settings) }
+        Task { await reminders.update(settings, source: .account) }
     }
 
     /// "Support": Feedback (opens the form sheet), the usage statistics switch and Privacy policy (opens the hosted page in the browser).
