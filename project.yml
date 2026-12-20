@@ -45,6 +45,11 @@ targets:
         product: FSRS
       - package: PostHog
         product: PostHog
+    entitlements:
+      path: Remember/Remember.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:kirilltk.github.io
     info:
       path: Remember/Info.plist
       properties:

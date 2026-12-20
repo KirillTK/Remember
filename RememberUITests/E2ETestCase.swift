@@ -44,6 +44,11 @@ class E2ETestCase: XCTestCase {
         case granted, denied
     }
 
+    /// Mirrors the app-side `UITestSharedFolder`: a shared-folder link opened at launch.
+    enum SharedFolder: String {
+        case polishFolder, germanFolder, missingFolder
+    }
+
     /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
     enum ContentSize: String {
         /// AX5, the largest accessibility size.
@@ -99,7 +104,8 @@ class E2ETestCase: XCTestCase {
                 language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
                 contentSize: ContentSize? = nil, games: GamesMode? = nil,
                 feedback: FeedbackState? = nil, offlinePack: OfflinePackState? = nil,
-                notifications: NotificationsState = .granted) -> XCUIApplication {
+                notifications: NotificationsState = .granted, sharedFolder: SharedFolder? = nil,
+                delaySharedFolderUntilAddWord: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         if let contentSize {
@@ -131,6 +137,12 @@ class E2ETestCase: XCTestCase {
             app.launchEnvironment["UITEST_OFFLINE_PACK"] = offlinePack.rawValue
         }
         app.launchEnvironment["UITEST_NOTIFICATIONS"] = notifications.rawValue
+        if let sharedFolder {
+            app.launchEnvironment["UITEST_SHARED_FOLDER"] = sharedFolder.rawValue
+        }
+        if delaySharedFolderUntilAddWord {
+            app.launchEnvironment["UITEST_SHARED_FOLDER_DELAY"] = "addWord"
+        }
         if let undoSeconds {
             app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)
         }

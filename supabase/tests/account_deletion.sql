@@ -42,6 +42,9 @@ insert into public.review_logs (id, user_id, workspace_id, word_id, reviewed_at,
 insert into public.study_days (id, user_id, day, plan_done, created_at) values
     ('00000000-0000-4000-8000-0000000a09c1', '00000000-0000-4000-8000-0000000000a9', '2026-12-04', true, now()),
     ('00000000-0000-4000-8000-0000000b09c1', '00000000-0000-4000-8000-0000000000b9', '2026-12-04', true, now());
+insert into public.shared_folders (id, user_id, name, term_language, translation_language, words) values
+    ('00000000-0000-4000-8000-0000000a09b1', '00000000-0000-4000-8000-0000000000a9', 'Food', 'pl', 'ru', '[1]'),
+    ('00000000-0000-4000-8000-0000000b09b1', '00000000-0000-4000-8000-0000000000b9', 'Food', 'pl', 'ru', '[1]');
 insert into public.app_logs (user_id, occurred_at, session_id, level, event, properties, app_version, os_version) values
     ('00000000-0000-4000-8000-0000000000a9', now(), '00000000-0000-4000-8000-0000000000aa', 'info',
      'word.added', '{"count":1}', '1.0 (1)', '18.2'),
@@ -70,6 +73,7 @@ begin
     assert (select count(*) from public.review_logs where user_id = a) = 0, 'A review_logs removed';
     assert (select count(*) from public.study_days where user_id = a) = 0, 'A study_days removed';
     assert (select count(*) from public.app_logs where user_id = a) = 0, 'A app_logs removed';
+    assert (select count(*) from public.shared_folders where user_id = a) = 0, 'A shared_folders removed';
 
     assert (select count(*) from public.workspaces where user_id = b) = 1, 'B workspace stays';
     assert (select count(*) from public.folders where user_id = b) = 1, 'B folder stays';
@@ -78,6 +82,7 @@ begin
     assert (select count(*) from public.review_logs where user_id = b) = 1, 'B review_log stays';
     assert (select count(*) from public.study_days where user_id = b) = 1, 'B study_day stays';
     assert (select count(*) from public.app_logs where user_id = b) = 1, 'B app_log stays';
+    assert (select count(*) from public.shared_folders where user_id = b) = 1, 'B shared_folder stays';
 end $$;
 
 rollback;

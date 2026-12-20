@@ -43,6 +43,7 @@ struct CatalogSetView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $previewItem) { item in
             CatalogWordPreview(item: item, pair: workspaces.pair)
+                .reportsModal()
         }
         .onAppear(perform: reload)
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }

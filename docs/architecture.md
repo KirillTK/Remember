@@ -162,6 +162,13 @@ serialized. `ReminderSettingsForm` is shared by the wizard's Daily load step (fi
 - `FolderLibraryStore` is the one app-scoped catalog in the environment; views keep only selection and
   presentation state. Names collapse whitespace and compare canonical lowercase.
 - Equal legacy order values fall back to creation date + UUID until the first explicit reorder.
+- Sharing: the Dictionary's share button (user folders only, signed in) uploads a snapshot (name, pair, per word
+  term/translation/side/topic; no ids or progress) and shares `https://kirilltk.github.io/remember/folder/<uuid>`
+  (universal link; site source in `docs/universal-links/`). `FolderShareStore` opens a link into a preview sheet
+  (`FolderImportPreviewView`); it waits until the workspace gate is ready and no sheet is up (`ModalPresence`,
+  `.reportsModal()` on every sheet). `FolderImportStore` imports into a new user folder in one save: words matching
+  an active word (`Word.matches`) are reused untouched, name clashes become "Name 2", "Name 3"; a missing pair is
+  added through `WorkspaceStore.create` first.
 
 ## Workspaces
 
@@ -223,6 +230,11 @@ serialized. `ReminderSettingsForm` is shared by the wizard's Daily load step (fi
   (missing token → 400 `apple_reauth_required`, failed revoke → 502, nothing deleted), deletes the
   user's `feedback/<uid>/` objects (any error → 500, account kept), then `auth.admin.deleteUser`.
   Already deleted → 200. Secrets live only in the function environment. Tests: `deno test`.
+- Folder sharing: `shared_folders` is insert-only for clients (no SELECT/UPDATE/DELETE grant); the id is a
+  client-generated uuid v4 = the unguessable link token. The `shared-folder` Edge Function (JWT required, so
+  recipients must sign in) reads one snapshot by id with the service role and never returns `user_id`.
+  Snapshots live until account deletion (cascade); no revoke or expiry. Tests: `supabase/tests/shared_folders.sql`,
+  `deno test supabase/functions/shared-folder`.
 - The client suspends sync during deletion; on success it signs out without final sync or log flush
   and drops queued logs. Local words are never touched.
 - Feedback: client id; status pending → complete is the only update, allowed by a trigger only when the
@@ -282,6 +294,8 @@ PH = PostHog + app_logs, AO = PostHog only, AL = app_logs only.
 | `word.folder_membership_changed` | added to / removed from a folder | included | PH |
 | `word.pronounced` | pronounce button tapped | - | AO |
 | `folder.created` / `.deleted` / `.renamed` / `.reordered` | folder management | count (reordered) | PH |
+| `folder.shared` | snapshot uploaded for a share link | count (words) | PH |
+| `folder.imported` | shared folder imported | count (words), inserted_count, term_language, target_language | PH |
 | `translation.completed` | first auto translation in an Add-word sheet, or a scanned text translated | screen (add_word/scan_result), language, target_language, count (scan_result) | AO |
 | `translation.failed` | all providers failed | language, target_language, error_* | AL |
 | `translation.pack_download_finished` | offline pack dialog closed | term_language, target_language, status | PH |

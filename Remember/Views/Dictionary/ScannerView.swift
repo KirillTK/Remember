@@ -275,6 +275,7 @@ struct ScanResultView: View {
             }) { selection in
                 AddWordView(initialText: selection.text, initialFolderID: selectedFolderID, pair: workspaces.pair,
                             inputSide: workspaces.activeInputSide, entryPoint: .scanResult)
+                    .reportsModal()
             }
             .onChange(of: selectedFolderID) { savedOverrides.removeAll() }
             .onChange(of: draft.sourceText) {

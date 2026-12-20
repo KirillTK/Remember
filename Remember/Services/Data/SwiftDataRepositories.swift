@@ -106,6 +106,10 @@ final class SwiftDataVocabularyRepository: VocabularyRepository {
                                          container: container, now: now())
     }
 
+    func importFolder(_ folder: SharedFolder, workspace: WorkspaceContext) throws -> FolderImportResult {
+        try FolderImportStore.importFolder(folder, workspace: workspace, container: container, now: now())
+    }
+
     func addCatalogWord(_ entry: CatalogEntry, known: Bool,
                         workspace: WorkspaceContext) throws -> CatalogAddResult {
         try CatalogWordStore.add(entry, known: known, workspace: workspace, container: container, now: now())

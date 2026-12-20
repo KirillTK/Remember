@@ -90,6 +90,7 @@ final class RecordingVocabularyRepository: VocabularyRepository {
         case removeFromAllFolders(UUID)
         case addCatalogWord(String, Bool)
         case ensureIdentity
+        case importFolder(SharedFolder)
     }
 
     private(set) var calls: [Call] = []
@@ -113,6 +114,11 @@ final class RecordingVocabularyRepository: VocabularyRepository {
                  workspace: WorkspaceContext) throws -> Bool {
         try record(.addWord(entry, category, folderID, workspace))
         return addInserted
+    }
+
+    func importFolder(_ folder: SharedFolder, workspace: WorkspaceContext) throws -> FolderImportResult {
+        try record(.importFolder(folder))
+        return FolderImportResult(folderID: UUID(), insertedWords: folder.words.count - 1, reusedWords: 1)
     }
 
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,

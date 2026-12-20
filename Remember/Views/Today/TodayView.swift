@@ -144,6 +144,7 @@ struct TodayView: View {
             .sheet(isPresented: $showAddSheet) {
                 AddWordView(initialFolderID: userFolderSelection, pair: workspaces.pair,
                             inputSide: workspaces.activeInputSide, entryPoint: .today)
+                    .reportsModal()
             }
             .onChange(of: workspaces.activeID) {
                 path = NavigationPath()

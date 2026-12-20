@@ -792,6 +792,27 @@ final class UITestSupportTests: XCTestCase {
         }
     }
 
+    func testParseSharedFolderAndDelay() throws {
+        let config = try XCTUnwrap(UITestLaunchConfiguration.parse([
+            UITestLaunchConfiguration.sharedFolderKey: "germanFolder",
+            UITestLaunchConfiguration.sharedFolderDelayKey: "addWord"]))
+        XCTAssertEqual(config.sharedFolder, .germanFolder)
+        XCTAssertTrue(config.delaysSharedFolder)
+        XCTAssertNil(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.sharedFolder)
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.sharedFolderKey: "nope"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownSharedFolder("nope"))
+        }
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.sharedFolderDelayKey: "x"]))
+    }
+
+    func testSharedFolderSnapshotsAreValid() {
+        for folder in UITestSharedFolder.allCases {
+            XCTAssertEqual(ShareLinkURL.id(from: folder.url), UITestSharedFolder.linkID)
+            if let snapshot = folder.snapshot { XCTAssertNotNil(snapshot.pair) }
+        }
+        XCTAssertNil(UITestSharedFolder.missingFolder.snapshot)
+    }
+
     func testParseNotificationsStubAndUnknown() throws {
         XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.notifications,
                        .granted, "the default")

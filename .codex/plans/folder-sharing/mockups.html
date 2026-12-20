@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Remember: folder sharing mockups</title>
+<style>
+:root{--bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--sec:#F0ECE1;--accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--strong:#1C1B17;--soft:#FFF3BF;--inv:#1C1B17;--onInv:#F4F1E8;--edge:#E7E2D5;--invEdge:#1C1B17;--dim:rgba(0,0,0,.25)}
+body.dark{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--sec:#2A2823;--accentText:#FFD43B;--strong:#FFD43B;--soft:#3A3318;--edge:#2E2C26;--invEdge:#3A372F;--dim:rgba(0,0,0,.55)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;background:#d9d6cf;color:#1C1B17;padding:24px}
+body.dark{background:#000;color:#eee}
+h1{margin:0 0 4px}h2{margin:40px 0 4px}.note{max-width:900px;font-size:14px;opacity:.8}
+.rec{background:#FFD43B;color:#1C1B17;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin-left:8px}
+.toggle{position:fixed;top:16px;right:16px;padding:10px 16px;border-radius:12px;border:0;font-weight:700;background:#1C1B17;color:#F4F1E8;cursor:pointer;z-index:9}
+.row{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px}
+.cap{font-size:13px;font-weight:600;margin:0 0 6px}
+.phone{width:375px;height:740px;border-radius:44px;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);border:10px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.status{height:44px;display:flex;justify-content:space-between;padding:14px 26px 0;font-size:14px;font-weight:600}
+.dict{padding:0 20px}
+.navbar{display:flex;justify-content:space-between;align-items:center;height:44px;color:var(--strong);font-size:22px}
+.ttl{font-size:32px;font-weight:800;margin:4px 0 12px}
+.chips{display:flex;gap:8px;overflow:hidden}
+.chip{border-radius:999px;padding:10px 14px;font-size:14px;font-weight:600;background:var(--sec);white-space:nowrap}
+.chip.sel{background:var(--accent);color:var(--onAccent);font-weight:700}
+.word{padding:12px 0;border-bottom:1px solid var(--border)}
+.word b{font-size:20px;display:block}.word span{color:var(--subtle);font-size:15px}
+.dimmer{position:absolute;inset:0;background:var(--dim)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column}
+.full{top:54px}.half{top:330px}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--border);margin:6px auto 0}
+.sbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 16px;font-size:17px}
+.sbar .c{font-weight:600}.sbar .l{color:var(--strong)}
+.body{flex:1;overflow:hidden;padding:0 20px}
+.hdr{display:flex;gap:12px;align-items:center;margin:8px 0 16px}
+.tile{width:44px;height:44px;border-radius:12px;background:var(--sec);display:grid;place-items:center;font-size:22px}
+.name{font-size:22px;font-weight:700}.meta{font-size:15px;color:var(--subtle)}
+.group{background:var(--card);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+.li{padding:10px 16px;border-bottom:1px solid var(--border)}.li:last-child{border:0}
+.li b{display:block;font-size:17px;font-weight:400}.li span{font-size:15px;color:var(--subtle)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:16px 4px 8px}
+.bottom{padding:12px 20px 30px;background:var(--bg)}
+.btn{display:block;width:100%;min-height:50px;border-radius:16px;border:0;font-size:17px;font-weight:700;background:var(--accent);color:var(--onAccent)}
+.btn.inv{background:var(--inv);color:var(--onInv)}
+.btn.ink{background:var(--inv);color:var(--onInv)}.btn.cardb{background:var(--card);color:var(--ink);border:1px solid var(--edge)}
+.foot{font-size:13px;color:var(--subtle);text-align:center;margin-top:8px}
+.sec{color:var(--accentText);font-weight:600;font-size:17px;text-align:center;padding:12px}
+.hero{background:var(--accent);color:var(--onAccent);border:1px solid var(--invEdge);border-radius:24px;padding:20px;margin:8px 0 16px}
+.hero .meta{color:#1C1B17;opacity:.75}.hero .name{font-size:26px;font-weight:800}
+.pill{display:inline-block;background:var(--inv);color:var(--onInv);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;margin-top:8px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;gap:10px;padding:0 12px}
+.big{width:64px;height:64px;border-radius:18px;background:var(--sec);display:grid;place-items:center;font-size:30px}
+.t3{font-size:20px;font-weight:700}.sub{color:var(--subtle);font-size:15px}
+.info{color:var(--subtle);font-size:13px}
+.signin{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:12px}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:80px;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:var(--subtle);background:var(--bg)}
+.tabbar .on{color:var(--strong)}
+.callout{outline:3px dashed #e5484d;outline-offset:4px;border-radius:8px}
+</style></head><body>
+<button class="toggle" onclick="document.body.classList.toggle('dark')">Light / Dark</button>
+<h1>Folder sharing: import preview</h1>
+<p class="note">Tokens from DESIGN.md (light/dark pairs). 375 pt frames. Copy is the English source; Russian etc. come via String Catalogs. Directions differ only in the preview sheet; the share button is common.</p>
+
+<h2>Common: Dictionary toolbar share button</h2>
+<p class="note">Leading toolbar, next to "Delete folder", only for a non-empty user folder (hidden on "All words" and auto sets). While uploading the icon becomes a spinner. Then the system share sheet with: Folder “Food” in Remember: com.kirilltk.remember://folder/…</p>
+<div class="row" id="toolbar"></div>
+
+<div id="dirs"></div>
+
+<script>
+const words0=[["jabłko","яблоко"],["chleb","хлеб"],["masło","масло"],["ser","сыр"],["mleko","молоко"],["woda","вода"],["kawa","кофе"],["herbata","чай"],["cukier","сахар"],["sól","соль"],["ryż","рис"],["jajko","яйцо"]];
+window.words0=words0;const words=words0;const gw=[["der Apfel","яблоко"],["das Brot","хлеб"],["die Butter","масло"],["der Käse","сыр"],["die Milch","молоко"],["das Wasser","вода"],["der Kaffee","кофе"],["der Tee","чай"],["der Zucker","сахар"],["das Salz","соль"],["der Reis","рис"],["das Ei","яйцо"]];
+const pairOK="Polish ← Russian", pairNew="German ← Russian";
+const status='<div class="status"><span>9:41</span><span>●●● ▮</span></div>';
+function dictionary(share,spinner){return `${status}<div class="dict"><div class="navbar"><span>${share?`<span class="${share==='call'?'callout':''}">🗑&nbsp;&nbsp;${spinner?'◌':'⇪'}</span>`:'&nbsp;'}</span><span>👤</span></div>
+<div class="ttl">Polish ▾</div><div class="chips"><span class="chip${share?'':' sel'}">All words</span><span class="chip${share?' sel':''}">Food</span><span class="chip">A1 · Food &amp; drinks</span></div>
+${words.slice(0,5).map(w=>`<div class="word"><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div>
+<div class="tabbar"><span>☀︎<br>Today</span><span class="on">📖<br>Dictionary</span></div>`}
+function frame(cap,inner){return `<div><p class="cap">${cap}</p><div class="phone">${inner}</div></div>`}
+document.getElementById('toolbar').innerHTML=
+ frame('User folder "Food" selected: share shown',dictionary('call'))+
+ frame('Uploading',dictionary('call',true))+
+ frame('All words / auto set: no share button',dictionary(false));
+const n=words.length;
+const sbar='<div class="grab"></div><div class="sbar"><span class="l">Cancel</span><span class="c">Shared folder</span><span></span></div>';
+function behind(){return dictionary(false)+'<div class="dimmer"></div>'}
+function signedOut(){return `<div class="center"><div class="big">👤</div><div class="t3">Sign in to open shared folders</div><div class="sub">Shared folders are stored in your account. Your words on this iPhone stay as they are.</div><div class="signin"><button class="btn ink"> Sign in with Apple</button><button class="btn cardb">G&nbsp; Sign in with Google</button></div></div>`}
+function errorS(){return `<div class="center"><div class="big">🔗</div><div class="t3">Folder not available</div><div class="info">ⓘ This folder link doesn’t work anymore.</div><div class="sec">Try again</div></div>`}
+// Direction A
+function A(state){
+ const missing=state==='missing';const words=missing?gw:window.words0;
+ if(state==='signedOut'||state==='error') return behind()+`<div class="sheet full">${sbar}<div class="body">${state==='error'?errorS():signedOut()}</div></div>`;
+ return behind()+`<div class="sheet full">${sbar}<div class="body">
+<div class="hdr"><div class="tile">📁</div><div><div class="name">Food</div><div class="meta">${missing?pairNew:pairOK} · ${n} words</div></div></div>
+<div class="group">${words.slice(0,9).map(w=>`<div class="li"><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div></div>
+<div class="bottom"><button class="btn">${missing?'Add language pair and import':'Import folder'}</button>${missing?`<div class="foot">${pairNew} will be added to your languages.</div>`:''}</div></div>`}
+// Direction B: yellow hero with inverse CTA
+function B(state){
+ const missing=state==='missing';const words=missing?gw:window.words0;
+ if(state==='signedOut'||state==='error') return behind()+`<div class="sheet full">${sbar}<div class="body">${state==='error'?errorS():signedOut()}</div></div>`;
+ return behind()+`<div class="sheet full">${sbar}<div class="body">
+<div class="hero"><div class="meta">Shared folder</div><div class="name">Food</div><div class="meta">${n} words</div><span class="pill">${missing?pairNew+' · new':pairOK}</span>
+<div style="margin-top:14px"><button class="btn inv">${missing?'Add language pair and import':'Import folder'}</button></div></div>
+<div class="kicker">Words</div><div class="group">${words.slice(0,6).map(w=>`<div class="li"><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div></div></div>`}
+// Direction C: medium detent summary + first 5 + show all
+function C(state){
+ const missing=state==='missing';const words=missing?gw:window.words0;
+ if(state==='signedOut'||state==='error') return behind()+`<div class="sheet half">${sbar}<div class="body">${state==='error'?errorS():signedOut()}</div></div>`;
+ return behind()+`<div class="sheet" style="top:250px">${sbar}<div class="body">
+<div class="hdr"><div class="tile">📁</div><div><div class="name">Food</div><div class="meta">${missing?pairNew:pairOK} · ${n} words</div></div></div>
+<div class="meta" style="line-height:1.5">${words.slice(0,5).map(w=>w[0]).join(', ')}…</div><div class="sec" style="text-align:left;padding:10px 0">Show all ${n} words</div></div>
+<div class="bottom"><button class="btn">${missing?'Add language pair and import':'Import folder'}</button>${missing?`<div class="foot">${pairNew} will be added to your languages.</div>`:''}</div></div>`}
+const dirs=[
+ ['A','List sheet',true,'Large sheet: icon tile header (name, pair, count), full word list in a grouped card, yellow primary button pinned at the bottom.',A],
+ ['B','Yellow hero',false,'Yellow hero card on top holds the name, pair pill and the inverse CTA; words listed below. Strong, but a second hero competes with Today.',B],
+ ['C','Compact summary',false,'Medium detent: header + first words as one line + "Show all 12 words" (expands to large). Fastest to confirm, less to review.',C]];
+const states=[['exists','Pair exists'],['missing','Pair missing'],['signedOut','Signed-out guest'],['error','Error / not found']];
+document.getElementById('dirs').innerHTML=dirs.map(([k,t,rec,desc,f])=>`<h2>Direction ${k}: ${t}${rec?'<span class="rec">Recommended</span>':''}</h2><p class="note">${desc}</p><div class="row">${states.map(([s,c])=>frame(c,f(s))).join('')}</div>`).join('');
+</script>
+</body></html>

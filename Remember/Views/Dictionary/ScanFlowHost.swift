@@ -20,6 +20,7 @@ private struct ScanFlowHost: ViewModifier {
                 // Presented from the TabView, which tints with appAccentStrong; keep the text actions ochre.
                 ScanResultView(scannedText: scanned.text, pair: workspaces.pair)
                     .tint(.appAccentText)
+                    .reportsModal()
             }
             .fullScreenCover(isPresented: $isPresented) {
                 ScannerScreen(pair: workspaces.pair) { text in
@@ -30,6 +31,7 @@ private struct ScanFlowHost: ViewModifier {
                     }
                 }
                 .tint(.appAccentText)
+                .reportsModal()
             }
             .onChange(of: quickActions.pending, initial: true) {
                 if quickActions.takeScanRequest(isPresenting: PresentationProbe.isPresenting) {

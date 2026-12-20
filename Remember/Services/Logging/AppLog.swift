@@ -19,6 +19,8 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
     case folderCreated = "folder.created"
     case folderDeleted = "folder.deleted"
     case folderRenamed = "folder.renamed"
+    case folderShared = "folder.shared"
+    case folderImported = "folder.imported"
     case foldersReordered = "folder.reordered"
     case practiceAnswered = "practice.answered"
     case achievementUnlocked = "achievement.unlocked"
@@ -84,6 +86,7 @@ enum LogKey: String, CaseIterable, Sendable {
     case correctCount = "correct_count"
     case entryPoint = "entry_point"
     case newWord = "new_word"
+    case insertedCount = "inserted_count"
     case topic
     case catalogSet = "catalog_set"
 }

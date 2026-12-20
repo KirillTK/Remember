@@ -15,6 +15,8 @@ struct WordListView: View {
     @Environment(FolderLibraryStore.self) private var folderLibrary
     @Environment(VocabularyStore.self) private var vocabulary
     @Environment(CatalogStore.self) private var catalog
+    @Environment(FolderShareStore.self) private var shares
+    @Environment(AuthStore.self) private var auth
     private var selectedFolderID: UUID? { folderLibrary.selectedFolderID }
     /// Catalog screens pushed on this tab (see `CatalogRoute`).
     @State private var path = NavigationPath()
@@ -24,6 +26,7 @@ struct WordListView: View {
     @State private var selectedCategory: WordCategory?
     @State private var searchText = ""
     @State private var showAddSheet = false
+    @State private var showSignInToShare = false
 
     private var filteredWords: [Word] {
         let query = searchText.lowercased()
@@ -32,6 +35,55 @@ struct WordListView: View {
                 && (query.isEmpty || word.translation.lowercased().contains(query)
                     || word.term.lowercased().contains(query))
         }
+    }
+
+    /// A user folder (never an auto set) with at least one word.
+    private var canShareSelectedFolder: Bool {
+        selectedFolderID != nil && folderLibrary.userOptions.contains { $0.id == selectedFolderID }
+            && !FolderStore.words(words, in: selectedFolderID, memberships: memberships).isEmpty
+    }
+
+    private var signInToShare: some View {
+        NavigationStack {
+            VStack(spacing: AppSpacing.m) {
+                Text("Sign in to share folders").font(.title3.bold()).foregroundStyle(Color.appInk)
+                SignInButtons()
+            }
+            .padding(AppSpacing.l)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.appBackground)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showSignInToShare = false }
+                }
+            }
+        }
+        .tint(.appAccentText)
+        .presentationDetents([.medium])
+        .onChange(of: auth.isSignedIn) { _, signedIn in if signedIn { showSignInToShare = false } }
+    }
+
+    private var shareButton: some View {
+        Button {
+            guard auth.isSignedIn else {
+                showSignInToShare = true
+                return
+            }
+            guard let workspace = workspaces.context,
+                  let name = folderLibrary.options.first(where: { $0.id == selectedFolderID })?.name else { return }
+            let folderWords = FolderStore.words(words, in: selectedFolderID, memberships: memberships)
+            Task { await shares.share(name: name, workspace: workspace, words: folderWords) }
+        } label: {
+            if shares.isPublishing {
+                ProgressView()
+            } else {
+                Label("Share folder", systemImage: "square.and.arrow.up")
+            }
+        }
+        .disabled(shares.isPublishing)
+        .accessibilityLabel("Share folder")
+        .accessibilityIdentifier("shareFolderButton")
     }
 
     var body: some View {
@@ -106,6 +158,9 @@ struct WordListView: View {
                         Button("Delete folder", systemImage: "folder.badge.minus") { showDeleteFolder = true }
                     }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    if canShareSelectedFolder { shareButton }
+                }
             }
             .accountToolbarButton()
             .sensoryFeedback(.selection, trigger: selectedCategory)
@@ -118,11 +173,18 @@ struct WordListView: View {
                 }
             }
             .errorAlert(title: "Couldn’t change the folder", error: $folderError)
+            .errorAlert(title: "Couldn’t share the folder", error: Binding(get: { shares.shareError },
+                                                                            set: { shares.shareError = $0 }))
+            .sheet(item: Binding(get: { shares.shareItem }, set: { shares.shareItem = $0 })) { item in
+                ActivityView(text: item.text).reportsModal()
+            }
+            .sheet(isPresented: $showSignInToShare) { signInToShare.reportsModal() }
             .errorAlert(title: "Couldn’t delete the word", error: $deletionError)
             .sheet(isPresented: $showAddSheet) {
                 AddWordView(initialFolderID: folderLibrary.userOptions.contains { $0.id == selectedFolderID }
                                 ? selectedFolderID : nil, pair: workspaces.pair,
                            inputSide: workspaces.activeInputSide, entryPoint: .dictionary)
+                    .reportsModal()
             }
             .onChange(of: workspaces.activeID) {
                 // Sheets and filters were built for the previous workspace's pair and folders.
@@ -354,5 +416,6 @@ private struct WordRow: View {
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
         .environment(resources.auth)
+        .environment(resources.shares)
         .environment(QuickActionStore())
 }

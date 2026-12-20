@@ -37,6 +37,11 @@ final class ProductAnalyticsTests: XCTestCase {
         ])
     }
 
+    func testFolderSharingEventsAreForwarded() {
+        XCTAssertEqual(ProductAnalytics.eventName(for: .folderShared), "folder_shared")
+        XCTAssertEqual(ProductAnalytics.eventName(for: .folderImported), "folder_imported")
+    }
+
     func testAnalyticsOnlyEventsAreForwarded() {
         XCTAssertTrue(ProductAnalytics.analyticsOnly.isSubset(of: ProductAnalytics.events))
     }

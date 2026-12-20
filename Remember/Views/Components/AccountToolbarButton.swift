@@ -21,7 +21,7 @@ private struct AccountToolbarButton: ViewModifier {
                         .accessibilityIdentifier("accountButton")
                 }
             }
-            .sheet(isPresented: $showAccount) { AccountView() }
+            .sheet(isPresented: $showAccount) { AccountView().reportsModal() }
     }
 }
 

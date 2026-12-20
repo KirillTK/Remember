@@ -80,7 +80,7 @@ struct WorkspaceManagerView: View {
             } message: { _ in
                 Text("Words and folders will be hidden. Add this pair again and everything comes back.")
             }
-            .sheet(isPresented: $showWizard) { WorkspaceWizardView(presentation: .sheet) }
+            .sheet(isPresented: $showWizard) { WorkspaceWizardView(presentation: .sheet).reportsModal() }
             .errorAlert(title: "Couldn’t change languages", error: $errorMessage)
         }
         .tint(.appAccentText)
