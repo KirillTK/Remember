@@ -49,7 +49,7 @@ struct AccountView: View {
             .background(Color.appBackground.ignoresSafeArea())
             .logsScreen(.account)
             // Outside the signed-in/out switch so it survives the auth state change.
-            .sheet(isPresented: $showingFeedback) { FeedbackView() }
+            .sheet(isPresented: $showingFeedback) { FeedbackView().reportsModal() }
             .onDisappear { auth.dismissError() }
             // A successful sign-in closes the sheet; opening it while signed in shows the account.
             .onChange(of: auth.state) { previous, state in

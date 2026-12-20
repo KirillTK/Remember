@@ -30,6 +30,31 @@ enum RemoteRecordDecoder {
     }
 }
 
+/// The `shared-folder` function response (a snapshot of public.shared_folders, no user id).
+struct RemoteSharedFolderRecord: Decodable, Equatable, Sendable {
+    struct Word: Decodable, Equatable, Sendable {
+        let term: String
+        let translation: String
+        var side: String? = nil
+        var topic: String? = nil
+    }
+
+    let name: String
+    let termLanguage: String
+    let translationLanguage: String
+    let words: [Word]
+
+    enum CodingKeys: String, CodingKey {
+        case name, words
+        case termLanguage = "term_language"
+        case translationLanguage = "translation_language"
+    }
+
+    static func decode(from data: Data) throws -> RemoteSharedFolderRecord {
+        try JSONDecoder().decode(RemoteSharedFolderRecord.self, from: data)
+    }
+}
+
 /// One study day (`public.study_days`). Its id is `StudyDayID.make(day:)`; `day` stays a string until validated.
 struct RemoteStudyDayRecord: Decodable, Equatable, Sendable {
     let id: UUID
@@ -543,6 +568,30 @@ enum RemoteRecordValidator {
 
     private static func matches(_ pattern: NSRegularExpression, _ value: String) -> Bool {
         pattern.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)) != nil
+    }
+
+    static let maxSharedWords = 2000
+
+    /// Validates a shared folder snapshot: untrusted (anyone with a link can read, the owner wrote it).
+    static func validate(_ record: RemoteSharedFolderRecord) throws -> SharedFolder {
+        guard record.termLanguage != record.translationLanguage,
+              LanguagePair(termCode: record.termLanguage, translationCode: record.translationLanguage) != nil else {
+            throw RemoteRecordError.invalidLanguage
+        }
+        let name = try validText(record.name, maxLength: maxFolderNameLength)
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        var words: [SharedWord] = []
+        for word in record.words.prefix(maxSharedWords) {
+            // Bad single words are skipped, the rest still imports.
+            guard let term = try? validText(word.term, maxLength: maxTextLength),
+                  let translation = try? validText(word.translation, maxLength: maxTextLength) else { continue }
+            words.append(SharedWord(term: term, translation: translation,
+                                    side: word.side == "translation" ? .translation : .term,
+                                    topic: word.topic.flatMap { WordCategory(stableID: $0) }))
+        }
+        guard !words.isEmpty, record.words.count <= maxSharedWords else { throw RemoteRecordError.invalidText }
+        return SharedFolder(name: name, termCode: record.termLanguage,
+                            translationCode: record.translationLanguage, words: words)
     }
 
     private static let nilUUID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))

@@ -64,6 +64,19 @@ final class VocabularyStore {
         return result.included
     }
 
+    /// Imports a shared folder into the active workspace. Logs counts and languages, never names or words.
+    @discardableResult
+    func importFolder(_ folder: SharedFolder) throws -> FolderImportResult {
+        let workspace = try requireWorkspace()
+        let result = try repository.importFolder(folder, workspace: workspace)
+        changeSignal?.notify()
+        onFoldersChanged?()
+        logger.log(.folderImported, [.count: .int(folder.words.count), .insertedCount: .int(result.insertedWords),
+                                     .termLanguage: .name(workspace.termCode),
+                                     .targetLanguage: .name(workspace.translationCode)])
+        return result
+    }
+
     func changeCategory(_ category: WordCategory, entry: WordEntry) throws {
         try repository.changeCategory(category, entry: entry, workspace: try requireWorkspace())
         changeSignal?.notify()

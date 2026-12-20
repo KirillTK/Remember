@@ -109,6 +109,8 @@ protocol VocabularyRepository: AnyObject {
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,
                            workspace: WorkspaceContext) throws -> ScanToggleResult
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws
+    /// Imports a shared folder as a new user folder; see `FolderImportStore`.
+    func importFolder(_ folder: SharedFolder, workspace: WorkspaceContext) throws -> FolderImportResult
     /// Creates (or adopts) the word of a catalog entry in its auto set folder; see `CatalogWordStore`.
     func addCatalogWord(_ entry: CatalogEntry, known: Bool, workspace: WorkspaceContext) throws -> CatalogAddResult
     func setCategory(_ category: WordCategory, wordID: UUID) throws

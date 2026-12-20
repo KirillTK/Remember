@@ -25,6 +25,10 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     static let offlinePackKey = "UITEST_OFFLINE_PACK"
     /// The notification permission: `granted` (default) or `denied`.
     static let notificationsKey = "UITEST_NOTIFICATIONS"
+    /// A shared-folder link opened at launch (`UITestSharedFolder`).
+    static let sharedFolderKey = "UITEST_SHARED_FOLDER"
+    /// `addWord`: open the link only after the Add word sheet is up (the link then waits for it to close).
+    static let sharedFolderDelayKey = "UITEST_SHARED_FOLDER_DELAY"
     static let defaultsSuite = "Remember.UITest"
 
     let fixture: UITestFixture
@@ -38,6 +42,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var feedback: UITestFeedbackState = .normal
     var offlinePack: UITestOfflinePack = .unsupported
     var notifications: UITestNotifications = .granted
+    var sharedFolder: UITestSharedFolder?
+    var delaysSharedFolder = false
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
@@ -50,6 +56,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         case unknownFeedback(String)
         case unknownOfflinePack(String)
         case unknownNotifications(String)
+        case unknownSharedFolder(String)
+        case unknownSharedFolderDelay(String)
 
         var errorDescription: String? {
             switch self {
@@ -79,6 +87,11 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             case .unknownNotifications(let name):
                 let known = UITestNotifications.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_NOTIFICATIONS '\(name)'. Known: \(known)"
+            case .unknownSharedFolder(let name):
+                let known = UITestSharedFolder.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_SHARED_FOLDER '\(name)'. Known: \(known)"
+            case .unknownSharedFolderDelay(let name):
+                return "Unknown UITEST_SHARED_FOLDER_DELAY '\(name)'. Known: addWord"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -100,9 +113,21 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let feedbackName = environment[feedbackKey].flatMap { $0.isEmpty ? nil : $0 }
         let offlinePackName = environment[offlinePackKey].flatMap { $0.isEmpty ? nil : $0 }
         let notificationsName = environment[notificationsKey].flatMap { $0.isEmpty ? nil : $0 }
-        guard notificationsName != nil || fixtureName != nil || prefill != nil || authName != nil || syncName != nil
+        let sharedFolderName = environment[sharedFolderKey].flatMap { $0.isEmpty ? nil : $0 }
+        let sharedFolderDelay = environment[sharedFolderDelayKey].flatMap { $0.isEmpty ? nil : $0 }
+        guard sharedFolderName != nil || sharedFolderDelay != nil || notificationsName != nil || fixtureName != nil || prefill != nil || authName != nil || syncName != nil
                 || quickActionName != nil || catalogName != nil || undoSecondsText != nil
                 || gamesName != nil || feedbackName != nil || offlinePackName != nil else { return nil }
+        var sharedFolder: UITestSharedFolder?
+        if let sharedFolderName {
+            guard let known = UITestSharedFolder(rawValue: sharedFolderName) else {
+                throw ParseError.unknownSharedFolder(sharedFolderName)
+            }
+            sharedFolder = known
+        }
+        if let sharedFolderDelay, sharedFolderDelay != "addWord" {
+            throw ParseError.unknownSharedFolderDelay(sharedFolderDelay)
+        }
         var notifications = UITestNotifications.granted
         if let notificationsName {
             guard let known = UITestNotifications(rawValue: notificationsName) else {
@@ -174,7 +199,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
                                          quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
                                          games: games, feedback: feedback, offlinePack: offlinePack,
-                                         notifications: notifications)
+                                         notifications: notifications, sharedFolder: sharedFolder,
+                                         delaysSharedFolder: sharedFolderDelay != nil)
     }
 
     /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and

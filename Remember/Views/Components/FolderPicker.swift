@@ -61,7 +61,7 @@ struct FolderPicker: View {
                 errorLabel(creationError)
             }
         }
-        .sheet(isPresented: $showFolders, onDismiss: openPendingSet) { folderSheet }
+        .sheet(isPresented: $showFolders, onDismiss: openPendingSet) { folderSheet.reportsModal() }
         .onAppear { refresh() }
         .onChange(of: library.options.map(\.id)) { reconcileSelection() }
         .onChange(of: showFolders) {

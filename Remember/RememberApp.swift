@@ -20,6 +20,8 @@ struct RememberApp: App {
     @State private var analyticsConsent: AnalyticsConsentStore
     @State private var quickActions: QuickActionStore
     @State private var reminders: ReminderStore
+    @State private var shares: FolderShareStore
+    @State private var modals = ModalPresence()
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
     private let logger: any AppLogging
@@ -60,6 +62,7 @@ struct RememberApp: App {
             _sync = State(initialValue: resources.sync)
             _feedback = State(initialValue: resources.feedback)
             _analyticsConsent = State(initialValue: resources.analyticsConsent)
+            _shares = State(initialValue: resources.shares)
             logger = resources.logger
             _quickActions = State(initialValue: quickActions)
             _reminders = State(initialValue: ReminderStore(service: reminderService))
@@ -90,7 +93,16 @@ struct RememberApp: App {
                 .environment(quickActions)
                 .environment(reminders)
                 .environment(analyticsConsent)
+                .environment(shares)
+                .environment(modals)
+                .onOpenURL { shares.open(url: $0) }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { shares.open(url: url) }
+                }
                 .task { auth.start() }
+                #if DEBUG
+                .task { await openDelayedUITestLink() }
+                #endif
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in
@@ -109,6 +121,18 @@ struct RememberApp: App {
     }
 }
 
+#if DEBUG
+extension RememberApp {
+    /// `UITEST_SHARED_FOLDER_DELAY`: the link arrives only after a sheet is up.
+    func openDelayedUITestLink() async {
+        guard let configuration = UITestLaunchConfiguration.current, configuration.delaysSharedFolder,
+              let folder = configuration.sharedFolder else { return }
+        while modals.count == 0 { try? await Task.sleep(for: .milliseconds(100)) }
+        shares.open(url: folder.url)
+    }
+}
+#endif
+
 @MainActor
 struct AppResources {
     let container: ModelContainer
@@ -124,6 +148,7 @@ struct AppResources {
     let sync: SyncStore
     let feedback: FeedbackStore
     let analyticsConsent: AnalyticsConsentStore
+    let shares: FolderShareStore
     let logger: any AppLogging
     /// Not placed in the environment; creates its client lazily (first auth/log use).
     let supabase: SupabaseClientProvider
@@ -136,6 +161,7 @@ struct AppResources {
          feedbackBackend: (any FeedbackSubmitting)? = nil,
          gameRepository: (any GameRecordRepository)? = nil,
          gameEnvironment: GameRoundEnvironment = .live,
+         folderShareRemote: (any FolderShareRemote)? = nil,
          analytics: (any ProductAnalyticsSink)? = nil) throws {
         let supabase = supabase ?? SupabaseClientProvider()
         analyticsConsent = AnalyticsConsentStore(defaults: defaults, sink: analytics)
@@ -205,6 +231,8 @@ struct AppResources {
                                          FeedbackContext.current(pair: workspaces?.active?.pair)
                                      })
         self.feedback = feedback
+        shares = FolderShareStore(remote: folderShareRemote ?? SupabaseFolderShareBackend(provider: supabase),
+                                  auth: auth, logger: logger)
         // Sign-out or a different account drops the feedback draft (it belongs to the account that wrote it).
         auth.onAccountChange = { [weak sync, weak feedback] account in
             sync?.accountDidChange(account)
@@ -261,7 +289,11 @@ struct AppResources {
                                          catalogSource: configuration.catalog.makeSource(),
                                          undoWindow: .seconds(configuration.undoSeconds ?? 4),
                                          feedbackBackend: configuration.feedback.makeBackend(),
-                                         gameEnvironment: configuration.makeEnvironment())
+                                         gameEnvironment: configuration.makeEnvironment(),
+                                         folderShareRemote: UITestFolderShareRemote(shared: configuration.sharedFolder))
+        if let folder = configuration.sharedFolder, !configuration.delaysSharedFolder {
+            resources.shares.open(url: folder.url)
+        }
         resources.sync.onCycleSucceeded = { remote.armScriptedChanges() }
         resources.feedback.prefill(configuration.feedback.makeAttachments())
         try configuration.fixture.seed(into: resources.container.mainContext, now: now)

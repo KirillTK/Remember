@@ -536,3 +536,48 @@ final class RemoteRecordValidatorTests: XCTestCase {
         XCTAssertNil(old.gameTierBase)
     }
 }
+
+final class SharedFolderValidatorTests: XCTestCase {
+    private func record(name: String = "  Food   &  drinks ", term: String = "pl", translation: String = "ru",
+                        words: [RemoteSharedFolderRecord.Word]) -> RemoteSharedFolderRecord {
+        RemoteSharedFolderRecord(name: name, termLanguage: term, translationLanguage: translation, words: words)
+    }
+
+    private func word(_ term: String = "ser", _ translation: String = "сыр", side: String? = "term",
+                      topic: String? = "food") -> RemoteSharedFolderRecord.Word {
+        .init(term: term, translation: translation, side: side, topic: topic)
+    }
+
+    func testValidSnapshotIsNormalized() throws {
+        let folder = try RemoteRecordValidator.validate(record(words: [word(" ser ", "сыр", side: "translation")]))
+        XCTAssertEqual(folder.name, "Food & drinks")
+        XCTAssertEqual(folder.words, [SharedWord(term: "ser", translation: "сыр", side: .translation, topic: .food)])
+    }
+
+    func testBadLanguagesAreRejected() {
+        for (term, translation) in [("pl", "pl"), ("xx", "ru"), ("pl", "zz")] {
+            XCTAssertThrowsError(try RemoteRecordValidator.validate(record(term: term, translation: translation,
+                                                                           words: [word()])))
+        }
+    }
+
+    func testNameLimits() {
+        XCTAssertThrowsError(try RemoteRecordValidator.validate(record(name: "   ", words: [word()])))
+        XCTAssertThrowsError(try RemoteRecordValidator.validate(record(name: String(repeating: "a", count: 201),
+                                                                       words: [word()])))
+    }
+
+    func testBadWordsAreSkippedAndUnknownValuesFallBack() throws {
+        let folder = try RemoteRecordValidator.validate(record(words: [
+            word("", "x"), word("a", String(repeating: "b", count: 501)),
+            word("ok", "ок", side: "weird", topic: "unknown-topic"),
+        ]))
+        XCTAssertEqual(folder.words, [SharedWord(term: "ok", translation: "ок", side: .term, topic: nil)])
+    }
+
+    func testEmptyAndOversizedAreRejected() {
+        XCTAssertThrowsError(try RemoteRecordValidator.validate(record(words: [word("", "")])))
+        XCTAssertThrowsError(try RemoteRecordValidator.validate(
+            record(words: Array(repeating: word(), count: RemoteRecordValidator.maxSharedWords + 1))))
+    }
+}

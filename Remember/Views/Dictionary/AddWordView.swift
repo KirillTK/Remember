@@ -82,6 +82,7 @@ struct AddWordView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .accessibilityIdentifier("addWordCancelButton")
                 }
             }
             .errorAlert(title: "Couldn’t save the word", error: $saveError)

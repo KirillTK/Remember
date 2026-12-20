@@ -30,6 +30,12 @@ final class LoggingVocabularyRepository: VocabularyRepository {
         }
     }
 
+    func importFolder(_ folder: SharedFolder, workspace: WorkspaceContext) throws -> FolderImportResult {
+        try logger.logged("vocabulary.import_folder") {
+            try base.importFolder(folder, workspace: workspace)
+        }
+    }
+
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws {
         try logger.logged("vocabulary.change_category") {
             try base.changeCategory(category, entry: entry, workspace: workspace)

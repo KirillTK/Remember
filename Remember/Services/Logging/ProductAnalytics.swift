@@ -18,6 +18,7 @@ enum ProductAnalytics {
         .studyPlanTopicsChanged, .gameStarted, .gameFinished, .gameAbandoned, .feedbackSent,
         .studyDayPlanDone, .translationPackDownload, .screenViewed, .remindersPermission,
         .translationCompleted, .scanOpened, .scanTextSelected, .practiceSessionStarted, .remindersToggled,
+        .folderShared, .folderImported,
     ]
 
     /// Events that exist only for analytics: never queued for app_logs.

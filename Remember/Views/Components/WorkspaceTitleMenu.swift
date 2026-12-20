@@ -37,9 +37,11 @@ private struct WorkspaceTitleMenu: ViewModifier {
             }
             .sheet(isPresented: $showNewLanguage) {
                 WorkspaceWizardView(presentation: .sheet)
+                    .reportsModal()
             }
             .sheet(isPresented: $showManager) {
                 WorkspaceManagerView()
+                    .reportsModal()
             }
     }
 }

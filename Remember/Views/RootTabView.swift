@@ -6,8 +6,11 @@ struct RootTabView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(AuthStore.self) private var auth
     @Environment(SyncStore.self) private var sync
+    @Environment(FolderShareStore.self) private var shares
+    @Environment(ModalPresence.self) private var modals
     @State private var selectedTab = RootTab.today
     @State private var showScanner = false
+    @State private var showPreview = false
     /// One timer for loading and waiting together (not restarted between them).
     @State private var timedOut = false
     @State private var timerStarted = false
@@ -30,6 +33,9 @@ struct RootTabView: View {
             workspacePullFinished: sync.workspacePullFinished, syncFailed: sync.status == .failed,
             timedOut: timedOut, setupShown: setupShown)
     }
+
+    /// Not while the session is being restored: the sign-in that follows would close a sheet that is already up.
+    private var previewGateReady: Bool { phase == .ready && authState != .unknown }
 
     var body: some View {
         let phase = phase
@@ -60,6 +66,14 @@ struct RootTabView: View {
                 timedOut = false
                 timerStarted = false
             }
+        }
+        .onChange(of: FolderShareStore.shouldPresentPreview(pending: shares.pendingID != nil,
+                                                            phaseReady: previewGateReady,
+                                                            modalCount: modals.count), initial: true) { _, present in
+            if present { showPreview = true }
+        }
+        .sheet(isPresented: $showPreview, onDismiss: { if previewGateReady { shares.dismissPreview() } }) {
+            FolderImportPreviewView(onImported: { selectedTab = .dictionary })
         }
         .onChange(of: phase == .needsSetup, initial: true) { _, needsSetup in
             if needsSetup { setupShown = true }
@@ -118,6 +132,8 @@ private enum RootTab: Hashable {
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
         .environment(resources.games)
+        .environment(resources.shares)
+        .environment(ModalPresence())
         .environment(resources.auth)
         .environment(resources.sync)
         .environment(QuickActionStore())
