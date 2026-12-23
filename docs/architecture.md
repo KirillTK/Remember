@@ -90,7 +90,8 @@ Paths are relative to `Remember/` unless stated otherwise.
   ≥ 0.7) changes nothing; a not-due word's schedule never changes. A failed save restores confidence,
   FSRS and lapse state.
 - Listening format by tier: 0–1 four-choice audio, 2 spelling from translation, 3 dictation.
-  Quiz needs ≥ 4 words and makes up to 10 questions; questions without distractors are skipped.
+  Quiz needs ≥ 4 words and makes up to 10 questions; questions without distractors are skipped;
+  a distractor is never another translation of the prompt known in the workspace.
 - Practice formats (`ListeningFormat`): `.audio` = choices at tier 0–1, dictation from 2; `.typing` =
   spelling from the translation; `.letters` = build the word from tiles (`LetterTilesPuzzle`, decoys per
   term language; no letters or > 16 → typing). Only choice/dictation answers count toward "Sharp ear"
