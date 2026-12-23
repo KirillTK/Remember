@@ -27,14 +27,14 @@ struct QuizQuestion {
             let (prompts, answers) = promptSide == .term ? (terms, translations) : (translations, terms)
             let promptMeanings = meanings(word.text(on: promptSide))
             // Every known answer to this prompt, not only this word's own.
-            var accepted = meanings(correct)
+            var correctMeanings = meanings(correct)
             for (prompt, answer) in zip(prompts, answers) where !prompt.isDisjoint(with: promptMeanings) {
-                accepted.formUnion(answer)
+                correctMeanings.formUnion(answer)
             }
             var seen: Set<Set<String>> = [meanings(correct)]
             var distractors: [String] = []
             for index in pool.indices.shuffled() where distractors.count < 3 {
-                if answers[index].isDisjoint(with: accepted), seen.insert(answers[index]).inserted {
+                if answers[index].isDisjoint(with: correctMeanings), seen.insert(answers[index]).inserted {
                     distractors.append(pool[index].text(on: answerSide))
                 }
             }

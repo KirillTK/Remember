@@ -55,6 +55,9 @@ final class FolderTrainingTests: XCTestCase {
 
     // MARK: - Quiz options
 
+    /// Enough repeats for the random prompt side to cover both sides.
+    private let promptSideRepeats = 64
+
     @MainActor
     func testQuizNeverOffersAHomonymsOtherTranslation() {
         let pool = quizWords([("zamek", "замок"), ("zamek", "молния"), ("kot", "кот"), ("dom", "дом")])
@@ -107,7 +110,7 @@ final class FolderTrainingTests: XCTestCase {
         let pool = quizWords([("zamek", "замок"), ("zip", "молния"), ("zamek", "молния"), ("zip", "замок"),
                               ("kłódka", "висячий"), ("zamek", "висячий"), ("kłódka", "замок")])
         let zip = pool[1], padlock = pool[4]
-        for _ in 0..<64 {
+        for _ in 0..<promptSideRepeats {
             let questions = QuizQuestion.generate(questions: [zip, pool[0], padlock], pool: pool, count: 3)
             XCTAssertEqual(questions.map(\.wordID), [zip, padlock].map(\.persistentModelID))
             for question in questions {
@@ -139,16 +142,16 @@ final class FolderTrainingTests: XCTestCase {
         }
     }
 
-    /// The prompt side is random: asks `word` 64 times and checks every question against the options
+    /// The prompt side is random: asks `word` `promptSideRepeats` times and checks every question against the options
     /// expected for its side.
     @MainActor
     private func assertQuizOptions(for word: Word, pool: [Word], known: [Word] = [],
                                    comparedBy form: (String) -> String = { $0 },
                                    term: [String], translation: [String],
                                    file: StaticString = #filePath, line: UInt = #line) {
-        let questions = QuizQuestion.generate(questions: Array(repeating: word, count: 64), pool: pool, count: 64,
-                                              known: known)
-        XCTAssertEqual(questions.count, 64, file: file, line: line)
+        let questions = QuizQuestion.generate(questions: Array(repeating: word, count: promptSideRepeats), pool: pool,
+                                              count: promptSideRepeats, known: known)
+        XCTAssertEqual(questions.count, promptSideRepeats, file: file, line: line)
         XCTAssertEqual(Set(questions.map(\.promptSide)).count, 2, "both prompt sides", file: file, line: line)
         for question in questions {
             let answerSide = question.promptSide.other
