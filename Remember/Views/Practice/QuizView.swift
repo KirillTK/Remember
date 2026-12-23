@@ -90,7 +90,7 @@ struct QuizView: View {
         }
         let words = FolderStore.words(allWords, in: folderID, memberships: memberships)
         guard questions.isEmpty, words.count >= 4 else { return }
-        questions = QuizQuestion.generate(from: words, count: 10)
+        questions = QuizQuestion.generate(from: words, count: 10, known: allWords)
         quizStarted = true
         dailyStudy.beginPracticeSession(.quiz)
     }
@@ -102,7 +102,7 @@ struct QuizView: View {
         for word in asked where !pool.contains(where: { $0.persistentModelID == word.persistentModelID }) {
             pool.append(word)
         }
-        questions = QuizQuestion.generate(questions: asked, pool: pool, count: asked.count)
+        questions = QuizQuestion.generate(questions: asked, pool: pool, count: asked.count, known: allWords)
         quizStarted = true
         if questions.isEmpty {
             didFinishRun = true
